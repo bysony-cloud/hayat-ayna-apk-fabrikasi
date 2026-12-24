@@ -20,19 +20,15 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "HayattaKalma 3D Kadin Gomulu" "com.hayatayna.hayattakalma3dk" --web-dir=www
+          npx cap init "Txt To Html Apk V5 1" "com.hayatayna.txttohtmlapkv51" --web-dir=www
           npx cap add android
       - name: Ekran Yonu ve Ikon Ayari
         run: |
-          python3 -c '
-          p = "android/app/src/main/AndroidManifest.xml"
-          txt = open(p).read()
-          if "unspecified" != "unspecified":
-              txt = txt.replace("<activity", "<activity android:screenOrientation="unspecified"")
-          open(p, "w").write(txt)
-          '
+          if [ "unspecified" != "unspecified" ]; then
+            sed -i 's/<activity/<activity android:screenOrientation="unspecified"/' android/app/src/main/AndroidManifest.xml
+          fi
           if [ -f "assets/icon.png" ]; then
-            find android/app/src/main/res -name "ic_launcher*.png" -exec cp assets/icon.png {} ;
+            find android/app/src/main/res -name "ic_launcher*.png" -exec cp assets/icon.png {} \;
           fi
       - name: APK ve AAB Derle
         run: |
@@ -42,10 +38,10 @@ jobs:
       - name: APK Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: HayattaKalma_3D_Kadin_Gomulu-APK
+          name: Txt_To_Html_Apk_V5_1-APK
           path: android/app/build/outputs/apk/debug/*.apk
       - name: AAB Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: HayattaKalma_3D_Kadin_Gomulu-AAB
+          name: Txt_To_Html_Apk_V5_1-AAB
           path: android/app/build/outputs/bundle/release/*.aab
