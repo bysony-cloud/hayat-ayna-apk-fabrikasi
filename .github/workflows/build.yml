@@ -20,7 +20,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Txt To Html Apk V6 1" "com.hayatayna.txttohtmlapkv61" --web-dir=www
+          npx cap init "HayattaKalma 3D Kadin Gomulu 3" "com.hayatayna.hayattakalma3dk" --web-dir=www
           npx cap add android
       - name: Ekran Yonu ve Tam Ikon / Splash Ayari
         run: |
@@ -37,15 +37,15 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug bundleRelease
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Txt_To_Html_Apk_V6_1.apk
-          cp app/build/outputs/bundle/release/app-release.aab app/build/outputs/bundle/release/Txt_To_Html_Apk_V6_1.aab
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/HayattaKalma_3D_Kadin_Gomulu_3.apk
+          cp app/build/outputs/bundle/release/app-release.aab app/build/outputs/bundle/release/HayattaKalma_3D_Kadin_Gomulu_3.aab
       - name: APK Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: Txt_To_Html_Apk_V6_1-APK
-          path: android/app/build/outputs/apk/debug/Txt_To_Html_Apk_V6_1.apk
+          name: HayattaKalma_3D_Kadin_Gomulu_3-APK
+          path: android/app/build/outputs/apk/debug/HayattaKalma_3D_Kadin_Gomulu_3.apk
       - name: AAB Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: Txt_To_Html_Apk_V6_1-AAB
-          path: android/app/build/outputs/bundle/release/Txt_To_Html_Apk_V6_1.aab
+          name: HayattaKalma_3D_Kadin_Gomulu_3-AAB
+          path: android/app/build/outputs/bundle/release/HayattaKalma_3D_Kadin_Gomulu_3.aab
