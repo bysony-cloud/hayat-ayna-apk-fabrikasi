@@ -20,7 +20,7 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Apk Aab Sanal Onizleyici V1" "com.hayatayna.apkaabsanaloniz" --web-dir=www
+          npx cap init "Kod Birleştir" "com.hayatayna.hayataynakodbir" --web-dir=www
           npx cap add android
       - name: Ekran Yonu ve Tam Ikon / Splash Ayari
         run: |
@@ -37,15 +37,15 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug bundleRelease
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Apk_Aab_Sanal_Onizleyici_V1.apk
-          cp app/build/outputs/bundle/release/app-release.aab app/build/outputs/bundle/release/Apk_Aab_Sanal_Onizleyici_V1.aab
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Kod_Birle_tir.apk
+          cp app/build/outputs/bundle/release/app-release.aab app/build/outputs/bundle/release/Kod_Birle_tir.aab
       - name: APK Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: Apk_Aab_Sanal_Onizleyici_V1-APK
-          path: android/app/build/outputs/apk/debug/Apk_Aab_Sanal_Onizleyici_V1.apk
+          name: Kod_Birle_tir-APK
+          path: android/app/build/outputs/apk/debug/Kod_Birle_tir.apk
       - name: AAB Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: Apk_Aab_Sanal_Onizleyici_V1-AAB
-          path: android/app/build/outputs/bundle/release/Apk_Aab_Sanal_Onizleyici_V1.aab
+          name: Kod_Birle_tir-AAB
+          path: android/app/build/outputs/bundle/release/Kod_Birle_tir.aab
