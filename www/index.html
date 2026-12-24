@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hayat Ayna - TXT/HTML ➔ APK & AAB Fabrikası v3</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f1115; color: #f1f5f9; margin: 0; padding: 14px; }
+    .container { max-width: 520px; margin: auto; }
+    .header { text-align: center; padding: 12px 0 18px; }
+    .header h2 { margin: 0; font-size: 20px; color: #38bdf8; }
+    .header p { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
+
+    .tabs { display: flex; gap: 6px; background: #1e293b; padding: 6px; border-radius: 12px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 10px 6px; border: none; border-radius: 8px; background: transparent; color: #94a3b8; font-weight: bold; font-size: 13px; cursor: pointer; }
+    .tab-btn.active { background: #38bdf8; color: #0f172a; }
+
+    .card { background: #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid #334155; }
+    .card h3 { margin: 0 0 12px; font-size: 15px; color: #e2e8f0; display: flex; align-items: center; gap: 6px; }
+    
+    label { display: block; font-size: 12px; color: #94a3b8; margin: 10px 0 4px; }
+    input[type="text"], input[type="password"], select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; }
+    input[type="file"] { width: 100%; padding: 10px; background: #0f172a; border: 1px dashed #475569; border-radius: 8px; color: #cbd5e1; font-size: 13px; }
+
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-blue { background: #3b82f6; color: #fff; }
+    .btn-orange { background: #f59e0b; color: #0f172a; }
+    .btn-green { background: #10b981; color: #0f172a; }
+    .btn-purple { background: #8b5cf6; color: #fff; }
+    .btn:disabled { background: #334155 !important; color: #64748b !important; cursor: not-allowed; }
+
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    #onizlemeAlani { display: none; margin-top: 14px; border-radius: 10px; overflow: hidden; border: 2px solid #475569; background: #fff; }
+    .onizleme-ust { background: #0f172a; color: #e2e8f0; padding: 8px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .kapat-btn { background: #ef4444; color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    iframe { width: 100%; height: 340px; border: none; display: block; }
+
+    .status-box { margin-top: 12px; padding: 12px; border-radius: 8px; background: #0f172a; border-left: 4px solid #38bdf8; font-size: 13px; line-height: 1.5; display: none; }
+    .guide-step { background: #0f172a; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; line-height: 1.5; border: 1px solid #334155; }
+    .guide-step b { color: #38bdf8; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; background: #10b981; color: #0f172a; }
+    .badge-warn { background: #f59e0b; color: #0f172a; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h2>🛠️ TXT / HTML ➔ APK & AAB Fabrikası</h2>
+    <p>Hayat Ayna Mobil Derleme ve Dönüştürme Stüdyosu v3</p>
+  </div>
+
+  <!-- Sekmeler -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="sekmeAc('cevirici', this)">1. Dosya & Önizleme</button>
+    <button class="tab-btn" onclick="sekmeAc('apk', this)">2. APK & AAB Üret</button>
+    <button class="tab-btn" onclick="sekmeAc('ayar', this)">3. GitHub Ayarı</button>
+  </div>
+
+  <!-- SEKME 1: TXT / HTML YÜKLEME VE ÖNİZLEME -->
+  <div id="panel-cevirici" class="panel active">
+    <div class="card">
+      <h3>📂 Kaynak Dosya Seç (.txt veya .html)</h3>
+      <label>İster .txt kodunu seç (otomatik HTML olur), ister hazır .html seç:</label>
+      <input type="file" id="kaynakDosya" accept=".txt,.html,.htm">
+      
+      <label>Çıkacak HTML Dosya Adı:</label>
+      <input type="text" id="htmlDosyaAdi" placeholder="oyunum.html">
+
+      <div class="row">
+        <button class="btn btn-blue" id="onizleBtn" disabled>👁️ Burada Önizle</button>
+        <button class="btn btn-orange" id="tamEkranBtn" disabled>🚀 Tam Ekran Aç</button>
+      </div>
+
+      <button class="btn btn-green" id="htmlIndirBtn" disabled>⬇️ .HTML Olarak İndir</button>
+
+      <div id="onizlemeAlani">
+        <div class="onizleme-ust">
+          <span>Canlı Ekran Testi</span>
+          <button class="kapat-btn" id="kapatBtn">Kapat ✕</button>
+        </div>
+        <iframe id="onizlemeFrame"></iframe>
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <p style="margin:0 0 8px; font-size:13px; color:#cbd5e1;">Dosyan hazır mı? Şimdi onu gerçek Android uygulamasına dönüştürelim!</p>
+      <button class="btn btn-purple" id="apkGecBtn" disabled>📦 Bu Dosyayı APK / AAB Yapmaya Geç ➔</button>
+    </div>
+  </div>
+
+  <!-- SEKME 2: APK & AAB ÜRETİM MOTORU -->
+  <div id="panel-apk" class="panel">
+    <div class="card">
+      <h3>📱 Uygulama Kimliği & Paket Ayarları</h3>
+      <div id="aktifDosyaBilgi" style="font-size:12px; color:#38bdf8; margin-bottom:8px;">Seçili dosya: Henüz dosya seçilmedi (1. sekmeden seçin)</div>
+
+      <label>Uygulama Adı (Telefonda görünecek isim):</label>
+      <input type="text" id="appName" value="Hayat Ayna App" placeholder="Örn: Toon City 3D">
+
+      <div class="row">
+        <div>
+          <label>Paket Adı (Benzersiz kimlik):</label>
+          <input type="text" id="appId" value="com.hayatayna.oyun" placeholder="com.hayatayna.app">
+        </div>
+        <div>
+          <label>Ekran Yönü:</label>
+          <select id="screenOrientation">
+            <option value="portrait">Dikey (Portrait)</option>
+            <option value="landscape">Yatay (Oyunlar İçin)</option>
+            <option value="unspecified">Otomatik Döndür</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Uygulama İkonu Seç (İsteğe bağlı - PNG veya JPG):</label>
+      <input type="file" id="appIcon" accept="image/png, image/jpeg">
+
+      <button class="btn btn-green" id="buildStartBtn">🚀 Bulut Sunucuda APK & AAB Üret</button>
+
+      <div id="buildStatus" class="status-box"></div>
+      
+      <div id="downloadLinks" style="display:none; margin-top:10px;">
+        <a id="githubActionsLink" target="_blank" style="text-decoration:none;">
+          <button class="btn btn-blue">📥 Üretilen APK ve AAB Dosyalarını İndir (GitHub)</button>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEKME 3: GITHUB ANAHTAR AYARI VE KOLAY REHBER -->
+  <div id="panel-ayar" class="panel">
+    <div class="card">
+      <h3>🔑 Tek Seferlik GitHub Bağlantısı <span id="tokenDurumBadge" class="badge badge-warn">Bağlı Değil</span></h3>
+      <label>GitHub Kullanıcı Adın:</label>
+      <input type="text" id="ghUser" placeholder="Örn: hayataynagames">
+
+      <label>GitHub Anahtar Kodu (Token - ghp_...):</label>
+      <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+
+      <label>Fabrika Deposu Adı (Otomatik oluşturulur):</label>
+      <input type="text" id="ghRepo" value="hayat-ayna-apk-fabrikasi">
+
+      <button class="btn btn-green" id="saveGhBtn">💾 Anahtarı Hafızaya Kaydet</button>
+      <div id="ghSaveMsg" style="font-size:12px; color:#10b981; margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h3>📖 1 Dakikada GitHub Anahtarı Nasıl Alınır?</h3>
+      <div class="guide-step"><b>1. Adım:</b> Telefon tarayıcından <b>github.com</b> sitesine gir ve ücretsiz hesabınla giriş yap (yoksa Sign Up ile aç).</div>
+      <div class="guide-step"><b>2. Adım:</b> Giriş yaptıktan sonra doğrudan <b>github.com/settings/tokens/new</b> adresine git.</div>
+      <div class="guide-step"><b>3. Adım:</b> "Note" kutusuna <b>apk</b> yaz. "Expiration" kısmını <b>No expiration</b> (Süresiz) seç.</div>
+      <div class="guide-step"><b>4. Adım:</b> Aşağıdaki kutucuklardan <b>repo</b> ve <b>workflow</b> kutularını işaretle.</div>
+      <div class="guide-step"><b>5. Adım:</b> En alttaki yeşil <b>Generate token</b> butonuna bas. Çıkan <b>ghp_...</b> ile başlayan kodu kopyala ve yukarıdaki kutuya yapıştırıp kaydet!</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let secilenHtmlIcerik = "";
+  let secilenIkonBase64 = null;
+  let aktifBlobUrl = null;
+
+  // Sayfa açıldığında kayıtlı GitHub bilgilerini yükle
+  window.addEventListener('DOMContentLoaded', () => {
+    const u = localStorage.getItem('ha_gh_user');
+    const t = localStorage.getItem('ha_gh_token');
+    const r = localStorage.getItem('ha_gh_repo');
+    if (u) document.getElementById('ghUser').value = u;
+    if (t) document.getElementById('ghToken').value = t;
+    if (r) document.getElementById('ghRepo').value = r;
+    durumGuncelle();
+  });
+
+  function durumGuncelle() {
+    const u = localStorage.getItem('ha_gh_user');
+    const t = localStorage.getItem('ha_gh_token');
+    const badge = document.getElementById('tokenDurumBadge');
+    if (u && t) {
+      badge.textContent = "Bağlı ✓";
+      badge.className = "badge";
+    } else {
+      badge.textContent = "Bağlı Değil";
+      badge.className = "badge badge-warn";
+    }
+  }
+
+  function sekmeAc(ad, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + ad).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Kaynak dosya seçimi (.txt veya .html)
+  document.getElementById('kaynakDosya').addEventListener('change', (e) => {
+    const dosya = e.target.files[0];
+    if (!dosya) return;
+
+    const temizAd = dosya.name.replace(/\.(txt|html|htm)$/i, '');
+    document.getElementById('htmlDosyaAdi').value = temizAd + '.html';
+    document.getElementById('appName').value = temizAd;
+    document.getElementById('aktifDosyaBilgi').textContent = "Seçili dosya: " + dosya.name + " (" + Math.round(dosya.size/1024) + " KB)";
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      secilenHtmlIcerik = ev.target.result;
+      document.getElementById('onizleBtn').disabled = false;
+      document.getElementById('tamEkranBtn').disabled = false;
+      document.getElementById('htmlIndirBtn').disabled = false;
+      document.getElementById('apkGecBtn').disabled = false;
+      document.getElementById('onizlemeAlani').style.display = 'none';
+    };
+    reader.readAsText(dosya, 'UTF-8');
+  });
+
+  // İkon seçimi
+  document.getElementById('appIcon').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      secilenIkonBase64 = ev.target.result.split(',')[1];
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function blobOlustur() {
+    if (aktifBlobUrl) URL.revokeObjectURL(aktifBlobUrl);
+    const blob = new Blob([secilenHtmlIcerik], { type: 'text/html;charset=utf-8' });
+    aktifBlobUrl = URL.createObjectURL(blob);
+    return aktifBlobUrl;
+  }
+
+  document.getElementById('onizleBtn').addEventListener('click', () => {
+    document.getElementById('onizlemeFrame').src = blobOlustur();
+    document.getElementById('onizlemeAlani').style.display = 'block';
+  });
+
+  document.getElementById('kapatBtn').addEventListener('click', () => {
+    document.getElementById('onizlemeAlani').style.display = 'none';
+    document.getElementById('onizlemeFrame').src = 'about:blank';
+  });
+
+  document.getElementById('tamEkranBtn').addEventListener('click', () => {
+    window.open(blobOlustur(), '_blank');
+  });
+
+  document.getElementById('htmlIndirBtn').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = blobOlustur();
+    a.download = document.getElementById('htmlDosyaAdi').value || 'index.html';
+    a.click();
+  });
+
+  document.getElementById('apkGecBtn').addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn')[1].click();
+  });
+
+  // GitHub Bilgilerini Kaydet
+  document.getElementById('saveGhBtn').addEventListener('click', () => {
+    const u = document.getElementById('ghUser').value.trim();
+    const t = document.getElementById('ghToken').value.trim();
+    const r = document.getElementById('ghRepo').value.trim() || 'hayat-ayna-apk-fabrikasi';
+    if (!u || !t) {
+      alert("Lütfen kullanıcı adını ve ghp_ ile başlayan anahtarı gir kanki!");
+      return;
+    }
+    localStorage.setItem('ha_gh_user', u);
+    localStorage.setItem('ha_gh_token', t);
+    localStorage.setItem('ha_gh_repo', r);
+    durumGuncelle();
+    document.getElementById('ghSaveMsg').textContent = "✓ Bilgiler telefon hafızasına kalıcı olarak kaydedildi!";
+  });
+
+  // UTF-8 Base64 Kodlayıcı
+  function utf8ToBase64(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+
+  async function ghApi(url, method, token, bodyObj) {
+    const opts = {
+      method: method,
+      headers: {
+        'Authorization': 'token ' + token,
+        'Accept': 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      }
+    };
+    if (bodyObj) opts.body = JSON.stringify(bodyObj);
+    return fetch(url, opts);
+  }
+
+  async function dosyaYukle(user, repo, path, base64Content, message, token) {
+    const apiUrl = `https://api.github.com/repos/${user}/${repo}/contents/${path}`;
+    let sha = null;
+    const check = await ghApi(apiUrl, 'GET', token);
+    if (check.ok) {
+      const data = await check.json();
+      sha = data.sha;
+    }
+    const payload = { message, content: base64Content };
+    if (sha) payload.sha = sha;
+    const res = await ghApi(apiUrl, 'PUT', token, payload);
+    if (!res.ok) throw new Error(path + " yüklenemedi (" + res.status + ")");
+  }
+
+  // GitHub Actions ile Gerçek APK & AAB Derleme Süreci
+  document.getElementById('buildStartBtn').addEventListener('click', async () => {
+    const user = localStorage.getItem('ha_gh_user');
+    const token = localStorage.getItem('ha_gh_token');
+    const repo = localStorage.getItem('ha_gh_repo') || 'hayat-ayna-apk-fabrikasi';
+
+    if (!user || !token) {
+      alert("Önce 3. sekmeden (GitHub Ayarı) anahtar kodunu kaydetmelisin kanki!");
+      document.querySelectorAll('.tab-btn')[2].click();
+      return;
+    }
+    if (!secilenHtmlIcerik) {
+      alert("Önce 1. sekmeden bir .txt veya .html dosyası seçmelisin kanki!");
+      document.querySelectorAll('.tab-btn')[0].click();
+      return;
+    }
+
+    const appName = document.getElementById('appName').value.trim() || "HayatAynaApp";
+    const appId = document.getElementById('appId').value.trim() || "com.hayatayna.app";
+    const orientation = document.getElementById('screenOrientation').value;
+
+    const statusBox = document.getElementById('buildStatus');
+    const dlBox = document.getElementById('downloadLinks');
+    const btn = document.getElementById('buildStartBtn');
+
+    statusBox.style.display = 'block';
+    dlBox.style.display = 'none';
+    btn.disabled = true;
+
+    try {
+      statusBox.innerHTML = "⏳ 1/4: GitHub fabrika deposu kontrol ediliyor...";
+      const repoCheck = await ghApi(`https://api.github.com/repos/${user}/${repo}`, 'GET', token);
+      if (repoCheck.status === 404) {
+        statusBox.innerHTML = "⏳ 1/4: İlk kez fabrika deposu oluşturuluyor...";
+        const createRes = await ghApi('https://api.github.com/user/repos', 'POST', token, {
+          name: repo,
+          private: false,
+          auto_init: true
+        });
+        if (!createRes.ok) throw new Error("Depo oluşturulamadı. Token izinlerinde 'repo' seçili mi?");
+        await new Promise(r => setTimeout(r, 2500));
+      }
+
+      statusBox.innerHTML = "⏳ 2/4: HTML kodun ve uygulama ayarların gönderiliyor...";
+      await dosyaYukle(user, repo, 'www/index.html', utf8ToBase64(secilenHtmlIcerik), 'HTML guncellendi', token);
+
+      const pkgJson = JSON.stringify({
+        name: "hayat-ayna-app",
+        version: "1.0.0",
+        dependencies: {
+          "@capacitor/core": "^6.0.0",
+          "@capacitor/cli": "^6.0.0",
+          "@capacitor/android": "^6.0.0"
+        }
+      }, null, 2);
+      await dosyaYukle(user, repo, 'package.json', utf8ToBase64(pkgJson), 'package.json', token);
+
+      const capConfig = JSON.stringify({
+        appId: appId,
+        appName: appName,
+        webDir: "www"
+      }, null, 2);
+      await dosyaYukle(user, repo, 'capacitor.config.json', utf8ToBase64(capConfig), 'capacitor config', token);
+
+      if (secilenIkonBase64) {
+        statusBox.innerHTML = "⏳ 2.5/4: Uygulama ikonu yükleniyor...";
+        await dosyaYukle(user, repo, 'icon.png', secilenIkonBase64, 'ikon yuklendi', token);
+      }
+
+      statusBox.innerHTML = "⏳ 3/4: Android APK & AAB derleme motoru ateşleniyor...";
+      const workflowYaml = `name: APK ve AAB Uret
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Capacitor Kurulumu ve Android Ekleme
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+      - name: APK ve AAB Derleme
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleRelease
+      - name: APK Yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${appName.replace(/[^a-zA-Z0-9]/g, '_')}-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: AAB Yukle (Google Play)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${appName.replace(/[^a-zA-Z0-9]/g, '_')}-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
+`;
+      await dosyaYukle(user, repo, '.github/workflows/build.yml', utf8ToBase64(workflowYaml), 'Derleme baslatildi', token);
+
+      statusBox.innerHTML = "✅ <b>4/4: İŞLEM BAŞLADI KANKİ!</b><br>Bulut sunucu şu an senin kodunu gerçek <b>.APK</b> ve <b>.AAB</b> olarak pişiriyor (ortalama 2 dakika sürer).<br><br>Aşağıdaki butona tıklayıp açılan sayfada en üstteki yeşil tikli işleme girerek en alttaki <b>Artifacts</b> kısmından hem APK hem AAB dosyanı indirebilirsin!";
+      document.getElementById('githubActionsLink').href = `https://github.com/${user}/${repo}/actions`;
+      dlBox.style.display = 'block';
+
+    } catch (err) {
+      statusBox.innerHTML = "❌ <b>Hata Oluştu:</b> " + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>
