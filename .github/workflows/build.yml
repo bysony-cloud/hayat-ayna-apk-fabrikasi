@@ -20,13 +20,16 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "APK Fabrikasi V6 3" "com.hayatayna.hayataynav63apk" --web-dir=www
+          npx cap init "KodBirlestirici V8.8" "com.hayatayna.hayataynav88kod" --web-dir=www
           npx cap add android
-      - name: Ekran Yonu ve Tam Ikon / Splash Ayari
+      - name: Ekran Yonu, Izinler ve Yerel Indirme Koprusu
         run: |
           if [ "unspecified" != "unspecified" ]; then
             sed -i 's/<activity/<activity android:screenOrientation="unspecified"/' android/app/src/main/AndroidManifest.xml
           fi
+          sed -i 's|<application|<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" /><uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" /><application android:requestLegacyExternalStorage="true"|' android/app/src/main/AndroidManifest.xml
+          mkdir -p android/app/src/main/java/com/hayatayna/hayataynav88kod
+          cp assets/MainActivity.java android/app/src/main/java/com/hayatayna/hayataynav88kod/MainActivity.java
           if [ -f "assets/icon.png" ]; then
             rm -rf android/app/src/main/res/mipmap-anydpi-v26
             find android/app/src/main/res -name "ic_launcher*.png" -exec cp assets/icon.png {} \;
@@ -37,15 +40,15 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug bundleRelease
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/APK_Fabrikasi_V6_3.apk
-          cp app/build/outputs/bundle/release/app-release.aab app/build/outputs/bundle/release/APK_Fabrikasi_V6_3.aab
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/KodBirlestirici_V8_8.apk
+          cp app/build/outputs/bundle/release/app-release.aab app/build/outputs/bundle/release/KodBirlestirici_V8_8.aab
       - name: APK Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: APK_Fabrikasi_V6_3-APK
-          path: android/app/build/outputs/apk/debug/APK_Fabrikasi_V6_3.apk
+          name: KodBirlestirici_V8_8-APK
+          path: android/app/build/outputs/apk/debug/KodBirlestirici_V8_8.apk
       - name: AAB Yukle
         uses: actions/upload-artifact@v4
         with:
-          name: APK_Fabrikasi_V6_3-AAB
-          path: android/app/build/outputs/bundle/release/APK_Fabrikasi_V6_3.aab
+          name: KodBirlestirici_V8_8-AAB
+          path: android/app/build/outputs/bundle/release/KodBirlestirici_V8_8.aab
