@@ -2,31 +2,38 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Hayat Ayna Kod Birleştirici v9.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Hayat Ayna Kod Birleştirici v9.1</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { height: 100%; background: #f8fafc; color: #0f172a; overflow: hidden; display: flex; flex-direction: column; }
 
-    /* 1. ÜST BAR */
+    /* 1. ÜST BAR (SAAT ÇUBUĞU KORUMALI & TAM SIĞAN) */
     .topbar {
       background: #ffffff;
       border-bottom: 1px solid #cbd5e1;
-      padding: 5px 8px;
+      padding: calc(env(safe-area-inset-top, 26px) + 6px) 6px 6px 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
+      width: 100%;
     }
     .brand {
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 900;
       color: #0f172a;
-      line-height: 1.15;
-      letter-spacing: -0.2px;
+      line-height: 1.1;
+      letter-spacing: -0.3px;
+      flex-shrink: 1;
+      min-width: 0;
     }
-    .top-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .top-actions {
+      display: flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
     .btn {
       border: none;
       border-radius: 5px;
@@ -35,12 +42,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
       transition: 0.12s;
       white-space: nowrap;
     }
     .btn:active { transform: scale(0.96); }
-    .top-actions .btn { padding: 5px 7px; font-size: 10.5px; }
+    .top-actions .btn { padding: 5px 5px; font-size: 9.5px; }
     .btn-cmd { background: #f59e0b; color: #0f172a; }
     .btn-run { background: #10b981; color: #ffffff; }
     .btn-dl { background: #0284c7; color: #ffffff; }
@@ -93,14 +100,14 @@
       color: #ef4444;
       border: 1px solid #ef4444;
       padding: 5px 2px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .editor-toolbar .btn:active { background: #27272a; }
 
-    /* 4. ÇALIŞMA ALANI (EDİTÖR + SÜRÜKLENEBİLİR ÖNİZLEME) */
+    /* 4. ÇALIŞMA ALANI */
     .workspace {
       flex: 1;
       display: flex;
@@ -221,6 +228,7 @@
       inset: 0;
       height: 100% !important;
       z-index: 900;
+      padding-top: env(safe-area-inset-top, 26px);
     }
 
     /* DURUM ÇUBUĞU */
@@ -228,7 +236,7 @@
       background: #f8fafc;
       color: #475569;
       border-top: 1px solid #cbd5e1;
-      padding: 3px 8px;
+      padding: 3px 8px calc(env(safe-area-inset-bottom, 0px) + 3px) 8px;
       font-size: 10.5px;
       display: flex;
       justify-content: space-between;
@@ -236,7 +244,7 @@
       flex-shrink: 0;
     }
 
-    /* MODALLAR (KOMUTA MERKEZİ, İKİYE KES, ÇIKTI KASASI) */
+    /* MODALLAR */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -253,7 +261,7 @@
       color: #0f172a;
       width: 100%;
       max-width: 500px;
-      max-height: 90vh;
+      max-height: 88vh;
       border-radius: 12px;
       overflow: hidden;
       display: flex;
@@ -366,11 +374,11 @@
 
   <!-- ÜST BAR -->
   <div class="topbar">
-    <div class="brand">HAYAT AYNA KOD BİRLEŞTİRİCİ v9.0</div>
+    <div class="brand">HAYAT AYNA KOD BİRLEŞTİRİCİ v9.1</div>
     <div class="top-actions">
       <button class="btn btn-cmd" onclick="openModal('cmdModal')">⚡ Komuta (50)</button>
-      <button class="btn btn-run" onclick="mergeAndRun()">▶ Birleştir &amp; Çalıştır</button>
-      <button class="btn btn-dl" onclick="openExportVault('html')">💾 HTML İndir</button>
+      <button class="btn btn-run" onclick="mergeAndRun()">▶ Birleştir</button>
+      <button class="btn btn-dl" onclick="openExportVault('html')">💾 İndir</button>
     </div>
   </div>
 
@@ -388,20 +396,20 @@
     <button class="btn" onclick="pasteCode()">📋 Yapıştır</button>
     <button class="btn" onclick="copyCurrent()">📄 Kopyala</button>
     <button class="btn" onclick="openSplitModal()">✂️ İkiye Kes</button>
-    <button class="btn" onclick="document.getElementById('fileLoader').click()">📂 Dosya Yükle</button>
+    <button class="btn" onclick="triggerFileLoad()">📂 Dosya Yükle</button>
     <button class="btn" onclick="clearCurrent()">🗑️ Temizle</button>
   </div>
-  <input type="file" id="fileLoader" accept=".txt,.html,.htm,.js,.css,.json,text/*" style="display:none" onchange="loadFileToPart(event)">
+  <input type="file" id="fileLoader" style="position:fixed;left:-9999px;opacity:0;" onchange="loadFileToPart(event)">
 
   <!-- ÇALIŞMA ALANI -->
   <div class="workspace" id="workspace">
     <div class="editor-pane" id="editorPane">
-      <textarea id="codeEditor" spellcheck="false" placeholder="Kod parçasını buraya yapıştır kanki...&#10;Parça 1, 2, 3, 4'ü doldurup 'Birleştir & Çalıştır' dediğinde hepsi tek parça olur ve v6.5 APK Motoru ile tüm indirme & Opera açma yolları aktifleşir!"></textarea>
+      <textarea id="codeEditor" spellcheck="false" placeholder="Kod parçasını buraya yapıştır veya Dosya Yükle ile .txt / .html seç kanki..."></textarea>
     </div>
 
     <div class="preview-pane" id="previewPane">
       <div class="preview-toolbar" id="previewToolbar">
-        <span class="drag-label">↕️ Canlı Önizleme (Kaydır)</span>
+        <span class="drag-label">↕️ Canlı Önizleme</span>
         <div class="preview-actions">
           <button class="btn btn-opera" onclick="openMergedInBrowser()" title="Opera / Dış Tarayıcıda Aç">
             <span class="opera-icon"></span> Browser'da Aç
@@ -418,7 +426,7 @@
 
   <!-- DURUM ÇUBUĞU -->
   <div class="statusbar">
-    <span id="statusText">Hazır kanki! v9.0 (12 Zırhlı Motor &amp; Opera Köprüsü Aktif)</span>
+    <span id="statusText">Hazır kanki! v9.1 (Çift Katmanlı Dosya Okuyucu Aktif)</span>
     <span id="charCount">0 karakter</span>
   </div>
 
@@ -478,7 +486,7 @@
         <button class="modal-close" onclick="closeModal('vaultModal')">✕ Kapat</button>
       </div>
       <div class="modal-body">
-        <div class="vault-banner" id="vaultMsg">✅ Birleşik kod hazır! 12 Zırhlı Motor veya standart tarayıcı ile kaydet/aç:</div>
+        <div class="vault-banner" id="vaultMsg">✅ Birleşik kod hazır! İstediğin yöntemi seç kanki:</div>
         <div class="vault-grid">
           <button class="vault-btn v-copy" onclick="copyVaultCode()">📋 1. Tümünü Kopyala</button>
           <button class="vault-btn v-share" onclick="shareVaultFile()">📤 2. Paylaş / Acode</button>
@@ -543,6 +551,69 @@
     updateCharCount();
     frame.srcdoc = code;
     setStatus("✅ Parçalar birleştirildi ve canlı önizlemede çalıştırıldı!");
+  }
+
+  /* ANDROID CONTENT:// + STANDART ÇİFT KATMANLI DOSYA OKUYUCU */
+  function triggerFileLoad() {
+    const inp = document.getElementById("fileLoader");
+    inp.value = "";
+    inp.click();
+  }
+
+  async function loadFileToPart(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) {
+      setStatus("⚠️ Dosya seçilmedi.");
+      return;
+    }
+    setStatus("⏳ Okunuyor: " + file.name + "...");
+    let text = "";
+    try {
+      if (typeof file.text === "function") {
+        text = await file.text();
+      }
+    } catch (err1) {}
+
+    if (!text) {
+      try {
+        text = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result || "");
+          reader.onerror = () => reject(reader.error);
+          reader.readAsText(file, "UTF-8");
+        });
+      } catch (err2) {}
+    }
+
+    if (!text) {
+      try {
+        const buf = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsArrayBuffer(file);
+        });
+        text = new TextDecoder("utf-8").decode(buf);
+      } catch (err3) {}
+    }
+
+    if (!text) {
+      try {
+        const blobUrl = URL.createObjectURL(file);
+        const res = await fetch(blobUrl);
+        text = await res.text();
+        URL.revokeObjectURL(blobUrl);
+      } catch (err4) {}
+    }
+
+    if (text && text.length > 0) {
+      editor.value = text;
+      parts[currentTab] = text;
+      updateCharCount();
+      setStatus("✅ Yüklendi: " + file.name + " (" + text.length.toLocaleString("tr-TR") + " krk)");
+    } else {
+      setStatus("⚠️ Android dosya izni kısıtladı; dosyayı kopyalayıp Yapıştır ile ekleyebilirsin.");
+    }
   }
 
   /* 12 ZIRHLI APK MOTORU + TARAYICI YARDIMCILARI */
@@ -710,20 +781,6 @@
     parts[currentTab] = "";
     updateCharCount();
     setStatus("🗑️ Sekme temizlendi.");
-  }
-
-  function loadFileToPart(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      editor.value = reader.result;
-      parts[currentTab] = reader.result;
-      updateCharCount();
-      setStatus("📂 Yüklendi: " + file.name);
-    };
-    reader.readAsText(file, "UTF-8");
-    e.target.value = "";
   }
 
   /* İKİYE KESME ATÖLYESİ */
@@ -944,9 +1001,8 @@ Toplam Birleşik: " + getMergedCode().length + " karakter")],
 
   /* AÇILIŞ KARŞILAMA EKRANI */
   frame.srcdoc = `<!DOCTYPE html><html><body style="margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:sans-serif;background:#f8fafc;color:#0f172a;text-align:center;padding:16px;">
-    <h2 style="color:#0284c7;margin-bottom:8px;">🚀 Hayat Ayna Kod Birleştirici v9.0</h2>
-    <p style="font-size:13px;color:#475569;margin-bottom:6px;"><b>12 Zırhlı Motor</b> ve kırmızı logolu <b>Browser'da Aç</b> köprüsü hazır kanki!</p>
-    <span style="font-size:11px;background:#fee2e2;color:#dc2626;padding:4px 10px;border-radius:99px;font-weight:bold;">Opera / Dış Tarayıcı &amp; Klasör Seçerek Kaydet Aktif</span>
+    <h2 style="color:#0284c7;margin-bottom:8px;">🚀 Hayat Ayna Kod Birleştirici v9.1</h2>
+    <p style="font-size:13px;color:#475569;margin-bottom:6px;">Üst bar hizalandı ve <b>4 Katmanlı Android Dosya Okuyucu</b> aktif edildi kanki!</p>
   </body></html>`;
 </script>
 </body>
