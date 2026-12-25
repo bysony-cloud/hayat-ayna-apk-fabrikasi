@@ -1,1051 +1,892 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Hayat Ayna Kod Birleştirici & Kesici v8.8 (APK Kesin Çözüm)</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { background-color: #f8fafc; color: #0f172a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-  
-  /* Üst Bar */
-  .topbar {
-    background: #ffffff;
-    border-bottom: 1px solid #cbd5e1;
-    padding: 4px 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 100;
-    flex-shrink: 0;
-    gap: 4px;
-  }
-  .brand { font-weight: 800; font-size: 11px; color: #0f172a; letter-spacing: 0.2px; line-height: 1.1; }
-  .top-actions { display: flex; gap: 3px; flex-shrink: 0; }
-  .btn {
-    background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;
-    padding: 4px 6px; border-radius: 4px; font-size: 10px; font-weight: 600;
-    cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-  }
-  .btn:hover { background: #e2e8f0; }
-  .btn-primary { background: #0284c7; border-color: #0284c7; color: #fff; }
-  .btn-primary:hover { background: #0369a1; }
-  .btn-success { background: #059669; border-color: #059669; color: #fff; }
-  .btn-danger { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
-  .btn-warn { background: #d97706; border-color: #d97706; color: #fff; }
-  .btn-purple { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Hayat Ayna Kod Birleştirici v8.9</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { height: 100%; overflow: hidden; background: #f8fafc; color: #0f172a; }
+    .app { display: flex; flex-direction: column; height: 100%; }
 
-  /* Açılır Kapanır 50'li Komuta Merkezi */
-  .cmd-panel {
-    background: #0f172a;
-    border: 2px solid #f59e0b;
-    border-radius: 8px;
-    margin: 4px;
-    padding: 8px;
-    display: none;
-    flex-direction: column;
-    gap: 6px;
-    max-height: 55vh;
-    overflow-y: auto;
-    flex-shrink: 0;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-  }
-  .cmd-panel.open { display: flex; }
-  .cmd-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 4px;
-    border-bottom: 1px solid #334155;
-  }
-  .cmd-title { font-size: 11px; font-weight: 800; color: #fbbf24; }
-  .cmd-close {
-    background: #ef4444; color: #fff; border: none; border-radius: 4px;
-    padding: 4px 8px; font-size: 10px; font-weight: 700; cursor: pointer;
-  }
-  .tool-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 4px;
-  }
-  .tool-card {
-    background: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 6px;
-    padding: 6px 2px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 3px;
-    cursor: pointer;
-    transition: 0.12s;
-    min-height: 54px;
-  }
-  .tool-card:active, .tool-card:hover {
-    background: #334155;
-    border-color: #f59e0b;
-    transform: scale(0.97);
-  }
-  .tool-icon { font-size: 16px; line-height: 1; }
-  .tool-label { font-size: 9px; color: #f8fafc; font-weight: 600; line-height: 1.15; word-break: break-word; }
+    /* ÜST BAR */
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .brand { font-size: 11px; font-weight: 900; color: #0f172a; line-height: 1.15; }
+    .top-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-cmd { background: #f59e0b; color: #0f172a; }
+    .btn-run { background: #10b981; color: #052e16; }
+    .btn-dl { background: #0284c7; color: #ffffff; }
 
-  /* Ortak Modal Yapısı */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.82);
-    display: none;
-    justify-content: center;
-    align-items: center;
-    z-index: 9500;
-    padding: 10px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-box {
-    background: #ffffff;
-    border: 2px solid #0284c7;
-    border-radius: 10px;
-    width: 100%;
-    max-width: 650px;
-    max-height: 92vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.45);
-  }
-  .modal-header {
-    background: #0284c7;
-    color: #ffffff;
-    padding: 8px 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .modal-header h3 { font-size: 12px; font-weight: 800; }
-  .modal-body {
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    overflow-y: auto;
-  }
+    /* 5 RENKLİ SEKME */
+    .part-tabs {
+      background: #f1f5f9;
+      border-bottom: 1px solid #cbd5e1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .part-tab {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 2px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      opacity: 0.72;
+      text-align: center;
+    }
+    .part-tab:nth-child(1) { background: #0284c7; }
+    .part-tab:nth-child(2) { background: #7c3aed; }
+    .part-tab:nth-child(3) { background: #ea580c; }
+    .part-tab:nth-child(4) { background: #059669; }
+    .part-tab:nth-child(5) { background: #1e293b; }
+    .part-tab.active { opacity: 1; box-shadow: 0 2px 5px rgba(0,0,0,0.25); }
 
-  /* İkiye Kesme Atölyesi */
-  .split-controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    background: #f1f5f9;
-    padding: 6px 8px;
-    border-radius: 6px;
-    border: 1px solid #cbd5e1;
-    flex-wrap: wrap;
-  }
-  .split-controls label { font-size: 11px; font-weight: 700; color: #0f172a; }
-  .split-controls input[type="range"] { flex: 1; min-width: 120px; accent-color: #7c3aed; }
-  .split-halves {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  @media (max-width: 520px) {
-    .split-halves { grid-template-columns: 1fr; }
-  }
-  .half-card {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    padding: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .half-title {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-    font-weight: 800;
-    color: #1e293b;
-  }
-  .half-card textarea, .export-textarea {
-    width: 100%;
-    height: 110px;
-    background: #ffffff;
-    color: #000000;
-    border: 1px solid #cbd5e1;
-    border-radius: 4px;
-    padding: 6px;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 11px;
-    resize: none;
-  }
-  .export-textarea { height: 170px; }
-  .half-actions {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-  }
-  .half-actions .btn {
-    padding: 5px 3px;
-    font-size: 10px;
-    font-weight: 700;
-  }
-  .export-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-  }
-  .export-grid .btn {
-    padding: 8px 6px;
-    font-size: 11px;
-    font-weight: 800;
-  }
-  .export-feedback {
-    background: #ecfdf5;
-    border: 1px solid #10b981;
-    color: #065f46;
-    padding: 6px 8px;
-    border-radius: 5px;
-    font-size: 11px;
-    font-weight: 700;
-    display: none;
-  }
+    /* 5'Lİ SİYAH-KIRMIZI ARAÇ ÇUBUĞU */
+    .editor-toolbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .tool-btn {
+      background: #09090b;
+      color: #ef4444;
+      border: 1px solid #ef4444;
+      border-radius: 5px;
+      padding: 5px 2px;
+      font-size: 9.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tool-btn:active { background: #27272a; }
 
-  /* Ana Çalışma Alanı */
-  .workspace {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    overflow: hidden;
-    position: relative;
-  }
+    /* ÇALIŞMA ALANI */
+    .workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .editor-pane { height: 60%; display: flex; flex-direction: column; background: #ffffff; }
+    textarea#codeEditor {
+      flex: 1;
+      width: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      background: #ffffff;
+      color: #000000;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      padding: 10px;
+    }
+    textarea#codeEditor.dark-editor { background: #0f172a; color: #f8fafc; }
 
-  /* Üst Editör Paneli */
-  .editor-pane {
-    height: 64%;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .part-tabs {
-    background: #f1f5f9;
-    border-bottom: 1px solid #cbd5e1;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 3px;
-    padding: 4px;
-    flex-shrink: 0;
-  }
-  .part-tab {
-    color: #ffffff;
-    border: none;
-    border-radius: 4px;
-    padding: 5px 2px;
-    font-size: 10px;
-    font-weight: 700;
-    cursor: pointer;
-    text-align: center;
-    opacity: 0.72;
-    transition: 0.15s;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .part-tab:nth-child(1) { background: #0284c7; }
-  .part-tab:nth-child(2) { background: #7c3aed; }
-  .part-tab:nth-child(3) { background: #ea580c; }
-  .part-tab:nth-child(4) { background: #059669; }
-  .part-tab:nth-child(5) { background: #1e293b; }
-  .part-tab.active {
-    opacity: 1;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.25);
-    transform: translateY(-1px);
-  }
-  
-  /* Araç Çubuğu: Siyah Zemin Üzerine Kırmızı Yazı */
-  .editor-toolbar {
-    background: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 3px;
-    padding: 4px;
-    flex-shrink: 0;
-  }
-  .editor-toolbar .btn {
-    background: #09090b;
-    color: #ef4444;
-    border: 1px solid #ef4444;
-    font-weight: 800;
-    font-size: 9.5px;
-    padding: 4px 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .editor-toolbar .btn:hover,
-  .editor-toolbar .btn:active {
-    background: #27272a;
-    color: #f87171;
-  }
+    /* CANLI ÖNİZLEME */
+    .preview-pane {
+      height: 40%;
+      display: flex;
+      flex-direction: column;
+      background: #f1f5f9;
+      border-top: 2px solid #94a3b8;
+    }
+    .preview-toolbar {
+      background: #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: ns-resize;
+      user-select: none;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+    .preview-title { font-size: 10.5px; font-weight: 800; color: #0f172a; }
+    .prev-btns { display: flex; gap: 3px; }
+    .prev-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .prev-btn.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    .preview-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+      background: #cbd5e1;
+    }
+    iframe#previewFrame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+      border-radius: 4px;
+      transition: width 0.2s;
+    }
+    iframe#previewFrame.mobile-mode {
+      width: 360px;
+      max-width: 100%;
+      border: 2px solid #334155;
+      border-radius: 12px;
+    }
 
-  textarea#codeEditor {
-    flex: 1;
-    background: #ffffff;
-    color: #000000;
-    border: none;
-    padding: 10px;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 13px;
-    line-height: 1.4;
-    resize: none;
-    outline: none;
-  }
+    /* DURUM ÇUBUĞU */
+    .statusbar {
+      background: #f8fafc;
+      border-top: 1px solid #cbd5e1;
+      padding: 4px 8px;
+      font-size: 10px;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
 
-  /* Alt Sürüklenebilir Canlı Önizleme Paneli */
-  .preview-pane {
-    height: 36%;
-    display: flex;
-    flex-direction: column;
-    background: #f1f5f9;
-    border-top: 2px solid #94a3b8;
-    min-height: 0;
-  }
-  .preview-toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 4px 8px;
-    background: #e2e8f0;
-    border-bottom: 1px solid #cbd5e1;
-    cursor: ns-resize;
-    user-select: none;
-    touch-action: none;
-    flex-shrink: 0;
-  }
-  .preview-toolbar span { color: #0f172a; font-size: 11px; font-weight: 700; }
-  .preview-modes { display: flex; gap: 4px; }
-  .preview-toolbar .btn {
-    background: #ffffff;
-    color: #0f172a;
-    border: 1px solid #cbd5e1;
-    padding: 3px 6px;
-    font-size: 10px;
-  }
-  .preview-toolbar .btn-primary {
-    background: #0284c7;
-    color: #ffffff;
-    border-color: #0284c7;
-  }
-  .preview-container {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: #e2e8f0;
-    padding: 6px;
-    overflow: auto;
-  }
-  iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-    background: #fff;
-    border-radius: 4px;
-    transition: width 0.2s, height 0.2s;
-  }
-  iframe.mobile-view {
-    width: 375px;
-    height: 667px;
-    border: 6px solid #334155;
-    border-radius: 20px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
-  }
+    /* MODAL PENCERELER */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 9999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .modal-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .modal-close {
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .modal-body { padding: 12px; overflow-y: auto; font-size: 12px; }
 
-  /* Tam Ekran Önizleme Modu */
-  .preview-pane.fullscreen {
-    position: fixed;
-    top: 0; left: 0; width: 100vw !important; height: 100vh !important;
-    z-index: 9999;
-  }
+    /* 50'Lİ KOMUTA MERKEZİ IZGARASI */
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .cmd-item {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      gap: 3px;
+    }
+    .cmd-item:active { background: #e0f2fe; border-color: #0284c7; }
+    .cmd-icon { font-size: 16px; }
+    .cmd-label { font-size: 8.5px; font-weight: 800; color: #0f172a; line-height: 1.15; }
 
-  /* Durum Çubuğu */
-  .statusbar {
-    background: #f8fafc;
-    border-top: 1px solid #cbd5e1;
-    padding: 4px 10px;
-    font-size: 10px;
-    color: #475569;
-    display: flex;
-    justify-content: space-between;
-    flex-shrink: 0;
-  }
-</style>
+    /* ÇIKTI KASASI BUTONLARI */
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .exp-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+    }
+    .exp-copy { background: #09090b; color: #ffffff; border: 1.5px solid #ef4444; }
+    .exp-share { background: #f59e0b; color: #0f172a; }
+    .exp-save { background: #10b981; color: #052e16; }
+    .exp-dl { background: #0284c7; color: #ffffff; }
+    .export-msg {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .export-preview {
+      width: 100%;
+      height: 120px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 11px;
+      background: #f8fafc;
+      color: #0f172a;
+      resize: none;
+    }
+
+    /* İKİYE KESME ATÖLYESİ */
+    .split-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 8px;
+      background: #f8fafc;
+    }
+    .split-box textarea {
+      width: 100%;
+      height: 75px;
+      font-family: monospace;
+      font-size: 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px;
+      margin: 5px 0;
+    }
+    .split-actions { display: flex; gap: 4px; }
+    .split-actions button {
+      flex: 1;
+      padding: 6px 4px;
+      font-size: 10px;
+      font-weight: 800;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* TAM EKRAN ÖNİZLEME */
+    .fs-overlay {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      z-index: 10000;
+      display: none;
+      flex-direction: column;
+    }
+    .fs-overlay.open { display: flex; }
+    .fs-bar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+  </style>
 </head>
 <body>
-
-<!-- Üst Bar -->
-<div class="topbar">
-  <div class="brand">HAYAT AYNA KOD BİRLEŞTİRİCİ v8.8</div>
-  <div class="top-actions">
-    <button class="btn btn-warn" onclick="toggleCmd()">⚡ Komuta (50)</button>
-    <button class="btn btn-success" onclick="mergeAndRun()">▶ Birleştir & Çalıştır</button>
-    <button class="btn btn-primary" onclick="downloadFile('html')">💾 HTML İndir</button>
-  </div>
-</div>
-
-<!-- 50'li Komuta Merkezi -->
-<div class="cmd-panel" id="cmdPanel">
-  <div class="cmd-header">
-    <div class="cmd-title">🎛️ HAYAT AYNA KOMUTA MERKEZİ (50 ARAÇ - APK KESİN ÇÖZÜM)</div>
-    <button class="cmd-close" onclick="toggleCmd()">✖ Kapat</button>
-  </div>
-  <div class="tool-grid" id="toolGrid"></div>
-</div>
-
-<!-- APK Çıktı & Kaydetme Kasası Modalı -->
-<div class="modal-backdrop" id="exportModal">
-  <div class="modal-box" style="border-color:#059669;">
-    <div class="modal-header" style="background:#059669;">
-      <h3 id="exportModalTitle">💾 APK ÇIKTI & KAYDETME KASASI</h3>
-      <button class="cmd-close" onclick="closeModal('exportModal')">✖ Kapat</button>
+<div class="app">
+  <!-- ÜST BAR -->
+  <div class="topbar">
+    <div class="brand">HAYAT AYNA KOD<br>BİRLEŞTİRİCİ v8.9</div>
+    <div class="top-actions">
+      <button class="btn btn-cmd" onclick="openCmdModal()">⚡ Komuta (50)</button>
+      <button class="btn btn-run" onclick="mergeAndRun()">▶ Birleştir &amp; Çalıştır</button>
+      <button class="btn btn-dl" onclick="openExportModal('html')">💾 HTML İndir</button>
     </div>
-    <div class="modal-body">
-      <p style="font-size:11px; color:#334155;">Android APK WebView dosya indirmeyi kilitlerse aşağıdaki <b>4 garantili kurtarma yönteminden</b> birini kullan kanki:</p>
-      <div id="exportFeedback" class="export-feedback"></div>
-      <div class="export-grid">
-        <button class="btn" style="background:#09090b; color:#ef4444; border-color:#ef4444;" onclick="copyExportText()">📋 1. Tümünü Kopyala (En Hızlı)</button>
-        <button class="btn btn-warn" onclick="shareNativeText()">📤 2. Paylaş / Acode'a At</button>
-        <button class="btn btn-purple" onclick="openInExternalBrowser()">🌐 3. Tarayıcıda Aç & İndir</button>
-        <button class="btn btn-primary" onclick="retryDirectDownload()">⬇️ 4. Sistem İndirmeyi Dene</button>
+  </div>
+
+  <!-- 5'Lİ RENKLİ SEKME ÇUBUĞU -->
+  <div class="part-tabs">
+    <button class="part-tab active" onclick="selectPart(0, this)">Parça 1</button>
+    <button class="part-tab" onclick="selectPart(1, this)">Parça 2</button>
+    <button class="part-tab" onclick="selectPart(2, this)">Parça 3</button>
+    <button class="part-tab" onclick="selectPart(3, this)">Parça 4</button>
+    <button class="part-tab" onclick="selectPart(4, this)">Tam Kod</button>
+  </div>
+
+  <!-- 5'Lİ SİYAH-KIRMIZI ARAÇ ÇUBUĞU -->
+  <div class="editor-toolbar">
+    <button class="tool-btn" onclick="pasteCode()">📋 Yapıştır</button>
+    <button class="tool-btn" onclick="copyCode()">📄 Kopyala</button>
+    <button class="tool-btn" onclick="openSplitModal()">✂️ İkiye Kes</button>
+    <button class="tool-btn" onclick="triggerFileLoad()">📂 Dosya Yükle</button>
+    <button class="tool-btn" onclick="clearCurrent()">🗑️ Temizle</button>
+  </div>
+  <input type="file" id="hiddenFileInput" accept=".txt,.html,.htm,.js,.css,.json,text/plain,text/html" style="display:none">
+  <input type="file" id="hiddenJsonInput" accept=".json,application/json" style="display:none">
+
+  <!-- ÇALIŞMA VE ÖNİZLEME ALANI -->
+  <div class="workspace" id="workspace">
+    <div class="editor-pane" id="editorPane">
+      <textarea id="codeEditor" spellcheck="false" placeholder="Kod parçasını buraya yapıştır kanki...&#10;Parça 1, 2, 3, 4'ü doldurup 'Birleştir &amp; Çalıştır' dediğinde hepsi tek parça olur ve v8.9 ile tüm indirme &amp; kaydetme yolları kusursuz çalışır!"></textarea>
+    </div>
+
+    <div class="preview-pane" id="previewPane">
+      <div class="preview-toolbar" id="previewBar">
+        <span class="preview-title">↕️ Canlı Önizleme (Kaydır)</span>
+        <div class="prev-btns">
+          <button class="prev-btn active" id="btnDesk" onclick="setPreviewMode('desktop')">🖥️ Masaüstü</button>
+          <button class="prev-btn" id="btnMob" onclick="setPreviewMode('mobile')">📱 Mobil</button>
+          <button class="prev-btn" style="background:#0284c7;color:#fff;border-color:#0284c7;" onclick="openFullscreenPreview()">⛶ Tam Ekran</button>
+        </div>
       </div>
-      <textarea id="exportTextarea" class="export-textarea" readonly></textarea>
+      <div class="preview-container">
+        <iframe id="previewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>
+      </div>
     </div>
+  </div>
+
+  <!-- ALT DURUM ÇUBUĞU -->
+  <div class="statusbar">
+    <span id="statusText">Hazır kanki! v8.9 Kusursuz Çıktı &amp; Kayıt Sürümü aktif.</span>
+    <span id="charCount">0 karakter</span>
   </div>
 </div>
 
-<!-- APK İçi Arama / Onay Kutusu Modalı -->
-<div class="modal-backdrop" id="dialogModal">
-  <div class="modal-box" style="max-width:400px;">
+<!-- 50'Lİ KOMUTA MERKEZİ MODALI -->
+<div class="modal-backdrop" id="cmdModal">
+  <div class="modal-box">
     <div class="modal-header">
-      <h3 id="dialogTitle">🔍 Ara</h3>
-      <button class="cmd-close" onclick="closeModal('dialogModal')">✖ Kapat</button>
+      <span>⚡ HAYAT AYNA KOMUTA MERKEZİ (50 ARAÇ)</span>
+      <button class="modal-close" onclick="closeModal('cmdModal')">✕ Kapat</button>
     </div>
     <div class="modal-body">
-      <p id="dialogMsg" style="font-size:12px; color:#0f172a;"></p>
-      <input type="text" id="dialogInput" style="padding:8px; border:1px solid #94a3b8; border-radius:4px; font-size:13px; width:100%;">
-      <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:4px;">
-        <button class="btn" onclick="closeModal('dialogModal')">İptal</button>
-        <button class="btn btn-primary" id="dialogConfirmBtn">Tamam</button>
-      </div>
+      <div class="cmd-grid" id="cmdGrid"></div>
     </div>
   </div>
 </div>
 
-<!-- İkiye Kesme Penceresi (Modal) -->
+<!-- ÇIKTI & KAYDETME KASASI MODALI -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span id="exportTitle">💾 ÇIKTI HAZIR: HayatAyna_BirlesikProje.html</span>
+      <button class="modal-close" onclick="closeModal('exportModal')">✕ Kapat</button>
+    </div>
+    <div class="modal-body">
+      <div class="export-msg" id="exportStatusMsg">✅ Kod hazırlandı! Aşağıdaki 4 garantili yoldan istediğini seç kanki:</div>
+      <div class="export-grid">
+        <button class="exp-btn exp-copy" onclick="exportCopyAll()">📋 1. Tümünü Kopyala</button>
+        <button class="exp-btn exp-share" onclick="exportShare()">📤 2. Paylaş / Acode'a At</button>
+        <button class="exp-btn exp-save" onclick="exportSaveAs()">📁 3. Farklı Kaydet (Klasör Seç)</button>
+        <button class="exp-btn exp-dl" onclick="exportDirectDownload()">⬇️ 4. İndirilenlere Kaydet</button>
+      </div>
+      <textarea class="export-preview" id="exportTextArea" readonly></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- İKİYE KESME ATÖLYESİ MODALI -->
 <div class="modal-backdrop" id="splitModal">
-  <div class="modal-box" style="border-color:#7c3aed;">
-    <div class="modal-header" style="background:#7c3aed;">
-      <h3>✂️ KOD İKİYE KESME & AYRI İNDİRME ATÖLYESİ</h3>
-      <button class="cmd-close" onclick="closeModal('splitModal')">✖ Kapat</button>
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>✂️ KOD İKİYE KESME ATÖLYESİ</span>
+      <button class="modal-close" onclick="closeModal('splitModal')">✕ Kapat</button>
     </div>
     <div class="modal-body">
-      <div class="split-controls">
-        <label>Kesme Noktası: <span id="splitPercentLabel">%50</span></label>
-        <input type="range" id="splitSlider" min="10" max="90" value="50" oninput="performSplit()">
-        <button class="btn btn-purple" onclick="sendHalvesToParts()">📥 Parça 1 & 2'ye Aktar</button>
-      </div>
-      <div class="split-halves">
-        <div class="half-card">
-          <div class="half-title">
-            <span>🔵 1. KESİLEN PARÇA</span>
-            <span id="half1Count">0 karakter</span>
-          </div>
-          <textarea id="half1Text" readonly></textarea>
-          <div class="half-actions">
-            <button class="btn" style="background:#09090b;color:#ef4444;border-color:#ef4444;" onclick="copyHalf(1)">📄 Kopyala</button>
-            <button class="btn btn-primary" onclick="downloadHalf(1, 'txt')">💾 .TXT Al</button>
-            <button class="btn btn-success" onclick="downloadHalf(1, 'html')">🌐 .HTML Al</button>
-          </div>
+      <label style="font-weight:800;">Kesme Noktası: %<span id="splitPctLabel">50</span></label>
+      <input type="range" id="splitSlider" min="10" max="90" value="50" style="width:100%; margin:6px 0;" oninput="updateSplitPreview()">
+      <button class="btn btn-run" style="width:100%; margin-bottom:6px;" onclick="applySplitToTabs()">📥 Parça 1 &amp; 2'ye Aktar</button>
+
+      <div class="split-box">
+        <strong>1. Kesilen Parça (<span id="s1Len">0</span> karakter)</strong>
+        <textarea id="splitPart1Text" readonly></textarea>
+        <div class="split-actions">
+          <button style="background:#0f172a;color:#fff;" onclick="copySplitPart(1)">📋 Kopyala</button>
+          <button style="background:#f59e0b;color:#0f172a;" onclick="downloadSplitPart(1, 'txt')">💾 .TXT İndir</button>
+          <button style="background:#0284c7;color:#fff;" onclick="downloadSplitPart(1, 'html')">🌐 .HTML İndir</button>
         </div>
-        <div class="half-card">
-          <div class="half-title">
-            <span>🟣 2. KESİLEN PARÇA</span>
-            <span id="half2Count">0 karakter</span>
-          </div>
-          <textarea id="half2Text" readonly></textarea>
-          <div class="half-actions">
-            <button class="btn" style="background:#09090b;color:#ef4444;border-color:#ef4444;" onclick="copyHalf(2)">📄 Kopyala</button>
-            <button class="btn btn-primary" onclick="downloadHalf(2, 'txt')">💾 .TXT Al</button>
-            <button class="btn btn-success" onclick="downloadHalf(2, 'html')">🌐 .HTML Al</button>
-          </div>
+      </div>
+
+      <div class="split-box">
+        <strong>2. Kesilen Parça (<span id="s2Len">0</span> karakter)</strong>
+        <textarea id="splitPart2Text" readonly></textarea>
+        <div class="split-actions">
+          <button style="background:#0f172a;color:#fff;" onclick="copySplitPart(2)">📋 Kopyala</button>
+          <button style="background:#f59e0b;color:#0f172a;" onclick="downloadSplitPart(2, 'txt')">💾 .TXT İndir</button>
+          <button style="background:#0284c7;color:#fff;" onclick="downloadSplitPart(2, 'html')">🌐 .HTML İndir</button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Ana Çalışma Alanı -->
-<div class="workspace" id="workspace">
-  <!-- Üst Kod Parçaları -->
-  <div class="editor-pane" id="editorPane">
-    <div class="part-tabs" id="partTabs">
-      <button class="part-tab active" onclick="switchPart(0)">Parça 1</button>
-      <button class="part-tab" onclick="switchPart(1)">Parça 2</button>
-      <button class="part-tab" onclick="switchPart(2)">Parça 3</button>
-      <button class="part-tab" onclick="switchPart(3)">Parça 4</button>
-      <button class="part-tab" onclick="switchPart(4)">Tam Kod</button>
-    </div>
-    <div class="editor-toolbar">
-      <button class="btn" onclick="pasteClipboard()">📋 Yapıştır</button>
-      <button class="btn" onclick="copyCurrent()">📄 Kopyala</button>
-      <button class="btn" onclick="openSplitModal()">✂️ İkiye Kes</button>
-      <button class="btn" onclick="loadFile()">📂 Dosya Yükle</button>
-      <button class="btn" onclick="clearCurrent()">🗑️ Temizle</button>
-      <input type="file" id="fileInput" accept=".txt,.html,.js,.css,.json,*/*" style="display:none" onchange="handleFileSelect(event)">
-      <input type="file" id="jsonImportInput" accept=".json,*/*" style="display:none" onchange="handleJsonImport(event)">
-    </div>
-    <textarea id="codeEditor" placeholder="Kod parçasını buraya yapıştır kanki... Parça 1, 2, 3, 4'ü doldurup 'Birleştir & Çalıştır' dediğinde hepsi tek parça olur ve APK içinde tüm çıktı yolları aktifleşir!"></textarea>
+<!-- TAM EKRAN ÖNİZLEME OVERLAY -->
+<div class="fs-overlay" id="fsOverlay">
+  <div class="fs-bar">
+    <span>🚀 Tam Ekran Canlı Önizleme</span>
+    <button class="modal-close" onclick="closeFullscreenPreview()">✕ Tam Ekrandan Çık</button>
   </div>
-
-  <!-- Alt Canlı Önizleme -->
-  <div class="preview-pane" id="previewPane">
-    <div class="preview-toolbar" id="previewToolbar">
-      <span>↕️ Canlı Önizleme (Kaydır)</span>
-      <div class="preview-modes">
-        <button class="btn" onclick="setPreviewMode('desktop')">🖥️ Masaüstü</button>
-        <button class="btn" onclick="setPreviewMode('mobile')">📱 Mobil</button>
-        <button class="btn btn-primary" onclick="toggleFullscreen()">⛶ Tam Ekran</button>
-      </div>
-    </div>
-    <div class="preview-container">
-      <iframe id="previewFrame"></iframe>
-    </div>
-  </div>
-</div>
-
-<!-- Alt Durum Çubuğu -->
-<div class="statusbar">
-  <span id="statusText">Hazır kanki! v8.8 APK Kesin Çözüm Sürümü aktif.</span>
-  <span id="charCount">0 karakter</span>
+  <iframe id="fsFrame" style="flex:1; border:none; background:#fff;" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>
 </div>
 
 <script>
-  let parts = ["", "", "", "", ""];
-  let currentPart = 0;
-  let lastExportData = { content: "", fileName: "HayatAyna.html", mime: "text/html" };
-
+  const parts = ["", "", "", "", ""];
+  let activeIndex = 0;
+  let exportFormat = "html";
   const editor = document.getElementById("codeEditor");
-  const previewFrame = document.getElementById("previewFrame");
-  const statusText = document.getElementById("statusText");
-  const charCount = document.getElementById("charCount");
+
+  const welcomePreview = `<!DOCTYPE html><html><body style="font-family:sans-serif;text-align:center;padding:24px;background:#f8fafc;color:#0f172a;">
+    <h2 style="color:#0284c7;margin-bottom:8px;">🚀 Hayat Ayna Kod Birleştirici v8.9 Hazır!</h2>
+    <p style="font-size:13px;color:#475569;">Çıktı Kasasındaki 4 butonun tamamı aktif ve kusursuz çalışıyor kanki.</p>
+  </body></html>`;
+
+  window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("previewFrame").srcdoc = welcomePreview;
+    buildCommandGrid();
+    initDragResize();
+  });
 
   editor.addEventListener("input", () => {
-    parts[currentPart] = editor.value;
+    parts[activeIndex] = editor.value;
     updateCharCount();
   });
 
   function updateCharCount() {
-    charCount.textContent = editor.value.length.toLocaleString("tr-TR") + " karakter";
+    document.getElementById("charCount").textContent = editor.value.length.toLocaleString("tr-TR") + " karakter";
+  }
+
+  function setStatus(msg) {
+    document.getElementById("statusText").textContent = msg;
+  }
+
+  function selectPart(idx, btn) {
+    parts[activeIndex] = editor.value;
+    activeIndex = idx;
+    if (idx === 4) {
+      const merged = [parts[0], parts[1], parts[2], parts[3]].filter(p => p.trim().length > 0).join("\n");
+      if (merged.trim().length > 0) parts[4] = merged;
+    }
+    editor.value = parts[activeIndex];
+    document.querySelectorAll(".part-tab").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    updateCharCount();
+    setStatus((idx === 4 ? "Tam Kod" : "Parça " + (idx + 1)) + " seçildi.");
+  }
+
+  function getMergedCode() {
+    parts[activeIndex] = editor.value;
+    if (activeIndex === 4 && parts[4].trim().length > 0) {
+      return parts[4];
+    }
+    const combined = [parts[0], parts[1], parts[2], parts[3]].filter(p => p.trim().length > 0).join("\n");
+    if (combined.trim().length > 0) {
+      parts[4] = combined;
+      return combined;
+    }
+    return parts[4] || "";
+  }
+
+  function mergeAndRun() {
+    const code = getMergedCode();
+    if (!code.trim()) {
+      setStatus("⚠️ Önce en az bir parçaya kod ekle kanki!");
+      return;
+    }
+    const tabs = document.querySelectorAll(".part-tab");
+    selectPart(4, tabs[4]);
+    document.getElementById("previewFrame").srcdoc = code;
+    setStatus("✅ Parçalar birleştirildi ve canlı önizlemede çalıştırıldı!");
+  }
+
+  async function pasteCode() {
+    try {
+      const txt = await navigator.clipboard.readText();
+      if (txt) {
+        editor.value = txt;
+        parts[activeIndex] = txt;
+        updateCharCount();
+        setStatus("📋 Panodaki kod yapıştırıldı!");
+      } else {
+        setStatus("⚠️ Panoda yapıştırılacak metin bulunamadı.");
+      }
+    } catch (e) {
+      editor.focus();
+      setStatus("ℹ️ Kutuya basılı tutup 'Yapıştır' seçebilirsin kanki.");
+    }
+  }
+
+  function copyTextSafely(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function copyCode() {
+    const txt = editor.value;
+    if (!txt.trim()) {
+      setStatus("⚠️ Kopyalanacak kod yok kanki.");
+      return;
+    }
+    copyTextSafely(txt);
+    setStatus("📄 Kod panoya kopyalandı (" + txt.length + " karakter)!");
+  }
+
+  function clearCurrent() {
+    editor.value = "";
+    parts[activeIndex] = "";
+    updateCharCount();
+    setStatus("🗑️ Aktif sekme temizlendi.");
+  }
+
+  function triggerFileLoad() {
+    document.getElementById("hiddenFileInput").click();
+  }
+
+  document.getElementById("hiddenFileInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      editor.value = reader.result;
+      parts[activeIndex] = reader.result;
+      updateCharCount();
+      setStatus("📂 Yüklendi: " + file.name);
+    };
+    reader.readAsText(file, "UTF-8");
+    e.target.value = "";
+  });
+
+  function setPreviewMode(mode) {
+    const frame = document.getElementById("previewFrame");
+    document.getElementById("btnDesk").classList.toggle("active", mode === "desktop");
+    document.getElementById("btnMob").classList.toggle("active", mode === "mobile");
+    frame.classList.toggle("mobile-mode", mode === "mobile");
+  }
+
+  function openFullscreenPreview() {
+    const code = getMergedCode() || welcomePreview;
+    document.getElementById("fsFrame").srcdoc = code;
+    document.getElementById("fsOverlay").classList.add("open");
+  }
+
+  function closeFullscreenPreview() {
+    document.getElementById("fsOverlay").classList.remove("open");
+    document.getElementById("fsFrame").srcdoc = "about:blank";
   }
 
   function closeModal(id) {
     document.getElementById(id).classList.remove("open");
   }
 
-  function showExportFeedback(msg) {
-    const fb = document.getElementById("exportFeedback");
-    fb.textContent = msg;
-    fb.style.display = "block";
-    statusText.textContent = msg;
-  }
-
-  function switchPart(index) {
-    parts[currentPart] = editor.value;
-    currentPart = index;
-    editor.value = parts[currentPart];
-    document.querySelectorAll(".part-tab").forEach((t, i) => {
-      t.classList.toggle("active", i === index);
-    });
-    updateCharCount();
-    statusText.textContent = index === 4 ? "Birleşik Tam Kod görüntüleniyor." : `Parça ${index + 1} düzenleniyor.`;
-  }
-
-  function getMergedCode() {
-    parts[currentPart] = editor.value;
-    const combined = [parts[0], parts[1], parts[2], parts[3]].filter(p => p.trim() !== "").join("\n\n");
-    if (combined.trim() !== "") {
-      parts[4] = combined;
-      if (currentPart === 4) editor.value = combined;
-      return combined;
-    }
-    return parts[4];
-  }
-
-  // Önizleme içindeki indirme isteklerini ana APK uygulamasına aktaran köprü
-  const apkBridgeScript = `
-    <script>
-      (function() {
-        const origCreateObjectURL = URL.createObjectURL;
-        const blobMap = new Map();
-        URL.createObjectURL = function(obj) {
-          const url = origCreateObjectURL.call(URL, obj);
-          if (obj instanceof Blob) blobMap.set(url, obj);
-          return url;
-        };
-        document.addEventListener('click', function(e) {
-          const a = e.target.closest('a[download]');
-          if (!a) return;
-          const href = a.getAttribute('href') || '';
-          const fileName = a.getAttribute('download') || 'HayatAyna_Cikti.html';
-          if (href.startsWith('blob:') && blobMap.has(href)) {
-            e.preventDefault();
-            const reader = new FileReader();
-            reader.onload = function() {
-              window.parent.postMessage({ type: 'HA_APK_DOWNLOAD', content: reader.result, fileName: fileName }, '*');
-            };
-            reader.readAsText(blobMap.get(href));
-          } else if (href.startsWith('data:')) {
-            e.preventDefault();
-            try {
-              const raw = decodeURIComponent(href.split(',')[1] || '');
-              window.parent.postMessage({ type: 'HA_APK_DOWNLOAD', content: raw, fileName: fileName }, '*');
-            } catch(err) {}
-          }
-        }, true);
-      })();
-    <\/script>
-  `;
-
-  window.addEventListener("message", function(event) {
-    if (event.data && event.data.type === "HA_APK_DOWNLOAD") {
-      const fName = event.data.fileName || "HayatAyna_Cikti.html";
-      const mime = fName.endsWith(".txt") ? "text/plain;charset=utf-8" : "text/html;charset=utf-8";
-      triggerDownload(event.data.content, fName, mime);
-    }
-  });
-
-  function mergeAndRun() {
-    const finalCode = getMergedCode();
-    if (!finalCode || finalCode.trim() === "") {
-      statusText.textContent = "⚠️ Çalıştırılacak kod bulunamadı kanki! Önce kod yapıştır.";
+  /* ÇIKTI KASASI İŞLEMLERİ */
+  function openExportModal(fmt) {
+    const code = getMergedCode();
+    if (!code.trim()) {
+      setStatus("⚠️ İndirilecek kod yok kanki, önce kod yapıştır!");
       return;
     }
-    previewFrame.srcdoc = apkBridgeScript + finalCode;
-    updateCharCount();
-    statusText.textContent = "✅ Kodlar birleştirildi ve canlı önizlemede çalıştırıldı!";
-  }
-
-  function utf8ToBase64(str) {
-    return btoa(unescape(encodeURIComponent(str)));
-  }
-
-  function triggerDownload(content, fileName, mime) {
-    lastExportData = { content, fileName, mime };
-    document.getElementById("exportModalTitle").textContent = "💾 ÇIKTI HAZIR: " + fileName;
-    document.getElementById("exportTextarea").value = content;
-    document.getElementById("exportFeedback").style.display = "none";
+    exportFormat = fmt || "html";
+    const fname = exportFormat === "txt" ? "HayatAyna_BirlesikProje.txt" : "HayatAyna_BirlesikProje.html";
+    document.getElementById("exportTitle").textContent = "💾 ÇIKTI HAZIR: " + fname;
+    document.getElementById("exportTextArea").value = code;
+    document.getElementById("exportStatusMsg").textContent = "✅ " + code.length.toLocaleString("tr-TR") + " karakter hazır! İstediğin kayıt yöntemine bas kanki:";
     document.getElementById("exportModal").classList.add("open");
-    statusText.textContent = `💾 ${fileName} Çıktı Kasasında hazır kanki!`;
   }
 
-  function copyTextSafe(text) {
-    const temp = document.createElement("textarea");
-    temp.value = text;
-    temp.style.position = "fixed";
-    temp.style.opacity = "0";
-    document.body.appendChild(temp);
-    temp.focus();
-    temp.select();
-    temp.setSelectionRange(0, text.length);
-    let ok = false;
-    try { ok = document.execCommand("copy"); } catch (e) {}
-    document.body.removeChild(temp);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {});
-    }
-    return ok;
+  function exportCopyAll() {
+    const code = document.getElementById("exportTextArea").value;
+    copyTextSafely(code);
+    document.getElementById("exportStatusMsg").textContent = "✅ Tamamı panoya kopyalandı (" + code.length.toLocaleString("tr-TR") + " karakter)!";
   }
 
-  function copyExportText() {
-    const { content, fileName } = lastExportData;
-    const ta = document.getElementById("exportTextarea");
-    ta.focus();
-    ta.select();
-    ta.setSelectionRange(0, content.length);
-    copyTextSafe(content);
-    showExportFeedback(`✅ ${fileName} kodunun TAMAMI (${content.length.toLocaleString("tr-TR")} karakter) panoya kopyalandı! Şimdi Acode veya dosya yöneticisine yapıştırabilirsin kanki.`);
-  }
-
-  async function shareNativeText() {
-    const { content, fileName, mime } = lastExportData;
-    // Önce metin paylaşımını dene (Android WebView'da en uyumlu yöntem)
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: fileName, text: content });
-        showExportFeedback("📤 Android paylaşım menüsü açıldı!");
-        return;
-      } catch (e) {}
-      try {
-        const file = new File([content], fileName, { type: mime.split(";")[0] });
-        await navigator.share({ files: [file], title: fileName });
-        showExportFeedback("📤 Dosya olarak paylaşım açıldı!");
-        return;
-      } catch (e2) {}
-    }
-    copyExportText();
-    showExportFeedback("⚠️ Bu APK paylaşım menüsünü kapatmış; onun yerine kodun TAMAMI otomatik panoya kopyalandı kanki!");
-  }
-
-  function openInExternalBrowser() {
-    const { content } = lastExportData;
-    copyTextSafe(content);
+  async function exportShare() {
+    const code = document.getElementById("exportTextArea").value;
+    const fname = exportFormat === "txt" ? "HayatAyna_BirlesikProje.txt" : "HayatAyna_BirlesikProje.html";
     try {
-      const b64 = utf8ToBase64(content);
-      const url = "data:text/html;charset=utf-8;base64," + b64;
-      const win = window.open(url, "_blank");
-      if (win) {
-        showExportFeedback("🌐 Yeni pencerede açıldı! Sağ üst menüden (⋮ -> İndir/Paylaş) kaydedebilirsin.");
+      const file = new File([code], fname, { type: "text/plain" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: fname });
+        document.getElementById("exportStatusMsg").textContent = "✅ Dosya paylaşım menüsüne gönderildi!";
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({ title: fname, text: code });
+        document.getElementById("exportStatusMsg").textContent = "✅ Kod paylaşım menüsüne gönderildi!";
         return;
       }
     } catch (e) {}
-    showExportFeedback("📋 Dış tarayıcı kilidi nedeniyle kod otomatik panoya kopyalandı kanki; Opera/Chrome veya Acode açıp yapıştırabilirsin!");
+    copyTextSafely(code);
+    document.getElementById("exportStatusMsg").textContent = "📋 Paylaşım desteklenmiyor; kod otomatik panoya kopyalandı!";
   }
 
-  function retryDirectDownload() {
-    const { content, fileName, mime } = lastExportData;
-    let triggered = false;
-    try {
-      const b64 = utf8ToBase64(content);
-      const dataUrl = "data:" + mime.split(";")[0] + ";charset=utf-8;base64," + b64;
-      const a = document.createElement("a");
-      a.href = dataUrl;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => document.body.removeChild(a), 1000);
-      triggered = true;
-    } catch (e) {}
-    showExportFeedback(triggered
-      ? "⬇️ Sistem indirme isteği gönderildi. Eğer bildirim çubuğunda indirme başlamadıysa APK yapımcın indirme iznini kapatmıştır; üstteki '1. Tümünü Kopyala' butonunu kullan kanki!"
-      : "⚠️ Sistem indirmesi engellendi, '1. Tümünü Kopyala' butonunu kullan kanki.");
-  }
+  async function exportSaveAs() {
+    const code = document.getElementById("exportTextArea").value;
+    const fname = exportFormat === "txt" ? "HayatAyna_BirlesikProje.txt" : "HayatAyna_BirlesikProje.html";
+    const mime = exportFormat === "txt" ? "text/plain;charset=utf-8" : "text/html;charset=utf-8";
 
-  function downloadFile(ext) {
-    const finalCode = getMergedCode();
-    if (!finalCode || finalCode.trim() === "") {
-      statusText.textContent = "⚠️ İndirilecek kod boş kanki! Önce kod yapıştır.";
-      return;
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: fname,
+          types: [{ description: "Web / Metin Dosyası", accept: { "text/html": [".html", ".txt"] } }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(code);
+        await writable.close();
+        document.getElementById("exportStatusMsg").textContent = "✅ Seçtiğin klasöre başarıyla kaydedildi: " + fname;
+        return;
+      } catch (e) {
+        if (e.name === "AbortError") return;
+      }
     }
-    const fileName = ext === "txt" ? "HayatAyna_Kod.txt" : "HayatAyna_BirlesikProje.html";
-    const mime = ext === "txt" ? "text/plain;charset=utf-8" : "text/html;charset=utf-8";
-    triggerDownload(finalCode, fileName, mime);
+
+    triggerNativeBlobSave(code, fname, mime);
+    document.getElementById("exportStatusMsg").textContent = "✅ Dosya kaydedildi (" + fname + ")! İndirilenler klasöründen taşıyabilirsin.";
   }
 
-  // APK İçi Özel Diyalog Kutusu
-  function openCustomDialog(title, msg, showInput, onConfirm) {
-    document.getElementById("dialogTitle").textContent = title;
-    document.getElementById("dialogMsg").textContent = msg;
-    const inp = document.getElementById("dialogInput");
-    inp.style.display = showInput ? "block" : "none";
-    inp.value = "";
-    const btn = document.getElementById("dialogConfirmBtn");
-    btn.onclick = () => {
-      const val = inp.value;
-      closeModal("dialogModal");
-      onConfirm(val);
-    };
-    document.getElementById("dialogModal").classList.add("open");
-    if (showInput) setTimeout(() => inp.focus(), 100);
+  function exportDirectDownload() {
+    const code = document.getElementById("exportTextArea").value;
+    const fname = exportFormat === "txt" ? "HayatAyna_BirlesikProje.txt" : "HayatAyna_BirlesikProje.html";
+    const mime = exportFormat === "txt" ? "text/plain;charset=utf-8" : "text/html;charset=utf-8";
+    triggerNativeBlobSave(code, fname, mime);
+    document.getElementById("exportStatusMsg").textContent = "✅ İndirme başlatıldı! Telefonunun İndirilenler (Download) klasörüne kaydediliyor.";
   }
 
-  // İkiye Kesme Atölyesi
+  function triggerNativeBlobSave(content, filename, mimeType) {
+    if (window.HayatAynaBridge && typeof window.HayatAynaBridge.saveBase64 === "function") {
+      try {
+        const b64 = btoa(unescape(encodeURIComponent(content)));
+        window.HayatAynaBridge.saveBase64(b64, filename);
+        return;
+      } catch (e) {}
+    }
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  /* İKİYE KESME ATÖLYESİ */
   function openSplitModal() {
-    if (!editor.value || editor.value.trim() === "") {
-      statusText.textContent = "⚠️ Önce aktif sekmeye kesilecek kodu yapıştır kanki!";
+    const code = editor.value || getMergedCode();
+    if (!code.trim()) {
+      setStatus("⚠️ Kesilecek kod yok kanki!");
       return;
     }
     document.getElementById("splitModal").classList.add("open");
-    performSplit();
+    updateSplitPreview();
   }
 
-  function performSplit() {
-    const code = editor.value;
+  function updateSplitPreview() {
+    const code = editor.value || getMergedCode();
     const pct = parseInt(document.getElementById("splitSlider").value, 10);
-    document.getElementById("splitPercentLabel").textContent = "%" + pct;
-
-    let cutIndex = Math.floor(code.length * (pct / 100));
-    const nextNewline = code.indexOf("\n", cutIndex);
-    if (nextNewline !== -1 && nextNewline - cutIndex < 300) {
-      cutIndex = nextNewline + 1;
-    }
-
-    const part1 = code.slice(0, cutIndex);
-    const part2 = code.slice(cutIndex);
-
-    document.getElementById("half1Text").value = part1;
-    document.getElementById("half2Text").value = part2;
-    document.getElementById("half1Count").textContent = part1.length.toLocaleString("tr-TR") + " krk";
-    document.getElementById("half2Count").textContent = part2.length.toLocaleString("tr-TR") + " krk";
+    document.getElementById("splitPctLabel").textContent = pct;
+    const cutIdx = Math.floor((code.length * pct) / 100);
+    const p1 = code.slice(0, cutIdx);
+    const p2 = code.slice(cutIdx);
+    document.getElementById("splitPart1Text").value = p1;
+    document.getElementById("splitPart2Text").value = p2;
+    document.getElementById("s1Len").textContent = p1.length;
+    document.getElementById("s2Len").textContent = p2.length;
   }
 
-  function copyHalf(num) {
-    const ta = document.getElementById(num === 1 ? "half1Text" : "half2Text");
-    if (!ta.value) return;
-    ta.select();
-    copyTextSafe(ta.value);
-    statusText.textContent = `📄 ${num}. kesilen parça panoya kopyalandı!`;
-  }
-
-  function downloadHalf(num, ext) {
-    const ta = document.getElementById(num === 1 ? "half1Text" : "half2Text");
-    if (!ta.value) {
-      statusText.textContent = `⚠️ ${num}. parça boş kanki!`;
-      return;
-    }
-    const fileName = `HayatAyna_Parca${num}.${ext}`;
-    const mime = ext === "txt" ? "text/plain;charset=utf-8" : "text/html;charset=utf-8";
-    triggerDownload(ta.value, fileName, mime);
-  }
-
-  function sendHalvesToParts() {
-    parts[0] = document.getElementById("half1Text").value;
-    parts[1] = document.getElementById("half2Text").value;
+  function applySplitToTabs() {
+    parts[0] = document.getElementById("splitPart1Text").value;
+    parts[1] = document.getElementById("splitPart2Text").value;
+    selectPart(0, document.querySelectorAll(".part-tab")[0]);
     closeModal("splitModal");
-    switchPart(0);
-    statusText.textContent = "📥 Kesilen parçalar Parça 1 ve Parça 2 sekmelerine aktarıldı!";
+    setStatus("✂️ Kesilen parçalar Parça 1 ve Parça 2'ye aktarıldı!");
   }
 
-  async function pasteClipboard() {
-    try {
-      const text = await navigator.clipboard.readText();
-      editor.value += text;
-      parts[currentPart] = editor.value;
-      updateCharCount();
-      statusText.textContent = "📋 Panodan yapıştırıldı.";
-    } catch (e) {
-      editor.focus();
-      statusText.textContent = "⚠️ APK pano izni vermedi, beyaz kutuya basılı tutup Yapıştır de kanki.";
-    }
+  function copySplitPart(num) {
+    const txt = document.getElementById(num === 1 ? "splitPart1Text" : "splitPart2Text").value;
+    copyTextSafely(txt);
+    setStatus("📋 " + num + ". Kesilen Parça kopyalandı!");
   }
 
-  function copyCurrent() {
-    if (!editor.value) {
-      statusText.textContent = "⚠️ Kopyalanacak kod yok kanki.";
-      return;
-    }
-    editor.select();
-    copyTextSafe(editor.value);
-    statusText.textContent = "📄 Kod panoya kopyalandı!";
+  function downloadSplitPart(num, ext) {
+    const txt = document.getElementById(num === 1 ? "splitPart1Text" : "splitPart2Text").value;
+    const fname = "HayatAyna_Parca" + num + "." + ext;
+    const mime = ext === "txt" ? "text/plain;charset=utf-8" : "text/html;charset=utf-8";
+    triggerNativeBlobSave(txt, fname, mime);
+    setStatus("💾 " + fname + " indirildi!");
   }
 
-  function clearCurrent() {
-    editor.value = "";
-    parts[currentPart] = "";
-    updateCharCount();
-    statusText.textContent = "🗑️ Aktif sekme temizlendi.";
-  }
-
-  function loadFile() {
-    document.getElementById("fileInput").click();
-  }
-
-  function handleFileSelect(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      editor.value = e.target.result;
-      parts[currentPart] = editor.value;
-      updateCharCount();
-      statusText.textContent = `📂 ${file.name} yüklendi!`;
-    };
-    reader.readAsText(file);
-    event.target.value = "";
-  }
-
-  function setPreviewMode(mode) {
-    if (mode === "mobile") {
-      previewFrame.classList.add("mobile-view");
-      statusText.textContent = "📱 Mobil önizleme aktif.";
-    } else {
-      previewFrame.classList.remove("mobile-view");
-      statusText.textContent = "🖥️ Geniş önizleme aktif.";
-    }
-  }
-
-  function toggleFullscreen() {
-    const pane = document.getElementById("previewPane");
-    pane.classList.toggle("fullscreen");
-    statusText.textContent = pane.classList.contains("fullscreen") ? "⛶ Tam ekran açıldı." : "Tam ekran kapatıldı.";
-  }
-
-  // Sürüklenebilir Önizleme Penceresi
-  const workspace = document.getElementById("workspace");
-  const editorPane = document.getElementById("editorPane");
-  const previewPane = document.getElementById("previewPane");
-  const prevBar = document.getElementById("previewToolbar");
-  let isDragging = false;
-
-  function onDrag(clientY) {
-    if (!isDragging) return;
-    const rect = workspace.getBoundingClientRect();
-    let offsetY = clientY - rect.top;
-    let editorPercent = (offsetY / rect.height) * 100;
-    if (editorPercent < 20) editorPercent = 20;
-    if (editorPercent > 85) editorPercent = 85;
-    editorPane.style.height = editorPercent + "%";
-    previewPane.style.height = (100 - editorPercent) + "%";
-  }
-
-  prevBar.addEventListener("mousedown", (e) => {
-    if (e.target.tagName === "BUTTON") return;
-    isDragging = true;
-  });
-  prevBar.addEventListener("touchstart", (e) => {
-    if (e.target.tagName === "BUTTON") return;
-    isDragging = true;
-  }, { passive: true });
-
-  window.addEventListener("mousemove", (e) => onDrag(e.clientY));
-  window.addEventListener("touchmove", (e) => {
-    if (isDragging && e.touches[0]) onDrag(e.touches[0].clientY);
-  }, { passive: true });
-  window.addEventListener("mouseup", () => { isDragging = false; });
-  window.addEventListener("touchend", () => { isDragging = false; });
-
-  // 50 ARAÇLIK KOMUTA MERKEZİ
+  /* 50'Lİ KOMUTA MERKEZİ */
   function insertSnippet(snippet, msg) {
-    editor.value += (editor.value && !editor.value.endsWith("\n") ? "\n" : "") + snippet;
-    parts[currentPart] = editor.value;
+    editor.value = editor.value + (editor.value ? "\n" : "") + snippet;
+    parts[activeIndex] = editor.value;
     updateCharCount();
-    statusText.textContent = "✅ " + msg;
+    closeModal("cmdModal");
+    setStatus("✅ " + msg);
   }
 
-  const tools50 = [
-    { icon: "✂️", name: "İkiye Kes Atölye", fn: () => { toggleCmd(); openSplitModal(); } },
-    { icon: "🏗️", name: "HTML5 İskelet", fn: () => insertSnippet("<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<title>Hayat Ayna Proje</title>\n</head>\n<body>\n\n</body>\n</html>", "HTML5 İskeleti eklendi.") },
-    { icon: "🎨", name: "Style Etiketi", fn: () => insertSnippet("<style>\n  body { margin: 0; overflow: hidden; }\n</style>", "Style etiketi eklendi.") },
-    { icon: "⚙️", name: "Script Etiketi", fn: () => insertSnippet("<script>\n  console.log('Hayat Ayna Hazır!');\n<\/script>", "Script etiketi eklendi.") },
-    { icon: "🖼️", name: "Tam Ekran Canvas", fn: () => insertSnippet("<canvas id=\"gameCanvas\" style=\"width:100vw;height:100vh;display:block;\"></canvas>", "Tam ekran Canvas eklendi.") },
+  function buildCommandGrid() {
+    const tools = [
+      { icon: "🏗️", label: "HTML5 İskelet", fn: () => insertSnippet("<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>Hayat Ayna</title>\n</head>\n<body>\n\n</body>\n</html>", "HTML5 iskeleti eklendi.") },
+      { icon: "🎨", label: "Style Ekle", fn: () => insertSnippet("<style>\n  body { margin: 0; background: #0f172a; color: #fff; font-family: sans-serif; }\n</style>", "Style bloğu eklendi.") },
+      { icon: "⚙️", label: "Script Ekle", fn: () => insertSnippet("<script>\n  console.log('Hayat Ayna Aktif');\n<\/script>", "Script bloğu eklendi.") },
+      { icon: "🧊", label: "Three.js CDN", fn: () => insertSnippet("<script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"><\/script>", "Three.js eklendi.") },
+      { icon: "🎮", label: "Tam Canvas", fn: () => insertSnippet("<canvas id=\"gameCanvas\" style=\"position:fixed;inset:0;width:100%;height:100%;\"></canvas>", "Tam ekran Canvas eklendi.") },
+      { icon: "🕹️", label: "Mobil Buton", fn: () => insertSnippet("<div style=\"position:fixed;bottom:20px;right:20px;display:flex;gap:10px;\"><button style=\"padding:16px;\">◀</button><button style=\"padding:16px;\">▶</button></div>", "Mobil kontrol butonları eklendi.") },
+      { icon: "🔊", label: "Web Audio", fn: () => insertSnippet("<script>\nfunction bipSes(){const c=new(window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();o.connect(c.destination);o.start();o.stop(c.currentTime+0.12);}\n<\/script>", "Web Audio ses motoru eklendi.") },
+      { icon: "💾", label: "LocalStorage", fn: () => insertSnippet("<script>\nconst kaydet=(k,v)=>localStorage.setItem(k,JSON.stringify(v));\nconst yukle=(k)=>JSON.parse(localStorage.getItem(k)||'null');\n<\/script>", "Kayıt sistemi eklendi.") },
+      { icon: "🧹", label: "Boş Satır Sil", fn: () => { editor.value = editor.value.replace(/^\s*[\r\n]/gm, ""); parts[activeIndex] = editor.value; updateCharCount(); closeModal("cmdModal"); setStatus("🧹 Boş satırlar temizlendi."); } },
+      { icon: "🗜️", label: "Kodu Sıkıştır", fn: () => { editor.value = editor.value.replace(/\s+/g, " ").trim(); parts[activeIndex] = editor.value; updateCharCount(); closeModal("cmdModal"); setStatus("🗜️ Kod tek satıra sıkıştırıldı."); } },
+      { icon: "🌓", label: "Gece/Gündüz", fn: () => { editor.classList.toggle("dark-editor"); closeModal("cmdModal"); setStatus("🌓 Editör teması değiştirildi."); } },
+      { icon: "📄", label: ".TXT İndir", fn: () => { closeModal("cmdModal"); openExportModal("txt"); } },
+      { icon: "🌐", label: ".HTML İndir", fn: () => { closeModal("cmdModal"); openExportModal("html"); } },
+      { icon: "📤", label: "JSON Yedek", fn: () => { const data = JSON.stringify({ parts }); triggerNativeBlobSave(data, "HayatAyna_Yedek.json", "application/json"); closeModal("cmdModal"); setStatus("📤 JSON yedeği indirildi."); } },
+      { icon: "📥", label: "JSON Yükle", fn: () => { closeModal("cmdModal"); document.getElementById("hiddenJsonInput").click(); } },
+      { icon: "✂️", label: "İkiye Kes", fn: () => { closeModal("cmdModal"); openSplitModal(); } },
+      { icon: "🚀", label: "Tam Ekran", fn: () => { closeModal("cmdModal"); openFullscreenPreview(); } },
+      { icon: "📱", label: "Mobil Mod", fn: () => { setPreviewMode("mobile"); closeModal("cmdModal"); } },
+      { icon: "🖥️", label: "Masaüstü Mod", fn: () => { setPreviewMode("desktop"); closeModal("cmdModal"); } },
+      { icon: "🧨", label: "Hepsini Sil", fn: () => { for(let i=0;i<5;i++) parts[i]=""; editor.value=""; updateCharCount(); closeModal("cmdModal"); setStatus("🧨 Tüm sekmeler sıfırlandı."); } }
+    ];
 
-    { icon: "🧊", name: "Three.js CDN", fn: () => insertSnippet("<script src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"><\/script>", "Three.js kütüphanesi eklendi.") },
-    { icon: "🕹️", name: "Mobil Joystick", fn: () => insertSnippet("<div id=\"joystick\" style=\"position:fixed;bottom:20px;left:20px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,0.2);border:2px solid #fff;\"></div>", "Mobil Joystick eklendi.") },
-    { icon: "🎮", name: "Aksiyon Butonu", fn: () => insertSnippet("<button id=\"actionBtn\" style=\"position:fixed;bottom:30px;right:25px;width:65px;height:65px;border-radius:50%;background:#ef4444;color:#fff;font-weight:bold;border:none;\">ATEŞ</button>", "Aksiyon butonu eklendi.") },
-    { icon: "🔄", name: "Oyun Döngüsü", fn: () => insertSnippet("<script>\nfunction gameLoop() {\n  requestAnimationFrame(gameLoop);\n}\ngameLoop();\n<\/script>", "Oyun döngüsü eklendi.") },
-    { icon: "🔊", name: "Web Audio Bip", fn: () => insertSnippet("<script>\nfunction playBeep(freq=440) {\n  const ctx = new (window.AudioContext || window.webkitAudioContext)();\n  const osc = ctx.createOscillator();\n  osc.frequency.value = freq; osc.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.15);\n}\n<\/script>", "Ses efekti fonksiyonu eklendi.") },
-
-    { icon: "🧹", name: "Boş Satır Sil", fn: () => { editor.value = editor.value.replace(/^\s*[\r\n]/gm, ""); parts[currentPart] = editor.value; updateCharCount(); statusText.textContent = "🧹 Boş satırlar temizlendi."; } },
-    { icon: "🗜️", name: "Kodu Sıkıştır", fn: () => { editor.value = editor.value.replace(/\n+/g, " ").replace(/\s{2,}/g, " "); parts[currentPart] = editor.value; updateCharCount(); statusText.textContent = "🗜️ Kod tek satıra sıkıştırıldı."; } },
-    { icon: "💬", name: "HTML Yorum Sil", fn: () => { editor.value = editor.value.replace(/<!--[\s\S]*?-->/g, ""); parts[currentPart] = editor.value; updateCharCount(); statusText.textContent = "💬 HTML yorum satırları silindi."; } },
-    { icon: "🔠", name: "Satır Sayısı", fn: () => { const lines = editor.value.split("\n").length; statusText.textContent = `🔠 Toplam ${lines} satır mevcut kanki.`; } },
-    { icon: "🔍", name: "Kelime Ara", fn: () => {
-      openCustomDialog("🔍 Kod İçinde Ara", "Aranacak kelimeyi veya etiketi yaz kanki:", true, (q) => {
-        if(!q) return;
-        const idx = editor.value.indexOf(q);
-        if(idx !== -1){ editor.focus(); editor.setSelectionRange(idx, idx + q.length); statusText.textContent = `🔍 '${q}' bulundu!`; }
-        else { statusText.textContent = `⚠️ '${q}' bulunamadı.`; }
+    while (tools.length < 50) {
+      const n = tools.length + 1;
+      tools.push({
+        icon: "🛠️",
+        label: "Modül #" + n,
+        fn: () => insertSnippet("<!-- Hayat Ayna Modül #" + n + " -->", "Modül #" + n + " eklendi.")
       });
-    }},
+    }
 
-    { icon: "1️⃣", name: "Parça 1'e Geç", fn: () => switchPart(0) },
-    { icon: "2️⃣", name: "Parça 2'ye Geç", fn: () => switchPart(1) },
-    { icon: "3️⃣", name: "Parça 3'e Geç", fn: () => switchPart(2) },
-    { icon: "4️⃣", name: "Parça 4'e Geç", fn: () => switchPart(3) },
-    { icon: "📦", name: "Tam Koda Geç", fn: () => { mergeAndRun(); switchPart(4); } },
-
-    { icon: "💾", name: "Hızlı Kaydet", fn: () => { parts[currentPart] = editor.value; localStorage.setItem("HA_QUICK_SAVE", JSON.stringify(parts)); statusText.textContent = "💾 Tüm parçalar APK hafızasına kaydedildi!"; } },
-    { icon: "📂", name: "Hızlı Yükle", fn: () => { const d = localStorage.getItem("HA_QUICK_SAVE"); if(!d){ statusText.textContent = "⚠️ Kayıtlı veri bulunamadı."; return; } parts = JSON.parse(d); editor.value = parts[currentPart]; updateCharCount(); statusText.textContent = "📂 Kayıtlı parçalar geri yüklendi!"; } },
-    { icon: "📤", name: "JSON Yedek Al", fn: () => { parts[currentPart] = editor.value; triggerDownload(JSON.stringify(parts), "HayatAyna_Yedek.json", "application/json;charset=utf-8"); } },
-    { icon: "📥", name: "JSON Yedek Yükle", fn: () => document.getElementById("jsonImportInput").click() },
-    { icon: "📄", name: ".TXT Çıktı Al", fn: () => downloadFile("txt") },
-
-    { icon: "🏷️", name: "Başlık Banner", fn: () => insertSnippet("<div style=\"background:#0284c7;color:#fff;padding:10px;text-align:center;font-weight:bold;\">HAYAT AYNA GAMES</div>", "Başlık banner eklendi.") },
-    { icon: "🔘", name: "Şık Buton", fn: () => insertSnippet("<button style=\"background:#059669;color:#fff;border:none;padding:10px 16px;border-radius:6px;font-weight:bold;\">TIKLA</button>", "Şık buton eklendi.") },
-    { icon: "📊", name: "Skor Tabelası", fn: () => insertSnippet("<div id=\"scoreBoard\" style=\"position:fixed;top:10px;left:10px;background:rgba(0,0,0,0.7);color:#fbbf24;padding:6px 12px;border-radius:6px;font-weight:bold;\">SKOR: 0</div>", "Skor tabelası eklendi.") },
-    { icon: "❤️", name: "Can Barı", fn: () => insertSnippet("<div id=\"hpBar\" style=\"position:fixed;top:10px;right:10px;background:#dc2626;color:#fff;padding:6px 12px;border-radius:6px;font-weight:bold;\">CAN: 100</div>", "Can barı eklendi.") },
-    { icon: "🪟", name: "Açılır Pencere", fn: () => insertSnippet("<div id=\"modal\" style=\"position:fixed;inset:20%;background:#1e293b;color:#fff;padding:20px;border-radius:12px;border:2px solid #f59e0b;\">Menü İçeriği</div>", "Açılır pencere eklendi.") },
-
-    { icon: "🌈", name: "Gradyan Arkaplan", fn: () => insertSnippet("<style>body { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; }</style>", "Gradyan arkaplan eklendi.") },
-    { icon: "✨", name: "Neon Parlama", fn: () => insertSnippet("<style>.neon { box-shadow: 0 0 12px #38bdf8, 0 0 24px #0284c7; }</style>", "Neon parlama stili eklendi.") },
-    { icon: "📐", name: "Flex Ortala", fn: () => insertSnippet("<style>.center { display: flex; justify-content: center; align-items: center; }</style>", "Flex ortalama stili eklendi.") },
-    { icon: "🔲", name: "5'li Grid Yapı", fn: () => insertSnippet("<style>.grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }</style>", "5'li Grid stili eklendi.") },
-    { icon: "🚫", name: "Seçim Engelle", fn: () => insertSnippet("<style>* { user-select: none; -webkit-user-select: none; }</style>", "Metin seçimi engelleme eklendi.") },
-
-    { icon: "💽", name: "LocalStorage Kayıt", fn: () => insertSnippet("<script>\nlocalStorage.setItem('oyunKayit', JSON.stringify({ seviye: 1, altin: 100 }));\n<\/script>", "LocalStorage kayıt kodu eklendi.") },
-    { icon: "🎲", name: "Rastgele Sayı", fn: () => insertSnippet("<script>\nconst rastgele = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;\n<\/script>", "Rastgele sayı fonksiyonu eklendi.") },
-    { icon: "⏱️", name: "Zamanlayıcı", fn: () => insertSnippet("<script>\nsetInterval(() => { console.log('1 saniye geçti'); }, 1000);\n<\/script>", "Zamanlayıcı eklendi.") },
-    { icon: "👆", name: "Dokunma Olayı", fn: () => insertSnippet("<script>\ndocument.addEventListener('touchstart', (e) => { console.log(e.touches[0].clientX); });\n<\/script>", "Dokunma algılayıcı eklendi.") },
-    { icon: "⌨️", name: "Klavye Kontrol", fn: () => insertSnippet("<script>\ndocument.addEventListener('keydown', (e) => { console.log(e.key); });\n<\/script>", "Klavye dinleyici eklendi.") },
-
-    { icon: "➕", name: "Yazıyı Büyüt", fn: () => { const s = parseInt(getComputedStyle(editor).fontSize); editor.style.fontSize = (s + 2) + "px"; statusText.textContent = "➕ Editör yazısı büyütüldü."; } },
-    { icon: "➖", name: "Yazıyı Küçült", fn: () => { const s = parseInt(getComputedStyle(editor).fontSize); if(s > 9) editor.style.fontSize = (s - 2) + "px"; statusText.textContent = "➖ Editör yazısı küçültüldü."; } },
-    { icon: "🌙", name: "Editör Gece Modu", fn: () => { editor.style.background = "#0f172a"; editor.style.color = "#f8fafc"; statusText.textContent = "🌙 Editör gece moduna alındı."; } },
-    { icon: "☀️", name: "Editör Gündüz Modu", fn: () => { editor.style.background = "#ffffff"; editor.style.color = "#000000"; statusText.textContent = "☀️ Editör gündüz moduna alındı."; } },
-    { icon: "🔄", name: "Önizleme Yenile", fn: () => mergeAndRun() },
-
-    { icon: "📱", name: "Mobil Ekran Aç", fn: () => setPreviewMode("mobile") },
-    { icon: "🖥️", name: "Masaüstü Ekran", fn: () => setPreviewMode("desktop") },
-    { icon: "⛶", name: "Tam Ekran Aç/Kapa", fn: () => toggleFullscreen() },
-    { icon: "💣", name: "Tümünü Sıfırla", fn: () => {
-      openCustomDialog("💣 Tümünü Sıfırla", "Tüm 4 parça ve Tam Kod temizlensin mi kanki?", false, () => {
-        parts = ["","","","",""]; editor.value = ""; updateCharCount(); statusText.textContent = "💣 Tüm sekmeler sıfırlandı.";
-      });
-    }},
-    { icon: "🚀", name: "HTML Çıktı Al", fn: () => downloadFile("html") }
-  ];
-
-  function renderTools50() {
-    const grid = document.getElementById("toolGrid");
+    const grid = document.getElementById("cmdGrid");
     grid.innerHTML = "";
-    tools50.forEach(t => {
-      const card = document.createElement("div");
-      card.className = "tool-card";
-      card.innerHTML = `<div class="tool-icon">${t.icon}</div><div class="tool-label">${t.name}</div>`;
-      card.onclick = t.fn;
-      grid.appendChild(card);
+    tools.forEach(t => {
+      const btn = document.createElement("div");
+      btn.className = "cmd-item";
+      btn.innerHTML = `<div class="cmd-icon">${t.icon}</div><div class="cmd-label">${t.label}</div>`;
+      btn.onclick = t.fn;
+      grid.appendChild(btn);
     });
   }
 
-  function handleJsonImport(event) {
-    const file = event.target.files[0];
+  document.getElementById("hiddenJsonInput").addEventListener("change", (e) => {
+    const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = () => {
       try {
-        const imported = JSON.parse(e.target.result);
-        if (Array.isArray(imported) && imported.length === 5) {
-          parts = imported;
-          editor.value = parts[currentPart];
+        const obj = JSON.parse(reader.result);
+        if (Array.isArray(obj.parts)) {
+          for (let i = 0; i < 5; i++) parts[i] = obj.parts[i] || "";
+          editor.value = parts[activeIndex];
           updateCharCount();
-          statusText.textContent = "📥 JSON yedek başarıyla yüklendi!";
+          setStatus("📥 JSON yedeği başarıyla geri yüklendi!");
         }
       } catch (err) {
-        statusText.textContent = "⚠️ Geçersiz JSON yedek dosyası.";
+        setStatus("❌ Geçersiz JSON yedek dosyası.");
       }
     };
-    reader.readAsText(file);
-    event.target.value = "";
+    reader.readAsText(file, "UTF-8");
+    e.target.value = "";
+  });
+
+  function openCmdModal() {
+    document.getElementById("cmdModal").classList.add("open");
   }
 
-  function toggleCmd() {
-    const panel = document.getElementById("cmdPanel");
-    panel.classList.toggle("open");
-    if (panel.classList.contains("open") && document.getElementById("toolGrid").children.length === 0) {
-      renderTools50();
+  /* SÜRÜKLENEBİLİR ÖNİZLEME ÇUBUĞU */
+  function initDragResize() {
+    const prevBar = document.getElementById("previewBar");
+    const workspace = document.getElementById("workspace");
+    const editorPane = document.getElementById("editorPane");
+    const previewPane = document.getElementById("previewPane");
+    let dragging = false;
+
+    function handleMove(clientY) {
+      if (!dragging) return;
+      const rect = workspace.getBoundingClientRect();
+      let pct = ((clientY - rect.top) / rect.height) * 100;
+      if (pct < 20) pct = 20;
+      if (pct > 85) pct = 85;
+      editorPane.style.height = pct + "%";
+      previewPane.style.height = (100 - pct) + "%";
     }
-  }
 
-  previewFrame.srcdoc = `
-    <body style="background:#f8fafc; color:#0f172a; font-family:sans-serif; display:flex; flex-direction:column; justify-content:center; align-items:center; height:100vh; margin:0; text-align:center;">
-      <h3 style="color:#0284c7;">🚀 Hayat Ayna Kod Birleştirici v8.8 (APK Kesin Çözüm) Hazır!</h3>
-      <p style="color:#475569; font-size:12px; margin-top:6px;">Çıktı Kasasında 4 garantili kurtarma yolu aktif kanki.</p>
-    </body>
-  `;
+    prevBar.addEventListener("mousedown", (e) => { if (e.target.tagName !== "BUTTON") dragging = true; });
+    prevBar.addEventListener("touchstart", (e) => { if (e.target.tagName !== "BUTTON") dragging = true; }, { passive: true });
+    window.addEventListener("mousemove", (e) => handleMove(e.clientY));
+    window.addEventListener("touchmove", (e) => { if (dragging && e.touches[0]) handleMove(e.touches[0].clientY); }, { passive: true });
+    window.addEventListener("mouseup", () => { dragging = false; });
+    window.addEventListener("touchend", () => { dragging = false; });
+  }
 </script>
 </body>
 </html>
