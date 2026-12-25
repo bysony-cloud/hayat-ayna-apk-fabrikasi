@@ -910,3 +910,81 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 </body>
 </html>
+
+<!-- V9.4 KOMPAKT 2 SATIRLI ÜST BAR + AKTİF SEKME KIRMIZI ÇERÇEVE YAMASI -->
+<style>
+  .topbar {
+    padding: calc(env(safe-area-inset-top, 24px) + 3px) 5px 4px 5px !important;
+    gap: 4px !important;
+    align-items: center !important;
+  }
+  .brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    max-width: none !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .brand-lines {
+    display: flex !important;
+    flex-direction: column !important;
+    line-height: 1.05 !important;
+  }
+  .brand-top {
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.3px !important;
+  }
+  .brand-sub {
+    font-size: 8px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.2px !important;
+  }
+  .brand-ver {
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    color: #0284c7 !important;
+    line-height: 1 !important;
+  }
+  .top-actions {
+    gap: 3px !important;
+  }
+  .top-actions .btn {
+    padding: 5px 4.5px !important;
+    font-size: 8.8px !important;
+    border-radius: 4px !important;
+  }
+  .part-tabs {
+    padding: 3px 4px !important;
+    gap: 4px !important;
+  }
+  .part-tab {
+    opacity: 0.78 !important;
+    border: 2.5px solid transparent !important;
+    box-sizing: border-box !important;
+    padding: 4.5px 2px !important;
+  }
+  .part-tab.active {
+    opacity: 1 !important;
+    border: 2.5px solid #ef4444 !important;
+    box-shadow: 0 0 0 1px #ef4444, 0 2px 6px rgba(239, 68, 68, 0.45) !important;
+    transform: none !important;
+  }
+</style>
+<script>
+  (function() {
+    const b1 = document.getElementById("btnOpenCmd");
+    const b2 = document.getElementById("btnMergeRun");
+    const b3 = document.getElementById("btnOpenVault");
+    const br = document.querySelector(".brand");
+    if (br) {
+      br.innerHTML = "<span class='brand-lines'><span class='brand-top'>Hayat Ayna</span><span class='brand-sub'>Kod Birleştirici</span></span><span class='brand-ver'>v9.4</span>";
+    }
+    if (b1) b1.innerHTML = "⚡ Komuta (50)";
+    if (b2) b2.innerHTML = "▶ Birleştir &amp; Çalıştır";
+    if (b3) b3.innerHTML = "💾 HTML İndir";
+  })();
+</script>
