@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Hayat Ayna APK & AAB Fabrikası v6.2</title>
+  <title>Hayat Ayna APK & AAB Fabrikası v6.3</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -87,7 +87,7 @@
 <div class="container">
   <div class="header">
     <h1>🛠️ TXT / HTML ➔ APK & AAB Fabrikası</h1>
-    <p>Hayat Ayna Mobil Stüdyo v6.2 (Tam Dosya İndirme Destekli)</p>
+    <p>Hayat Ayna Mobil Stüdyo v6.3 (Tam Dosya İndirme Destekli)</p>
   </div>
 
   <div class="tabs">
@@ -96,6 +96,7 @@
     <button class="tab-btn" onclick="switchTab('tab3', this)">3. GitHub Ayarı</button>
   </div>
 
+  <!-- SEKME 1: DOSYA, CANLI EDİTÖR VE ÖNİZLEME -->
   <div id="tab1" class="tab-content">
     <div class="card">
       <h2>📂 Kaynak Dosya Seç (.txt veya .html)</h2>
@@ -113,6 +114,7 @@
         <button class="btn btn-accent" id="btnFull" disabled onclick="openFullscreen()">🚀 Tam Ekran</button>
       </div>
 
+      <!-- Canlı Kod Editörü -->
       <div id="editorBox" class="hidden" style="margin-top: 12px;">
         <label style="color: var(--accent);">🛠️ Canlı Kod Editörü:</label>
         <textarea id="codeEditor" spellcheck="false"></textarea>
@@ -136,6 +138,7 @@
     </div>
   </div>
 
+  <!-- SEKME 2: DOĞRUDAN APK & AAB ÜRETİMİ -->
   <div id="tab2" class="tab-content hidden">
     <div class="card">
       <h2>📱 Uygulama Kimliği & Paket Ayarları</h2>
@@ -173,6 +176,7 @@
 
       <div class="status-box" id="buildStatus"></div>
 
+      <!-- Gerçek Sistem İndirme Yöneticisi Paneli -->
       <div class="download-panel" id="downloadPanel">
         <p style="font-size:12px; color:#6ee7b7; margin-bottom:8px; font-weight:bold;">🎉 Dosyaların hazır! Telefonun indirme penceresiyle indir:</p>
         <div class="btn-row" style="margin-top:0;">
@@ -185,6 +189,7 @@
     </div>
   </div>
 
+  <!-- SEKME 3: GITHUB AYARI -->
   <div id="tab3" class="tab-content hidden">
     <div class="card">
       <h2>🔑 Tek Seferlik GitHub Bağlantısı <span id="connBadge" class="badge badge-no">Bağlı Değil</span></h2>
@@ -272,7 +277,7 @@
 
     const cleanName = file.name.replace(/\.(txt|html|htm)$/i, "");
     document.getElementById("htmlFileName").value = cleanName + ".html";
-    document.getElementById("appName").value = cleanName.replace(/[_-]+/g, " ").replace(/\w/g, l => l.toUpperCase());
+    document.getElementById("appName").value = cleanName.replace(/[_-]+/g, " ").replace(/\b\w/g, l => l.toUpperCase());
 
     const safePkg = cleanName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 15) || "uygulama";
     document.getElementById("packageId").value = "com.hayatayna." + safePkg;
@@ -525,6 +530,70 @@
     document.getElementById("downloadPanel").style.display = "block";
   }
 
+  function buildAndroidBridgeScript(pkgId) {
+    const q = String.fromCharCode(34);
+    const sq = String.fromCharCode(39);
+    const bs = String.fromCharCode(92);
+    const javaLines = [
+      "package " + pkgId + ";",
+      "import android.os.Bundle;",
+      "import android.os.Environment;",
+      "import android.util.Base64;",
+      "import android.webkit.DownloadListener;",
+      "import android.webkit.JavascriptInterface;",
+      "import android.webkit.WebView;",
+      "import android.widget.Toast;",
+      "import android.media.MediaScannerConnection;",
+      "import com.getcapacitor.BridgeActivity;",
+      "import java.io.File;",
+      "import java.io.FileOutputStream;",
+      "",
+      "public class MainActivity extends BridgeActivity {",
+      "  @Override",
+      "  public void onCreate(Bundle savedInstanceState) {",
+      "    super.onCreate(savedInstanceState);",
+      "    final WebView wv = this.bridge.getWebView();",
+      "    wv.getSettings().setAllowFileAccess(true);",
+      "    wv.addJavascriptInterface(new Object() {",
+      "      @JavascriptInterface",
+      "      public void saveBase64(String b64Data, String fileName) {",
+      "        try {",
+      "          int idx = b64Data.indexOf(" + q + "," + q + ");",
+      "          String clean = idx >= 0 ? b64Data.substring(idx + 1) : b64Data;",
+      "          byte[] bytes = Base64.decode(clean, Base64.DEFAULT);",
+      "          String safeName = (fileName == null || fileName.trim().isEmpty()) ? " + q + "HayatAyna_Dosya.html" + q + " : fileName.replaceAll(" + q + "[^a-zA-Z0-9._-]" + q + ", " + q + "_" + q + ");",
+      "          File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);",
+      "          if (!dir.exists()) dir.mkdirs();",
+      "          File out = new File(dir, safeName);",
+      "          FileOutputStream fos = new FileOutputStream(out);",
+      "          fos.write(bytes);",
+      "          fos.flush();",
+      "          fos.close();",
+      "          MediaScannerConnection.scanFile(MainActivity.this, new String[]{out.getAbsolutePath()}, null, null);",
+      "          runOnUiThread(() -> Toast.makeText(MainActivity.this, " + q + "Download klasorune kaydedildi: " + q + " + safeName, Toast.LENGTH_LONG).show());",
+      "        } catch (Exception e) {",
+      "          runOnUiThread(() -> Toast.makeText(MainActivity.this, " + q + "Kayit hatasi: " + q + " + e.getMessage(), Toast.LENGTH_LONG).show());",
+      "        }",
+      "      }",
+      "    }, " + q + "HayatAynaBridge" + q + ");",
+      "    wv.setDownloadListener(new DownloadListener() {",
+      "      @Override",
+      "      public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {",
+      "        String fname = " + q + "HayatAyna_Cikti.html" + q + ";",
+      "        if (contentDisposition != null && contentDisposition.contains(" + q + "filename=" + q + ")) {",
+      "          fname = contentDisposition.split(" + q + "filename=" + q + ")[1].replace(" + q + bs + q + q + ", " + q + q + ").trim();",
+      "        }",
+      "        final String finalName = fname;",
+      "        String js = " + q + "(function(){try{fetch(" + sq + q + " + url + " + q + sq + ").then(r=>r.blob()).then(b=>{var rd=new FileReader();rd.onloadend=function(){window.HayatAynaBridge.saveBase64(rd.result," + sq + q + " + finalName + " + q + sq + ");};rd.readAsDataURL(b);});}catch(e){}})();" + q + ";",
+      "        wv.evaluateJavascript(js, null);",
+      "      }",
+      "    });",
+      "  }",
+      "}"
+    ];
+    return toBase64Utf8(javaLines.join("\n"));
+  }
+
   async function startCloudBuild() {
     const user = localStorage.getItem("ha_gh_user");
     const token = localStorage.getItem("ha_gh_token");
@@ -567,14 +636,15 @@
       }
 
       setProgress(25);
-      setStatus("⏳ <b>2/4:</b> Dosya, özel isim, ikon ve Android dosya indirme köprüsü hazırlanıyor...");
+      setStatus("⏳ <b>2/4:</b> Dosya, özel isim ve indirme köprüsü hazırlanıyor...");
       const htmlBlob = await getCurrentHtmlBlob();
       const htmlB64 = await fileToBase64Fast(htmlBlob);
       const iconB64 = await prepareSquareIconBase64(iconFileObj, appName);
-
-      const nativeBridgeScript = "from pathlib import Path\nimport re\n\nmanifest_path = Path('android/app/src/main/AndroidManifest.xml')\nm_txt = manifest_path.read_text(encoding='utf-8')\nif 'WRITE_EXTERNAL_STORAGE' not in m_txt:\n    perms = '<uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\" android:maxSdkVersion=\"28\" />\\n    <uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\" />\\n    '\n    m_txt = m_txt.replace('<application', perms + '<application', 1)\nmanifest_path.write_text(m_txt, encoding='utf-8')\n\nmain_files = list(Path('android/app/src/main/java').rglob('MainActivity.*'))\nif main_files:\n    mf = main_files[0]\n    pkg_match = re.search(r'package\\s+([a-zA-Z0-9_.]+)', mf.read_text(encoding='utf-8'))\n    pkg_name = pkg_match.group(1) if pkg_match else 'com.hayatayna.app'\n    if mf.suffix == '.kt':\n        kt_lines = [\n            f'package {pkg_name}',\n            '',\n            'import android.content.ContentValues',\n            'import android.net.Uri',\n            'import android.os.Build',\n            'import android.os.Bundle',\n            'import android.os.Environment',\n            'import android.provider.MediaStore',\n            'import android.util.Base64',\n            'import android.webkit.JavascriptInterface',\n            'import android.webkit.URLUtil',\n            'import android.widget.Toast',\n            'import com.getcapacitor.BridgeActivity',\n            'import java.io.File',\n            'import java.io.FileOutputStream',\n            '',\n            'class MainActivity : BridgeActivity() {',\n            '    override fun onCreate(savedInstanceState: Bundle?) {',\n            '        super.onCreate(savedInstanceState)',\n            '        val wv = this.bridge.webView',\n            '        wv.addJavascriptInterface(DownloadBridge(), \"HayatAynaAndroid\")',\n            '        wv.setDownloadListener { url, _, contentDisposition, mimeType, _ ->',\n            '            val fileName = URLUtil.guessFileName(url, contentDisposition, mimeType)',\n            '            if (url.startsWith(\"data:\")) {',\n            '                saveDataUrl(url, fileName, mimeType ?: \"application/octet-stream\")',\n            '            } else if (url.startsWith(\"blob:\")) {',\n            '                val js = \"(function(){var xhr=new XMLHttpRequest();xhr.open(\\'GET\\',\\'' + url + '\\',true);xhr.responseType=\\'blob\\';xhr.onload=function(){if(this.status===200){var r=new FileReader();r.readAsDataURL(this.response);r.onloadend=function(){HayatAynaAndroid.saveBase64(r.result,\\'' + fileName + '\\',this.response.type||\\'application/octet-stream\\');};}};xhr.send();})();\"',\n            '                wv.evaluateJavascript(js, null)',\n            '            }',\n            '        }',\n            '    }',\n            '',\n            '    inner class DownloadBridge {',\n            '        @JavascriptInterface',\n            '        fun saveBase64(dataUrl: String, fileName: String, mimeType: String) {',\n            '            saveDataUrl(dataUrl, fileName, mimeType)',\n            '        }',\n            '    }',\n            '',\n            '    private fun saveDataUrl(dataUrl: String, rawName: String, mimeType: String) {',\n            '        try {',\n            '            val commaIdx = dataUrl.indexOf(\",\")',\n            '            if (commaIdx == -1) return',\n            '            val b64 = dataUrl.substring(commaIdx + 1)',\n            '            val bytes = Base64.decode(b64, Base64.DEFAULT)',\n            '            val safeName = if (rawName.isBlank()) \"HayatAyna_Dosya.html\" else rawName',\n            '            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {',\n            '                val values = ContentValues().apply {',\n            '                    put(MediaStore.Downloads.DISPLAY_NAME, safeName)',\n            '                    put(MediaStore.Downloads.MIME_TYPE, mimeType)',\n            '                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)',\n            '                }',\n            '                val uri: Uri? = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)',\n            '                if (uri != null) {',\n            '                    contentResolver.openOutputStream(uri)?.use { it.write(bytes) }',\n            '                }',\n            '            } else {',\n            '                val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)',\n            '                if (!dir.exists()) dir.mkdirs()',\n            '                FileOutputStream(File(dir, safeName)).use { it.write(bytes) }',\n            '            }',\n            '            runOnUiThread {',\n            '                Toast.makeText(this, \"Indirilenler klasorune kaydedildi: \" + safeName, Toast.LENGTH_LONG).show()',\n            '            }',\n            '        } catch (e: Exception) {',\n            '            runOnUiThread {',\n            '                Toast.makeText(this, \"Kaydetme hatasi: \" + e.message, Toast.LENGTH_LONG).show()',\n            '            }',\n            '        }',\n            '    }',\n            '}'\n        ]\n        mf.write_text('\\n'.join(kt_lines), encoding='utf-8')\n    else:\n        java_lines = [\n            f'package {pkg_name};',\n            '',\n            'import android.content.ContentValues;',\n            'import android.net.Uri;',\n            'import android.os.Build;',\n            'import android.os.Bundle;',\n            'import android.os.Environment;',\n            'import android.provider.MediaStore;',\n            'import android.util.Base64;',\n            'import android.webkit.DownloadListener;',\n            'import android.webkit.JavascriptInterface;',\n            'import android.webkit.URLUtil;',\n            'import android.webkit.WebView;',\n            'import android.widget.Toast;',\n            'import com.getcapacitor.BridgeActivity;',\n            'import java.io.File;',\n            'import java.io.FileOutputStream;',\n            'import java.io.OutputStream;',\n            '',\n            'public class MainActivity extends BridgeActivity {',\n            '    @Override',\n            '    public void onCreate(Bundle savedInstanceState) {',\n            '        super.onCreate(savedInstanceState);',\n            '        final WebView wv = this.bridge.getWebView();',\n            '        wv.addJavascriptInterface(new DownloadBridge(), \"HayatAynaAndroid\");',\n            '        wv.setDownloadListener(new DownloadListener() {',\n            '            @Override',\n            '            public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {',\n            '                final String fileName = URLUtil.guessFileName(url, contentDisposition, mimeType);',\n            '                if (url.startsWith(\"data:\")) {',\n            '                    saveDataUrl(url, fileName, mimeType != null ? mimeType : \"application/octet-stream\");',\n            '                } else if (url.startsWith(\"blob:\")) {',\n            '                    String js = \"(function(){var xhr=new XMLHttpRequest();xhr.open(\\'GET\\',\\'' + url + '\\',true);xhr.responseType=\\'blob\\';xhr.onload=function(){if(this.status===200){var r=new FileReader();r.readAsDataURL(this.response);r.onloadend=function(){HayatAynaAndroid.saveBase64(r.result,\\'' + fileName + '\\',this.response.type||\\'application/octet-stream\\');};}};xhr.send();})();\";',\n            '                    wv.evaluateJavascript(js, null);',\n            '                }',\n            '            }',\n            '        });',\n            '    }',\n            '',\n            '    public class DownloadBridge {',\n            '        @JavascriptInterface',\n            '        public void saveBase64(String dataUrl, String fileName, String mimeType) {',\n            '            saveDataUrl(dataUrl, fileName, mimeType);',\n            '        }',\n            '    }',\n            '',\n            '    private void saveDataUrl(String dataUrl, String rawName, String mimeType) {',\n            '        try {',\n            '            int commaIdx = dataUrl.indexOf(\",\");',\n            '            if (commaIdx == -1) return;',\n            '            byte[] bytes = Base64.decode(dataUrl.substring(commaIdx + 1), Base64.DEFAULT);',\n            '            final String safeName = (rawName == null || rawName.isEmpty()) ? \"HayatAyna_Dosya.html\" : rawName;',\n            '            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {',\n            '                ContentValues values = new ContentValues();',\n            '                values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);',\n            '                values.put(MediaStore.Downloads.MIME_TYPE, mimeType);',\n            '                values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);',\n            '                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);',\n            '                if (uri != null) {',\n            '                    try (OutputStream os = getContentResolver().openOutputStream(uri)) {',\n            '                        if (os != null) os.write(bytes);',\n            '                    }',\n            '                }',\n            '            } else {',\n            '                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);',\n            '                if (!dir.exists()) dir.mkdirs();',\n            '                try (FileOutputStream fos = new FileOutputStream(new File(dir, safeName))) {',\n            '                    fos.write(bytes);',\n            '                }',\n            '            }',\n            '            runOnUiThread(() -> Toast.makeText(MainActivity.this, \"Indirilenler klasorune kaydedildi: \" + safeName, Toast.LENGTH_LONG).show());',\n            '        } catch (Exception e) {',\n            '            runOnUiThread(() -> Toast.makeText(MainActivity.this, \"Kaydetme hatasi: \" + e.getMessage(), Toast.LENGTH_LONG).show());',\n            '        }',\n            '    }',\n            '}'\n        ]\n        mf.write_text('\\n'.join(java_lines), encoding='utf-8')";
+      const mainActB64 = buildAndroidBridgeScript(pkgId);
 
       const safeFileName = appName.replace(/[^a-zA-Z0-9_-]/g, "_") || "Uygulama";
+      const pkgPath = pkgId.replace(/\./g, "/");
+
       const workflowYaml = [
         "name: APK ve AAB Uret",
         "on:",
@@ -600,17 +670,19 @@
         "          npm install @capacitor/core @capacitor/cli @capacitor/android",
         `          npx cap init "${appName}" "${pkgId}" --web-dir=www`,
         "          npx cap add android",
-        "      - name: Ekran Yonu, Ikon ve Yerel Indirme Koprusu",
+        "      - name: Ekran Yonu, Izinler ve Yerel Indirme Koprusu",
         "        run: |",
         `          if [ "${orient}" != "unspecified" ]; then`,
         `            sed -i 's/<activity/<activity android:screenOrientation="${orient}"/' android/app/src/main/AndroidManifest.xml`,
         "          fi",
-        "          if [ -f "assets/icon.png" ]; then",
+        `          sed -i 's|<application|<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" /><uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" /><application android:requestLegacyExternalStorage="true"|' android/app/src/main/AndroidManifest.xml`,
+        `          mkdir -p android/app/src/main/java/${pkgPath}`,
+        `          cp assets/MainActivity.java android/app/src/main/java/${pkgPath}/MainActivity.java`,
+        '          if [ -f "assets/icon.png" ]; then',
         "            rm -rf android/app/src/main/res/mipmap-anydpi-v26",
-        "            find android/app/src/main/res -name "ic_launcher*.png" -exec cp assets/icon.png {} \;",
-        "            find android/app/src/main/res -name "splash.png" -exec cp assets/icon.png {} \;",
+        '            find android/app/src/main/res -name "ic_launcher*.png" -exec cp assets/icon.png {} \\;',
+        '            find android/app/src/main/res -name "splash.png" -exec cp assets/icon.png {} \\;',
         "          fi",
-        "          python3 patch_android.py",
         "      - name: APK ve AAB Derle ve Isimlendir",
         "        run: |",
         "          cd android",
@@ -628,12 +700,11 @@
         "        with:",
         `          name: ${safeFileName}-AAB`,
         `          path: android/app/build/outputs/bundle/release/${safeFileName}.aab`
-      ].join("
-");
+      ].join("\n");
 
       const filesToCommit = [
         { path: "www/index.html", base64: htmlB64 },
-        { path: "patch_android.py", base64: toBase64Utf8(nativeBridgeScript) },
+        { path: "assets/MainActivity.java", base64: mainActB64 },
         { path: ".github/workflows/build.yml", base64: toBase64Utf8(workflowYaml) }
       ];
 
