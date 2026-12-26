@@ -1,5 +1,6 @@
 {
-  "appId": "com.hayatayna.oyun",
-  "appName": "txt_to_html_apk_v4",
-  "webDir": "www"
+  "appId": "com.hayatayna.studioapp",
+  "appName": "Hayat Ayna Uygulama",
+  "webDir": "www",
+  "bundledWebRuntime": false
 }
