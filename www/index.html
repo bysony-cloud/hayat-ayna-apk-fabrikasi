@@ -2,276 +2,822 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Hayat Ayna Launcher v1.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Hayat Ayna APK & AAB Fabrikası v7.0</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    width: 100%; height: 100%; overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: linear-gradient(165deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    background: #0b1120;
     color: #f8fafc;
+    min-height: 100vh;
+    padding: calc(env(safe-area-inset-top, 24px) + 46px) 12px 24px 12px;
   }
-  #desktop { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
-  #pager-viewport { flex: 1; width: 100%; overflow: hidden; position: relative; }
-  #pager-track { display: flex; width: 100%; height: 100%; will-change: transform; }
-  .page { min-width: 100%; height: 100%; padding: 28px 18px 16px; display: flex; flex-direction: column; }
-  .clock-box { text-align: center; margin: 18px 0 28px; }
-  .clock-time { font-size: 56px; font-weight: 200; letter-spacing: 2px; line-height: 1; }
-  .clock-date { font-size: 14px; color: #94a3b8; margin-top: 6px; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 10px; }
-  .app-item { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
-  .app-item:active { transform: scale(0.92); }
-  .app-icon {
-    width: 54px; height: 54px; border-radius: 16px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px; font-weight: 700; color: #fff;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.3); margin-bottom: 6px;
+  .top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: calc(env(safe-area-inset-top, 24px) + 42px);
+    padding-top: env(safe-area-inset-top, 24px);
+    background: #1e3a8a;
+    border-bottom: 1px solid #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 10px;
+    padding-right: 12px;
+    z-index: 9000;
   }
-  .app-name { font-size: 12px; color: #e2e8f0; width: 72px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dots { display: flex; justify-content: center; gap: 8px; padding: 8px 0; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.25); transition: all 0.2s; }
-  .dot.active { background: #38bdf8; transform: scale(1.25); }
-  .dock {
-    height: 82px; padding: 8px 20px 16px;
-    display: flex; align-items: center; justify-content: space-around;
-    background: rgba(15, 23, 42, 0.65); border-top: 1px solid rgba(255,255,255,0.06);
+  .menu-btn {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 900;
+    cursor: pointer;
+    padding: 2px 8px;
   }
-  .dock-btn {
-    width: 48px; height: 48px; border-radius: 14px; background: rgba(255,255,255,0.08);
-    display: flex; align-items: center; justify-content: center; font-size: 21px; color: #f8fafc; cursor: pointer;
+  .top-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: #bae6fd;
   }
-  .drawer-trigger {
-    width: 58px; height: 58px; border-radius: 50%;
-    background: linear-gradient(135deg, #0284c7, #38bdf8);
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 0 16px rgba(56, 189, 248, 0.45); cursor: pointer;
+  .cmd-drawer {
+    display: none;
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 24px) + 42px);
+    left: 0; right: 0; bottom: 0;
+    background: rgba(2, 6, 23, 0.96);
+    z-index: 9500;
+    padding: 12px;
+    overflow-y: auto;
   }
-  .drawer-dots { display: grid; grid-template-columns: repeat(3, 5px); gap: 4px; }
-  .drawer-dots span { width: 5px; height: 5px; border-radius: 50%; background: #fff; }
-  #drawer {
-    position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.97);
-    display: flex; flex-direction: column; transform: translateY(100%);
-    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  .cmd-drawer.open { display: block; }
+  .cmd-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #1e293b;
   }
-  #drawer.open { transform: translateY(0); }
-  .drawer-header {
-    padding: 18px; display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
   }
-  .drawer-title { font-size: 17px; font-weight: 600; color: #38bdf8; }
-  .drawer-actions { display: flex; gap: 10px; }
-  .pill-btn { padding: 6px 12px; border-radius: 20px; border: none; background: #1e293b; color: #e2e8f0; font-size: 13px; cursor: pointer; }
-  .pill-btn.primary { background: #0284c7; color: #fff; }
-  #drawer-grid {
-    flex: 1; overflow-y: auto; padding: 20px 16px;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 10px; align-content: start;
+  .cmd-slot {
+    background: #111827;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 8px;
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
   }
-  #modal {
-    position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.75);
-    display: none; align-items: center; justify-content: center; padding: 20px;
+  .cmd-slot.active-slot { border-color: #38bdf8; color: #38bdf8; }
+  .header {
+    text-align: center;
+    padding: 8px 8px 12px 8px;
+    border-bottom: 1px solid #1e293b;
+    margin-bottom: 12px;
   }
-  #modal.show { display: flex; }
-  .modal-card { width: 100%; max-width: 340px; background: #1e293b; border-radius: 16px; padding: 20px; border: 1px solid rgba(255,255,255,0.1); }
-  .modal-card h3 { font-size: 16px; margin-bottom: 12px; color: #38bdf8; }
-  .modal-card input { width: 100%; padding: 10px 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; }
-  .modal-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 900;
+    color: #38bdf8;
+    letter-spacing: 0.3px;
+  }
+  .header .sub {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #111827;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid #1e293b;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    background: transparent;
+    color: #94a3b8;
+    border: none;
+    padding: 9px 4px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #0284c7;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card {
+    background: #111827;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fbbf24;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-desc {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+  .dur-kanki-box {
+    background: #450a0a;
+    border: 1.5px solid #ef4444;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 8px 0 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dur-kanki-badge {
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.05;
+    padding: 4px 7px;
+    border-radius: 5px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .dur-kanki-text {
+    color: #fecaca;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .file-box {
+    position: relative;
+    background: #0f172a;
+    border: 1.5px dashed #38bdf8;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .file-box input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.01;
+    cursor: pointer;
+  }
+  .file-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: #38bdf8;
+  }
+  .file-name {
+    font-size: 11px;
+    color: #e2e8f0;
+    margin-top: 4px;
+    word-break: break-all;
+  }
+  label.field-lbl {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin: 8px 0 4px 0;
+  }
+  input[type="text"], input[type="password"], select, textarea {
+    width: 100%;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 10px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #ffffff;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-dark { background: #1e293b; border: 1px solid #334155; }
+  .btn-blue { background: #0284c7; }
+  .btn-green { background: #059669; width: 100%; margin-top: 8px; padding: 11px; font-size: 12px; }
+  .btn-primary-full { background: linear-gradient(135deg, #0284c7, #2563eb); width: 100%; padding: 12px; font-size: 13px; }
+  .btn-build { background: linear-gradient(135deg, #059669, #10b981); width: 100%; padding: 13px; font-size: 13px; margin-top: 10px; }
+  .preview-box {
+    display: none;
+    margin-top: 10px;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .preview-box iframe {
+    width: 100%;
+    height: 280px;
+    border: none;
+    display: block;
+  }
+  .log-box {
+    background: #020617;
+    color: #34d399;
+    font-family: monospace;
+    font-size: 11px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #1e293b;
+    min-height: 90px;
+    max-height: 200px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    margin-top: 10px;
+  }
+  #haCustomFsOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #0b1120;
+    z-index: 999999;
+    margin: 0;
+    padding-top: max(env(safe-area-inset-top, 0px), 28px);
+    box-sizing: border-box;
+  }
+  #haCustomFsFrame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+    background: #ffffff;
+  }
 </style>
 </head>
 <body>
 
-<div id="desktop">
-  <div id="pager-viewport">
-    <div id="pager-track"></div>
+<div class="top-bar">
+  <button type="button" class="menu-btn" onclick="toggleCmdDrawer()">☰</button>
+  <span class="top-badge">HAYAT AYNA KOMUTA MERKEZİ (v7.0)</span>
+</div>
+
+<div class="cmd-drawer" id="cmdDrawer">
+  <div class="cmd-head">
+    <strong style="color:#38bdf8;font-size:13px;">🎛️ 50 Bölmeli Komuta Merkezi</strong>
+    <button type="button" class="btn btn-dark" onclick="toggleCmdDrawer()">✕ Kapat</button>
   </div>
-  <div class="dots" id="dots"></div>
-  <div class="dock">
-    <div class="dock-btn" onclick="window.location.href='tel:'">📞</div>
-    <div class="dock-btn" onclick="openApp('com.opera.browser')">🌐</div>
-    <div class="drawer-trigger" onclick="toggleDrawer(true)">
-      <div class="drawer-dots">
-        <span></span><span></span><span></span>
-        <span></span><span></span><span></span>
-        <span></span><span></span><span></span>
-      </div>
+  <div class="cmd-grid" id="cmdGrid"></div>
+</div>
+
+<div class="header">
+  <h1>🚀 TXT / HTML ➔ APK &amp; AAB Fabrikası</h1>
+  <div class="sub">Hayat Ayna Mobil Stüdyo v7.0 (Evrensel Çekirdek + Tüm Android Modları)</div>
+</div>
+
+<div class="tabs">
+  <button type="button" class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">1. Dosya &amp; Editör</button>
+  <button type="button" class="tab-btn" id="tabBtn2" onclick="switchTab(2)">2. APK &amp; AAB Üret</button>
+  <button type="button" class="tab-btn" id="tabBtn3" onclick="switchTab(3)">3. GitHub Ayarı</button>
+</div>
+
+<!-- SEKME 1 -->
+<div class="tab-panel active" id="panel1">
+  <div class="card">
+    <div class="card-title">📂 Kaynak Dosya Seç (.txt veya .html)</div>
+    <div class="card-desc">100 MB'a kadar büyük 3D model gömülü dosyaları bile donmadan işler.</div>
+
+    <div class="dur-kanki-box">
+      <div class="dur-kanki-badge">DUR<br>Kanki</div>
+      <div class="dur-kanki-text">ÖN İZLEME yapmadan sakın APK çıkarma kanki! Önce test et, çalıştığını gör.</div>
     </div>
-    <div class="dock-btn" onclick="window.location.href='sms:'">💬</div>
-    <div class="dock-btn" onclick="openApp('com.android.settings')">⚙️</div>
+
+    <div class="file-box">
+      <input type="file" id="sourceFile" accept=".txt,.html,.htm,text/plain,text/html">
+      <div class="file-label">📁 Dosya Seç (.TXT / .HTML)</div>
+      <div class="file-name" id="selectedFileName">Henüz dosya seçilmedi</div>
+    </div>
+
+    <label class="field-lbl">Çıkacak HTML Dosya Adı:</label>
+    <input type="text" id="outHtmlName" value="oyunum.html">
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-dark" id="btnPreview" disabled onclick="toggleInlinePreview()">👁️ Önizle</button>
+      <button type="button" class="btn btn-dark" id="btnEdit" disabled onclick="toggleInlineEditor()">✏️ Kodu Düzenle</button>
+      <button type="button" class="btn btn-blue" id="btnFullScreen" disabled onclick="openCustomFs()">🚀 Tam Ekran</button>
+    </div>
+
+    <button type="button" class="btn btn-green" id="btnDownloadHtml" disabled onclick="downloadCleanHtml()">⬇️ .HTML Olarak İndir</button>
+
+    <div id="inlineEditorWrap" style="display:none;margin-top:10px;">
+      <textarea id="codeEditor" rows="10" oninput="syncEditorCode()"></textarea>
+    </div>
+
+    <div class="preview-box" id="inlinePreviewWrap">
+      <iframe id="inlinePreviewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-desc" style="text-align:center;">Dosyan hazırsa doğrudan uygulama içinden APK &amp; AAB üretelim!</div>
+    <div class="dur-kanki-box">
+      <div class="dur-kanki-badge">DUR<br>Kanki</div>
+      <div class="dur-kanki-text">ÖN İZLEME yapmadan sakın APK çıkarma kanki! Önce test et, çalıştığını gör.</div>
+    </div>
+    <button type="button" class="btn btn-primary-full" onclick="switchTab(2)">📦 Bu Dosyayı APK / AAB Yapmaya Geç ➔</button>
   </div>
 </div>
 
-<div id="drawer">
-  <div class="drawer-header">
-    <span class="drawer-title">Uygulamalar</span>
-    <div class="drawer-actions">
-      <button class="pill-btn primary" onclick="openModal()">+ Ekle</button>
-      <button class="pill-btn" onclick="toggleDrawer(false)">Kapat ✕</button>
+<!-- SEKME 2 -->
+<div class="tab-panel" id="panel2">
+  <div class="card">
+    <div class="card-title">⚙️ Evrensel Uygulama Kimliği &amp; Modu</div>
+
+    <label class="field-lbl">Uygulama Türü / Android Sistem Modu:</label>
+    <select id="appMode" onchange="onModeChange()">
+      <option value="standard" selected>🎮 Oyun / Standart Uygulama (3D + Ekran Bölme + Files)</option>
+      <option value="launcher">🏠 Launcher (Ana Ekran Uygulaması - HOME)</option>
+      <option value="keyboard">⌨️ Sistem Klavyesi (IME - Annemizin Büyük Klavyesi)</option>
+      <option value="wallpaper">🖼️ Canlı Duvar Kağıdı (Live Wallpaper)</option>
+    </select>
+
+    <label class="field-lbl">Uygulama Adı (Telefonda Görünecek):</label>
+    <input type="text" id="appName" value="Hayat Ayna Uygulama">
+
+    <label class="field-lbl">Paket Kimliği (Google Play ID):</label>
+    <input type="text" id="appId" value="com.hayatayna.studioapp">
+
+    <label class="field-lbl">Sürüm No &amp; Kodu:</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <input type="text" id="verName" value="1.0.0">
+      <input type="text" id="verCode" value="1">
     </div>
+
+    <label class="field-lbl">Ekran Yönü:</label>
+    <select id="screenOrientation">
+      <option value="portrait" selected>Dikey (Portrait)</option>
+      <option value="landscape">Yatay (Landscape)</option>
+      <option value="unspecified">Otomatik (Döner / Ekran Bölme)</option>
+    </select>
+
+    <label class="check-row">
+      <input type="checkbox" id="chkSplash" checked>
+      <span>🎬 Açılışta 6 sn Hayat Ayna GAMES Logosu Göster (Klavye hariç)</span>
+    </label>
+
+    <label class="field-lbl">Uygulama İkonu &amp; Açılış Logosu Seç (PNG/JPG):</label>
+    <div class="file-box" style="margin-top:4px;padding:9px;">
+      <input type="file" id="iconFile" accept="image/png,image/jpeg,image/webp">
+      <div class="file-label" id="iconFileLabel">🖼️ Logo Resmi Seç (İsteğe Bağlı)</div>
+    </div>
+
+    <button type="button" class="btn btn-build" id="btnBuildCloud" onclick="startCloudBuild()">🚀 Bulut Sunucuda APK &amp; AAB Üret</button>
+    <div class="log-box" id="buildLog">Durum: Hazır kanki. Dosyanı seçip üretime başlayabilirsin.</div>
   </div>
-  <div id="drawer-grid"></div>
 </div>
 
-<div id="modal">
-  <div class="modal-card">
-    <h3>Uygulama Kısayolu Ekle</h3>
-    <input type="text" id="inp-name" placeholder="Uygulama Adı (Örn: WhatsApp)">
-    <input type="text" id="inp-pkg" placeholder="Paket Adı (Örn: com.whatsapp)">
-    <div class="modal-btns">
-      <button class="pill-btn" onclick="closeModal()">İptal</button>
-      <button class="pill-btn primary" onclick="saveNewApp()">Kaydet</button>
-    </div>
+<!-- SEKME 3 -->
+<div class="tab-panel" id="panel3">
+  <div class="card">
+    <div class="card-title">🔑 GitHub Bulut Derleme Ayarları</div>
+    <div class="card-desc">Ayarların telefon hafızasında güvenle saklanır. Repo adındaki boşluklar otomatik temizlenir.</div>
+
+    <label class="field-lbl">GitHub Kullanıcı Adı:</label>
+    <input type="text" id="ghUser" placeholder="kullanici_adi">
+
+    <label class="field-lbl">GitHub Repo Adı:</label>
+    <input type="text" id="ghRepo" placeholder="hayat-ayna-apk-fabrikasi">
+
+    <label class="field-lbl">GitHub Token (PAT):</label>
+    <input type="password" id="ghToken" placeholder="ghp_...">
+
+    <button type="button" class="btn btn-green" onclick="saveGhSettings()">💾 GitHub Ayarlarını Kaydet</button>
   </div>
+</div>
+
+<!-- DURUM CUBUGU HIZALI TAM EKRAN KATMANI -->
+<div id="haCustomFsOverlay">
+  <iframe id="haCustomFsFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>
 </div>
 
 <script>
-  const COLORS = ['#0284c7','#7c3aed','#059669','#d97706','#dc2626','#2563eb','#db2777','#0d9488'];
-  const DEFAULT_APPS = [
-    { name: 'Opera', pkg: 'com.opera.browser', icon: 'O', color: '#dc2626' },
-    { name: 'Ayarlar', pkg: 'com.android.settings', icon: '⚙️', color: '#475569' },
-    { name: 'Google Play', pkg: 'com.android.vending', icon: '▶️', color: '#059669' },
-    { name: 'Termux', pkg: 'com.termux', icon: '>_', color: '#0f172a' },
-    { name: 'AndroidIDE', pkg: 'com.itsaky.androidide', icon: 'IDE', color: '#2563eb' },
-    { name: 'WhatsApp', pkg: 'com.whatsapp', icon: 'W', color: '#16a34a' },
-    { name: 'YouTube', pkg: 'com.google.android.youtube', icon: 'YT', color: '#e11d48' },
-    { name: 'Kamera', pkg: 'com.android.camera', icon: '📷', color: '#0284c7' },
-    { name: 'Galeri', pkg: 'com.android.gallery3d', icon: '🖼️', color: '#7c3aed' },
-    { name: 'Dosyalar', pkg: 'com.android.documentsui', icon: '📁', color: '#d97706' }
-  ];
+  const SHIELD_PATCH_B64 = "aW1wb3J0IG9zLCByZSwgZ2xvYiwganNvbgoKcHJpbnQoIj09PSBIQVlBVCBBWU5BIHY3LjAgRVZSRU5TRUwgQU5EUk9JRCBNT1RPUlUgS1VSVUxVWU9SID09PSIpCgptb2RlID0gb3MuZW52aXJvbi5nZXQoIkhBX0FQUF9NT0RFIiwgInN0YW5kYXJkIikuc3RyaXAoKQpvcmllbnQgPSBvcy5lbnZpcm9uLmdldCgiSEFfT1JJRU5UQVRJT04iLCAicG9ydHJhaXQiKS5zdHJpcCgpCnZlcl9jb2RlID0gb3MuZW52aXJvbi5nZXQoIkhBX1ZFUl9DT0RFIiwgIjEiKS5zdHJpcCgpCnZlcl9uYW1lID0gb3MuZW52aXJvbi5nZXQoIkhBX1ZFUl9OQU1FIiwgIjEuMC4wIikuc3RyaXAoKQppbmplY3Rfc3BsYXNoID0gb3MuZW52aXJvbi5nZXQoIkhBX1NQTEFTSCIsICJ0cnVlIikuc3RyaXAoKS5sb3dlcigpID09ICJ0cnVlIgoKaWYgaW5qZWN0X3NwbGFzaCBhbmQgbW9kZSAhPSAia2V5Ym9hcmQiIGFuZCBvcy5wYXRoLmV4aXN0cygid3d3L2luZGV4Lmh0bWwiKToKICAgIHdpdGggb3Blbigid3d3L2luZGV4Lmh0bWwiLCAiciIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgaWR4X2h0bWwgPSBmLnJlYWQoKQogICAgaWYgImhhU3BsYXNoT3ZlcmxheSIgbm90IGluIGlkeF9odG1sOgogICAgICAgIHNwbGFzaF9ibG9jayA9ICIiIgo8ZGl2IGlkPSJoYVNwbGFzaE92ZXJsYXkiIHN0eWxlPSJwb3NpdGlvbjpmaXhlZDtpbnNldDowO3otaW5kZXg6MjE0NzQ4MzY0NztiYWNrZ3JvdW5kOnJhZGlhbC1ncmFkaWVudChjaXJjbGUgYXQgY2VudGVyLCMwZjE3MmEgMCUsIzAyMDYxNyAxMDAlKTtkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2FsaWduLWl0ZW1zOmNlbnRlcjtqdXN0aWZ5LWNvbnRlbnQ6Y2VudGVyO2NvbG9yOiNmZmY7Zm9udC1mYW1pbHk6c2Fucy1zZXJpZjt0ZXh0LWFsaWduOmNlbnRlcjt1c2VyLXNlbGVjdDpub25lOyI+CiAgPGRpdiBzdHlsZT0id2lkdGg6OTJweDtoZWlnaHQ6OTJweDtib3JkZXItcmFkaXVzOjI0cHg7YmFja2dyb3VuZDpsaW5lYXItZ3JhZGllbnQoMTM1ZGVnLCMwMjg0YzcsIzM4YmRmOCk7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtqdXN0aWZ5LWNvbnRlbnQ6Y2VudGVyO2ZvbnQtc2l6ZTo0MnB4O2ZvbnQtd2VpZ2h0OjkwMDtib3gtc2hhZG93OjAgMCAzNXB4IHJnYmEoNTYsMTg5LDI0OCwwLjYpO21hcmdpbi1ib3R0b206MThweDsiPkhBPC9kaXY+CiAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjI0cHg7Zm9udC13ZWlnaHQ6OTAwO2xldHRlci1zcGFjaW5nOjEuNXB4O2NvbG9yOiMzOGJkZjg7Ij5IQVlBVCBBWU5BPC9kaXY+CiAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjE1cHg7Zm9udC13ZWlnaHQ6ODAwO2xldHRlci1zcGFjaW5nOjRweDtjb2xvcjojZmJiZjI0O21hcmdpbi10b3A6NHB4OyI+R0FNRVM8L2Rpdj4KICA8ZGl2IHN0eWxlPSJ3aWR0aDoxNjBweDtoZWlnaHQ6NHB4O2JhY2tncm91bmQ6IzFlMjkzYjtib3JkZXItcmFkaXVzOjRweDtvdmVyZmxvdzpoaWRkZW47bWFyZ2luLXRvcDoyNHB4OyI+CiAgICA8ZGl2IHN0eWxlPSJ3aWR0aDoxMDAlO2hlaWdodDoxMDAlO2JhY2tncm91bmQ6IzM4YmRmODthbmltYXRpb246aGFCYXIgNnMgbGluZWFyIGZvcndhcmRzOyI+PC9kaXY+CiAgPC9kaXY+CjwvZGl2Pgo8c3R5bGU+QGtleWZyYW1lcyBoYUJhcntmcm9te3RyYW5zZm9ybTp0cmFuc2xhdGVYKC0xMDAlKX10b3t0cmFuc2Zvcm06dHJhbnNsYXRlWCgwKX19PC9zdHlsZT4KPHNjcmlwdD5zZXRUaW1lb3V0KGZ1bmN0aW9uKCl7dmFyIHM9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2hhU3BsYXNoT3ZlcmxheScpO2lmKHMpcy5yZW1vdmUoKTt9LDYwMDApOzwvc2NyaXB0PgoiIiIKICAgICAgICBpZiAiPGJvZHkiIGluIGlkeF9odG1sOgogICAgICAgICAgICBpZHhfaHRtbCA9IHJlLnN1YihyJyg8Ym9keVtePl0qPiknLCByJ1wxJyArIHNwbGFzaF9ibG9jaywgaWR4X2h0bWwsIGNvdW50PTEpCiAgICAgICAgZWxzZToKICAgICAgICAgICAgaWR4X2h0bWwgPSBzcGxhc2hfYmxvY2sgKyBpZHhfaHRtbAogICAgICAgIHdpdGggb3Blbigid3d3L2luZGV4Lmh0bWwiLCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgICAgIGYud3JpdGUoaWR4X2h0bWwpCiAgICBwcmludCgiNiBTYW5peWVsaWsgSGF5YXQgQXluYSBHQU1FUyBhY2lsaXMgbG9nb3N1IGVrbGVuZGkuIikKCm1hbmlmZXN0X2ZpbGVzID0gZ2xvYi5nbG9iKCJhbmRyb2lkL2FwcC9zcmMvbWFpbi9BbmRyb2lkTWFuaWZlc3QueG1sIikKZm9yIG1mIGluIG1hbmlmZXN0X2ZpbGVzOgogICAgd2l0aCBvcGVuKG1mLCAiciIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgeG1sID0gZi5yZWFkKCkKCiAgICBwZXJtcyA9IFsKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLkFDQ0VTU19ORVRXT1JLX1NUQVRFJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLldSSVRFX0VYVEVSTkFMX1NUT1JBR0UnLAogICAgICAgICdhbmRyb2lkLnBlcm1pc3Npb24uUkVBRF9FWFRFUk5BTF9TVE9SQUdFJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLk1BTkFHRV9FWFRFUk5BTF9TVE9SQUdFJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLlZJQlJBVEUnLAogICAgICAgICdhbmRyb2lkLnBlcm1pc3Npb24uQ0FNRVJBJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLlJFQ09SRF9BVURJTycsCiAgICAgICAgJ2FuZHJvaWQucGVybWlzc2lvbi5TWVNURU1fQUxFUlRfV0lORE9XJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLkZPUkVHUk9VTkRfU0VSVklDRScsCiAgICAgICAgJ2FuZHJvaWQucGVybWlzc2lvbi5QT1NUX05PVElGSUNBVElPTlMnLAogICAgICAgICdhbmRyb2lkLnBlcm1pc3Npb24uQkxVRVRPT1RIJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLkJMVUVUT09USF9DT05ORUNUJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLldBS0VfTE9DSycKICAgIF0KICAgIHBlcm1fYmxvY2sgPSAiIgogICAgZm9yIHAgaW4gcGVybXM6CiAgICAgICAgaWYgcCBub3QgaW4geG1sOgogICAgICAgICAgICBpZiAiV1JJVEVfRVhURVJOQUxfU1RPUkFHRSIgaW4gcDoKICAgICAgICAgICAgICAgIHBlcm1fYmxvY2sgKz0gZicgICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9IntwfSIgYW5kcm9pZDptYXhTZGtWZXJzaW9uPSIyOSIgLz5cbicKICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgIHBlcm1fYmxvY2sgKz0gZicgICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9IntwfSIgLz5cbicKICAgIGlmIHBlcm1fYmxvY2sgYW5kICI8YXBwbGljYXRpb24iIGluIHhtbDoKICAgICAgICB4bWwgPSB4bWwucmVwbGFjZSgiPGFwcGxpY2F0aW9uIiwgcGVybV9ibG9jayArICIgICAgPGFwcGxpY2F0aW9uIiwgMSkKCiAgICBpZiAnYW5kcm9pZDpsYXJnZUhlYXA9InRydWUiJyBub3QgaW4geG1sOgogICAgICAgIHhtbCA9IHhtbC5yZXBsYWNlKCI8YXBwbGljYXRpb24iLCAnPGFwcGxpY2F0aW9uIGFuZHJvaWQ6bGFyZ2VIZWFwPSJ0cnVlIiBhbmRyb2lkOmhhcmR3YXJlQWNjZWxlcmF0ZWQ9InRydWUiIGFuZHJvaWQ6dXNlc0NsZWFydGV4dFRyYWZmaWM9InRydWUiIGFuZHJvaWQ6cmVxdWVzdExlZ2FjeUV4dGVybmFsU3RvcmFnZT0idHJ1ZSIgYW5kcm9pZDpyZXNpemVhYmxlQWN0aXZpdHk9InRydWUiJywgMSkKCiAgICBpZiAnYW5kcm9pZDpzdXBwb3J0c1BpY3R1cmVJblBpY3R1cmUnIG5vdCBpbiB4bWw6CiAgICAgICAgeG1sID0geG1sLnJlcGxhY2UoIjxhY3Rpdml0eSIsIGYnPGFjdGl2aXR5IGFuZHJvaWQ6c2NyZWVuT3JpZW50YXRpb249IntvcmllbnR9IiBhbmRyb2lkOnJlc2l6ZWFibGVBY3Rpdml0eT0idHJ1ZSIgYW5kcm9pZDpzdXBwb3J0c1BpY3R1cmVJblBpY3R1cmU9InRydWUiJywgMSkKCiAgICBpZiBtb2RlID09ICJsYXVuY2hlciIgYW5kICJhbmRyb2lkLmludGVudC5jYXRlZ29yeS5IT01FIiBub3QgaW4geG1sOgogICAgICAgIHhtbCA9IHhtbC5yZXBsYWNlKAogICAgICAgICAgICAnPGNhdGVnb3J5IGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuY2F0ZWdvcnkuTEFVTkNIRVIiIC8+JywKICAgICAgICAgICAgJzxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIiAvPlxuICAgICAgICAgICAgICAgIDxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkhPTUUiIC8+XG4gICAgICAgICAgICAgICAgPGNhdGVnb3J5IGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuY2F0ZWdvcnkuREVGQVVMVCIgLz4nLAogICAgICAgICAgICAxCiAgICAgICAgKQoKICAgIGV4dHJhX2NvbXBvbmVudHMgPSAiIgogICAgaWYgIkZpbGVQcm92aWRlciIgbm90IGluIHhtbDoKICAgICAgICBleHRyYV9jb21wb25lbnRzICs9ICIiIgogICAgICAgIDxwcm92aWRlcgogICAgICAgICAgICBhbmRyb2lkOm5hbWU9ImFuZHJvaWR4LmNvcmUuY29udGVudC5GaWxlUHJvdmlkZXIiCiAgICAgICAgICAgIGFuZHJvaWQ6YXV0aG9yaXRpZXM9IiR7YXBwbGljYXRpb25JZH0uZmlsZXByb3ZpZGVyIgogICAgICAgICAgICBhbmRyb2lkOmV4cG9ydGVkPSJmYWxzZSIKICAgICAgICAgICAgYW5kcm9pZDpncmFudFVyaVBlcm1pc3Npb25zPSJ0cnVlIj4KICAgICAgICAgICAgPG1ldGEtZGF0YQogICAgICAgICAgICAgICAgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnN1cHBvcnQuRklMRV9QUk9WSURFUl9QQVRIUyIKICAgICAgICAgICAgICAgIGFuZHJvaWQ6cmVzb3VyY2U9IkB4bWwvZmlsZV9wYXRocyIgLz4KICAgICAgICA8L3Byb3ZpZGVyPiIiIgoKICAgIGlmIG1vZGUgPT0gImtleWJvYXJkIiBhbmQgIkhheWF0QXluYUtleWJvYXJkU2VydmljZSIgbm90IGluIHhtbDoKICAgICAgICBleHRyYV9jb21wb25lbnRzICs9ICIiIgogICAgICAgIDxzZXJ2aWNlCiAgICAgICAgICAgIGFuZHJvaWQ6bmFtZT0iLkhheWF0QXluYUtleWJvYXJkU2VydmljZSIKICAgICAgICAgICAgYW5kcm9pZDpsYWJlbD0iSGF5YXQgQXluYSBLbGF2eWUiCiAgICAgICAgICAgIGFuZHJvaWQ6cGVybWlzc2lvbj0iYW5kcm9pZC5wZXJtaXNzaW9uLkJJTkRfSU5QVVRfTUVUSE9EIgogICAgICAgICAgICBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIj4KICAgICAgICAgICAgPGludGVudC1maWx0ZXI+CiAgICAgICAgICAgICAgICA8YWN0aW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC52aWV3LklucHV0TWV0aG9kIiAvPgogICAgICAgICAgICA8L2ludGVudC1maWx0ZXI+CiAgICAgICAgICAgIDxtZXRhLWRhdGEKICAgICAgICAgICAgICAgIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC52aWV3LmltIgogICAgICAgICAgICAgICAgYW5kcm9pZDpyZXNvdXJjZT0iQHhtbC9tZXRob2QiIC8+CiAgICAgICAgPC9zZXJ2aWNlPiIiIgoKICAgIGlmIG1vZGUgPT0gIndhbGxwYXBlciIgYW5kICJIYXlhdEF5bmFXYWxscGFwZXJTZXJ2aWNlIiBub3QgaW4geG1sOgogICAgICAgIGV4dHJhX2NvbXBvbmVudHMgKz0gIiIiCiAgICAgICAgPHNlcnZpY2UKICAgICAgICAgICAgYW5kcm9pZDpuYW1lPSIuSGF5YXRBeW5hV2FsbHBhcGVyU2VydmljZSIKICAgICAgICAgICAgYW5kcm9pZDpsYWJlbD0iSGF5YXQgQXluYSBDYW5saSBEdXZhciBLYWdpZGkiCiAgICAgICAgICAgIGFuZHJvaWQ6cGVybWlzc2lvbj0iYW5kcm9pZC5wZXJtaXNzaW9uLkJJTkRfV0FMTFBBUEVSIgogICAgICAgICAgICBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIj4KICAgICAgICAgICAgPGludGVudC1maWx0ZXI+CiAgICAgICAgICAgICAgICA8YWN0aW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5zZXJ2aWNlLndhbGxwYXBlci5XYWxscGFwZXJTZXJ2aWNlIiAvPgogICAgICAgICAgICA8L2ludGVudC1maWx0ZXI+CiAgICAgICAgICAgIDxtZXRhLWRhdGEKICAgICAgICAgICAgICAgIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5zZXJ2aWNlLndhbGxwYXBlciIKICAgICAgICAgICAgICAgIGFuZHJvaWQ6cmVzb3VyY2U9IkB4bWwvd2FsbHBhcGVyIiAvPgogICAgICAgIDwvc2VydmljZT4iIiIKCiAgICBpZiBleHRyYV9jb21wb25lbnRzIGFuZCAiPC9hcHBsaWNhdGlvbj4iIGluIHhtbDoKICAgICAgICB4bWwgPSB4bWwucmVwbGFjZSgiPC9hcHBsaWNhdGlvbj4iLCBleHRyYV9jb21wb25lbnRzICsgIlxuICAgIDwvYXBwbGljYXRpb24+IiwgMSkKCiAgICB3aXRoIG9wZW4obWYsICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgICAgICBmLndyaXRlKHhtbCkKICAgIHByaW50KCJBbmRyb2lkTWFuaWZlc3QueG1sIGV2cmVuc2VsIG1vZCBpbGUgZ3VuY2VsbGVuZGk6IiwgbW9kZSkKCnhtbF9kaXIgPSAiYW5kcm9pZC9hcHAvc3JjL21haW4vcmVzL3htbCIKb3MubWFrZWRpcnMoeG1sX2RpciwgZXhpc3Rfb2s9VHJ1ZSkKd2l0aCBvcGVuKG9zLnBhdGguam9pbih4bWxfZGlyLCAiZmlsZV9wYXRocy54bWwiKSwgInciLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgZi53cml0ZSgiIiI8P3htbCB2ZXJzaW9uPSIxLjAiIGVuY29kaW5nPSJ1dGYtOCI/Pgo8cGF0aHMgeG1sbnM6YW5kcm9pZD0iaHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lkIj4KICAgIDxjYWNoZS1wYXRoIG5hbWU9Im15X2NhY2hlIiBwYXRoPSIuIiAvPgogICAgPGZpbGVzLXBhdGggbmFtZT0ibXlfZmlsZXMiIHBhdGg9Ii4iIC8+CiAgICA8ZXh0ZXJuYWwtcGF0aCBuYW1lPSJleHRlcm5hbF9maWxlcyIgcGF0aD0iLiIgLz4KICAgIDxleHRlcm5hbC1jYWNoZS1wYXRoIG5hbWU9ImV4dGVybmFsX2NhY2hlIiBwYXRoPSIuIiAvPgo8L3BhdGhzPiIiIikKCndpdGggb3Blbihvcy5wYXRoLmpvaW4oeG1sX2RpciwgIm1ldGhvZC54bWwiKSwgInciLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgZi53cml0ZSgiIiI8P3htbCB2ZXJzaW9uPSIxLjAiIGVuY29kaW5nPSJ1dGYtOCI/Pgo8aW5wdXQtbWV0aG9kIHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCIKICAgIGFuZHJvaWQ6c3VwcG9ydHNTd2l0Y2hpbmdUb05leHRJbnB1dE1ldGhvZD0idHJ1ZSIgLz4iIiIpCgp3aXRoIG9wZW4ob3MucGF0aC5qb2luKHhtbF9kaXIsICJ3YWxscGFwZXIueG1sIiksICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgIGYud3JpdGUoIiIiPD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHdhbGxwYXBlciB4bWxuczphbmRyb2lkPSJodHRwOi8vc2NoZW1hcy5hbmRyb2lkLmNvbS9hcGsvcmVzL2FuZHJvaWQiIC8+IiIiKQoKamF2YV9maWxlcyA9IGdsb2IuZ2xvYigiYW5kcm9pZC9hcHAvc3JjL21haW4vamF2YS8qKi9NYWluQWN0aXZpdHkuKiIsIHJlY3Vyc2l2ZT1UcnVlKQpmb3IgamYgaW4gamF2YV9maWxlczoKICAgIHdpdGggb3BlbihqZiwgInIiLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIGNvZGUgPSBmLnJlYWQoKQogICAgcGtnX21hdGNoID0gcmUuc2VhcmNoKHIncGFja2FnZVxzKyhbYS16QS1aMC05Xy5dKyknLCBjb2RlKQogICAgcGtnX25hbWUgPSBwa2dfbWF0Y2guZ3JvdXAoMSkgaWYgcGtnX21hdGNoIGVsc2UgImNvbS5oYXlhdGF5bmEuc3R1ZGlvYXBwIgogICAgcGtnX2RpciA9IG9zLnBhdGguZGlybmFtZShqZikKCiAgICBpZiBtb2RlID09ICJrZXlib2FyZCI6CiAgICAgICAgaW1lX2phdmEgPSBmIiIicGFja2FnZSB7cGtnX25hbWV9OwoKaW1wb3J0IGFuZHJvaWQuaW5wdXRtZXRob2RzZXJ2aWNlLklucHV0TWV0aG9kU2VydmljZTsKaW1wb3J0IGFuZHJvaWQudmlldy5WaWV3OwppbXBvcnQgYW5kcm9pZC52aWV3LmlucHV0bWV0aG9kLklucHV0Q29ubmVjdGlvbjsKaW1wb3J0IGFuZHJvaWQud2Via2l0LkphdmFzY3JpcHRJbnRlcmZhY2U7CmltcG9ydCBhbmRyb2lkLndlYmtpdC5XZWJTZXR0aW5nczsKaW1wb3J0IGFuZHJvaWQud2Via2l0LldlYlZpZXc7CgpwdWJsaWMgY2xhc3MgSGF5YXRBeW5hS2V5Ym9hcmRTZXJ2aWNlIGV4dGVuZHMgSW5wdXRNZXRob2RTZXJ2aWNlIHt7CiAgICBAT3ZlcnJpZGUKICAgIHB1YmxpYyBWaWV3IG9uQ3JlYXRlSW5wdXRWaWV3KCkge3sKICAgICAgICBXZWJWaWV3IHd2ID0gbmV3IFdlYlZpZXcodGhpcyk7CiAgICAgICAgV2ViU2V0dGluZ3Mgd3MgPSB3di5nZXRTZXR0aW5ncygpOwogICAgICAgIHdzLnNldEphdmFTY3JpcHRFbmFibGVkKHRydWUpOwogICAgICAgIHdzLnNldERvbVN0b3JhZ2VFbmFibGVkKHRydWUpOwogICAgICAgIHd2LmFkZEphdmFzY3JpcHRJbnRlcmZhY2UobmV3IE9iamVjdCgpIHt7CiAgICAgICAgICAgIEBKYXZhc2NyaXB0SW50ZXJmYWNlCiAgICAgICAgICAgIHB1YmxpYyB2b2lkIGNvbW1pdFRleHQoU3RyaW5nIHR4dCkge3sKICAgICAgICAgICAgICAgIElucHV0Q29ubmVjdGlvbiBpYyA9IGdldEN1cnJlbnRJbnB1dENvbm5lY3Rpb24oKTsKICAgICAgICAgICAgICAgIGlmIChpYyAhPSBudWxsICYmIHR4dCAhPSBudWxsKSBpYy5jb21taXRUZXh0KHR4dCwgMSk7CiAgICAgICAgICAgIH19CiAgICAgICAgICAgIEBKYXZhc2NyaXB0SW50ZXJmYWNlCiAgICAgICAgICAgIHB1YmxpYyB2b2lkIGRlbGV0ZUJhY2soKSB7ewogICAgICAgICAgICAgICAgSW5wdXRDb25uZWN0aW9uIGljID0gZ2V0Q3VycmVudElucHV0Q29ubmVjdGlvbigpOwogICAgICAgICAgICAgICAgaWYgKGljICE9IG51bGwpIGljLmRlbGV0ZVN1cnJvdW5kaW5nVGV4dCgxLCAwKTsKICAgICAgICAgICAgfX0KICAgICAgICB9fSwgIkhheWF0QXluYUlNRSIpOwogICAgICAgIHd2LmxvYWRVcmwoImZpbGU6Ly8vYW5kcm9pZF9hc3NldC9wdWJsaWMvaW5kZXguaHRtbCIpOwogICAgICAgIHJldHVybiB3djsKICAgIH19Cn19CiIiIgogICAgICAgIHdpdGggb3Blbihvcy5wYXRoLmpvaW4ocGtnX2RpciwgIkhheWF0QXluYUtleWJvYXJkU2VydmljZS5qYXZhIiksICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgICAgICAgICAgZi53cml0ZShpbWVfamF2YSkKCiAgICBpZiBtb2RlID09ICJ3YWxscGFwZXIiOgogICAgICAgIHdwX2phdmEgPSBmIiIicGFja2FnZSB7cGtnX25hbWV9OwoKaW1wb3J0IGFuZHJvaWQuc2VydmljZS53YWxscGFwZXIuV2FsbHBhcGVyU2VydmljZTsKaW1wb3J0IGFuZHJvaWQudmlldy5TdXJmYWNlSG9sZGVyOwppbXBvcnQgYW5kcm9pZC53ZWJraXQuV2ViVmlldzsKCnB1YmxpYyBjbGFzcyBIYXlhdEF5bmFXYWxscGFwZXJTZXJ2aWNlIGV4dGVuZHMgV2FsbHBhcGVyU2VydmljZSB7ewogICAgQE92ZXJyaWRlCiAgICBwdWJsaWMgRW5naW5lIG9uQ3JlYXRlRW5naW5lKCkge3sKICAgICAgICByZXR1cm4gbmV3IEVuZ2luZSgpIHt7CiAgICAgICAgICAgIEBPdmVycmlkZQogICAgICAgICAgICBwdWJsaWMgdm9pZCBvblN1cmZhY2VDcmVhdGVkKFN1cmZhY2VIb2xkZXIgaG9sZGVyKSB7ewogICAgICAgICAgICAgICAgc3VwZXIub25TdXJmYWNlQ3JlYXRlZChob2xkZXIpOwogICAgICAgICAgICB9fQogICAgICAgIH19OwogICAgfX0KfX0KIiIiCiAgICAgICAgd2l0aCBvcGVuKG9zLnBhdGguam9pbihwa2dfZGlyLCAiSGF5YXRBeW5hV2FsbHBhcGVyU2VydmljZS5qYXZhIiksICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgICAgICAgICAgZi53cml0ZSh3cF9qYXZhKQoKICAgIGlmIGpmLmVuZHN3aXRoKCIuamF2YSIpOgogICAgICAgIG5ld19qYXZhID0gZiIiInBhY2thZ2Uge3BrZ19uYW1lfTsKCmltcG9ydCBhbmRyb2lkLmFwcC5BY3Rpdml0eTsKaW1wb3J0IGFuZHJvaWQuY29udGVudC5JbnRlbnQ7CmltcG9ydCBhbmRyb2lkLm5ldC5Vcmk7CmltcG9ydCBhbmRyb2lkLm9zLkJ1bmRsZTsKaW1wb3J0IGFuZHJvaWQub3MuRW52aXJvbm1lbnQ7CmltcG9ydCBhbmRyb2lkLnV0aWwuQmFzZTY0OwppbXBvcnQgYW5kcm9pZC52aWV3LldpbmRvd01hbmFnZXI7CmltcG9ydCBhbmRyb2lkLndlYmtpdC5Eb3dubG9hZExpc3RlbmVyOwppbXBvcnQgYW5kcm9pZC53ZWJraXQuSmF2YXNjcmlwdEludGVyZmFjZTsKaW1wb3J0IGFuZHJvaWQud2Via2l0LlVSTFV0aWw7CmltcG9ydCBhbmRyb2lkLndlYmtpdC5XZWJTZXR0aW5nczsKaW1wb3J0IGFuZHJvaWQud2Via2l0LldlYlZpZXc7CmltcG9ydCBhbmRyb2lkLndpZGdldC5Ub2FzdDsKaW1wb3J0IGFuZHJvaWR4LmNvcmUuY29udGVudC5GaWxlUHJvdmlkZXI7CmltcG9ydCBjb20uZ2V0Y2FwYWNpdG9yLkJyaWRnZUFjdGl2aXR5OwppbXBvcnQgamF2YS5pby5GaWxlOwppbXBvcnQgamF2YS5pby5GaWxlT3V0cHV0U3RyZWFtOwppbXBvcnQgamF2YS5pby5PdXRwdXRTdHJlYW07CgpwdWJsaWMgY2xhc3MgTWFpbkFjdGl2aXR5IGV4dGVuZHMgQnJpZGdlQWN0aXZpdHkge3sKICAgIHByaXZhdGUgYnl0ZVtdIHBlbmRpbmdTYXZlQnl0ZXMgPSBudWxsOwogICAgcHJpdmF0ZSBzdGF0aWMgZmluYWwgaW50IFJFUV9DUkVBVEVfRE9DID0gOTQwMTsKICAgIHByaXZhdGUgbG9uZyBsYXN0QmFja1ByZXNzVGltZSA9IDA7CgogICAgQE92ZXJyaWRlCiAgICBwdWJsaWMgdm9pZCBvbkNyZWF0ZShCdW5kbGUgc2F2ZWRJbnN0YW5jZVN0YXRlKSB7ewogICAgICAgIHN1cGVyLm9uQ3JlYXRlKHNhdmVkSW5zdGFuY2VTdGF0ZSk7CiAgICAgICAgZ2V0V2luZG93KCkuYWRkRmxhZ3MoV2luZG93TWFuYWdlci5MYXlvdXRQYXJhbXMuRkxBR19LRUVQX1NDUkVFTl9PTik7CiAgICAgICAgdHJ5IHt7CiAgICAgICAgICAgIFdlYlZpZXcgd3YgPSB0aGlzLmJyaWRnZS5nZXRXZWJWaWV3KCk7CiAgICAgICAgICAgIFdlYlNldHRpbmdzIHdzID0gd3YuZ2V0U2V0dGluZ3MoKTsKICAgICAgICAgICAgd3Muc2V0SmF2YVNjcmlwdEVuYWJsZWQodHJ1ZSk7CiAgICAgICAgICAgIHdzLnNldERvbVN0b3JhZ2VFbmFibGVkKHRydWUpOwogICAgICAgICAgICB3cy5zZXRBbGxvd0ZpbGVBY2Nlc3ModHJ1ZSk7CiAgICAgICAgICAgIHdzLnNldEFsbG93Q29udGVudEFjY2Vzcyh0cnVlKTsKICAgICAgICAgICAgd3Muc2V0TWVkaWFQbGF5YmFja1JlcXVpcmVzVXNlckdlc3R1cmUoZmFsc2UpOwoKICAgICAgICAgICAgd3YuYWRkSmF2YXNjcmlwdEludGVyZmFjZShuZXcgSGF5YXRBeW5hQnJpZGdlKCksICJIYXlhdEF5bmFCcmlkZ2UiKTsKCiAgICAgICAgICAgIHd2LnNldERvd25sb2FkTGlzdGVuZXIobmV3IERvd25sb2FkTGlzdGVuZXIoKSB7ewogICAgICAgICAgICAgICAgQE92ZXJyaWRlCiAgICAgICAgICAgICAgICBwdWJsaWMgdm9pZCBvbkRvd25sb2FkU3RhcnQoU3RyaW5nIHVybCwgU3RyaW5nIHVzZXJBZ2VudCwgU3RyaW5nIGNvbnRlbnREaXNwb3NpdGlvbiwgU3RyaW5nIG1pbWV0eXBlLCBsb25nIGNvbnRlbnRMZW5ndGgpIHt7CiAgICAgICAgICAgICAgICAgICAgU3RyaW5nIGZpbGVOYW1lID0gVVJMVXRpbC5ndWVzc0ZpbGVOYW1lKHVybCwgY29udGVudERpc3Bvc2l0aW9uLCBtaW1ldHlwZSk7CiAgICAgICAgICAgICAgICAgICAgaWYgKHVybCAhPSBudWxsICYmIHVybC5zdGFydHNXaXRoKCJkYXRhOiIpKSB7ewogICAgICAgICAgICAgICAgICAgICAgICBpbnQgY29tbWEgPSB1cmwuaW5kZXhPZigiLCIpOwogICAgICAgICAgICAgICAgICAgICAgICBpZiAoY29tbWEgPiAwKSB7ewogICAgICAgICAgICAgICAgICAgICAgICAgICAgU3RyaW5nIGI2NCA9IHVybC5zdWJzdHJpbmcoY29tbWEgKyAxKTsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIG5ldyBIYXlhdEF5bmFCcmlkZ2UoKS5zYXZlQmFzZTY0KGI2NCwgZmlsZU5hbWUsIG1pbWV0eXBlKTsKICAgICAgICAgICAgICAgICAgICAgICAgfX0KICAgICAgICAgICAgICAgICAgICB9fSBlbHNlIGlmICh1cmwgIT0gbnVsbCAmJiB1cmwuc3RhcnRzV2l0aCgiYmxvYjoiKSkge3sKICAgICAgICAgICAgICAgICAgICAgICAgU3RyaW5nIGpzID0gIihhc3luYyBmdW5jdGlvbigpe3t0cnl7e2NvbnN0IHI9YXdhaXQgZmV0Y2goJyIgKyB1cmwgKyAiJyk7Y29uc3QgYj1hd2FpdCByLmJsb2IoKTtjb25zdCBmcj1uZXcgRmlsZVJlYWRlcigpO2ZyLm9ubG9hZD1mdW5jdGlvbigpe3tjb25zdCBkPWZyLnJlc3VsdC5zcGxpdCgnLCcpWzFdO3dpbmRvdy5IYXlhdEF5bmFCcmlkZ2Uuc2F2ZUJhc2U2NChkLCciICsgZmlsZU5hbWUgKyAiJywnIiArIG1pbWV0eXBlICsgIicpO319O2ZyLnJlYWRBc0RhdGFVUkwoYik7fX1jYXRjaChlKXt7fX19fSkoKTsiOwogICAgICAgICAgICAgICAgICAgICAgICB3di5ldmFsdWF0ZUphdmFzY3JpcHQoanMsIG51bGwpOwogICAgICAgICAgICAgICAgICAgIH19IGVsc2Uge3sKICAgICAgICAgICAgICAgICAgICAgICAgSW50ZW50IGkgPSBuZXcgSW50ZW50KEludGVudC5BQ1RJT05fVklFVywgVXJpLnBhcnNlKHVybCkpOwogICAgICAgICAgICAgICAgICAgICAgICBzdGFydEFjdGl2aXR5KGkpOwogICAgICAgICAgICAgICAgICAgIH19CiAgICAgICAgICAgICAgICB9fQogICAgICAgICAgICB9fSk7CiAgICAgICAgfX0gY2F0Y2ggKEV4Y2VwdGlvbiBlKSB7ewogICAgICAgICAgICBlLnByaW50U3RhY2tUcmFjZSgpOwogICAgICAgIH19CiAgICB9fQoKICAgIEBPdmVycmlkZQogICAgcHVibGljIHZvaWQgb25CYWNrUHJlc3NlZCgpIHt7CiAgICAgICAgdHJ5IHt7CiAgICAgICAgICAgIFdlYlZpZXcgd3YgPSB0aGlzLmJyaWRnZS5nZXRXZWJWaWV3KCk7CiAgICAgICAgICAgIGlmICh3diAhPSBudWxsKSB7ewogICAgICAgICAgICAgICAgU3RyaW5nIGNoZWNrSnMgPSAiKGZ1bmN0aW9uKCl7e3RyeXt7aWYodHlwZW9mIHdpbmRvdy5fX2hhSGFuZGxlQmFjaz09PSdmdW5jdGlvbicmJndpbmRvdy5fX2hhSGFuZGxlQmFjaygpKXJldHVybiAnSEFORExFRCc7dmFyIGZzPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdoYUN1c3RvbUZzT3ZlcmxheScpO2lmKGZzJiZmcy5zdHlsZS5kaXNwbGF5PT09J2Jsb2NrJyl7e2ZzLnN0eWxlLmRpc3BsYXk9J25vbmUnO3ZhciBmcj1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnaGFDdXN0b21Gc0ZyYW1lJyk7aWYoZnIpZnIuc3JjZG9jPScnO3JldHVybiAnSEFORExFRCc7fX12YXIgbW9kYWxzPWRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy5tb2RhbC5vcGVuLC5tb2RhbFtzdHlsZSo9XFwiZmxleFxcIl0sLm1vZGFsW3N0eWxlKj1cXCJibG9ja1xcIl0nKTtmb3IodmFyIGk9bW9kYWxzLmxlbmd0aC0xO2k+PTA7aS0tKXt7bW9kYWxzW2ldLmNsYXNzTGlzdC5yZW1vdmUoJ29wZW4nKTttb2RhbHNbaV0uc3R5bGUuZGlzcGxheT0nbm9uZSc7cmV0dXJuICdIQU5ETEVEJzt9fXJldHVybiAnTk9ORSc7fX1jYXRjaChlKXt7cmV0dXJuICdOT05FJzt9fX19KSgpOyI7CiAgICAgICAgICAgICAgICB3di5ldmFsdWF0ZUphdmFzY3JpcHQoY2hlY2tKcywgdmFsdWUgLT4ge3sKICAgICAgICAgICAgICAgICAgICBpZiAodmFsdWUgIT0gbnVsbCAmJiB2YWx1ZS5jb250YWlucygiSEFORExFRCIpKSB7ewogICAgICAgICAgICAgICAgICAgICAgICByZXR1cm47CiAgICAgICAgICAgICAgICAgICAgfX0KICAgICAgICAgICAgICAgICAgICBydW5PblVpVGhyZWFkKCgpIC0+IGhhbmRsZUFwcEV4aXRDb25maXJtKCkpOwogICAgICAgICAgICAgICAgfX0pOwogICAgICAgICAgICAgICAgcmV0dXJuOwogICAgICAgICAgICB9fQogICAgICAgIH19IGNhdGNoIChFeGNlcHRpb24gZSkge3t9fQogICAgICAgIGhhbmRsZUFwcEV4aXRDb25maXJtKCk7CiAgICB9fQoKICAgIHByaXZhdGUgdm9pZCBoYW5kbGVBcHBFeGl0Q29uZmlybSgpIHt7CiAgICAgICAgbG9uZyBub3cgPSBTeXN0ZW0uY3VycmVudFRpbWVNaWxsaXMoKTsKICAgICAgICBpZiAobm93IC0gbGFzdEJhY2tQcmVzc1RpbWUgPCAyMDAwKSB7ewogICAgICAgICAgICBmaW5pc2goKTsKICAgICAgICB9fSBlbHNlIHt7CiAgICAgICAgICAgIGxhc3RCYWNrUHJlc3NUaW1lID0gbm93OwogICAgICAgICAgICBUb2FzdC5tYWtlVGV4dCh0aGlzLCAiVXlndWxhbWFkYW4gY2lrbWFrIGljaW4gdGVrcmFyIEdlcmkgdHVzdW5hIGJhcyBrYW5raSEiLCBUb2FzdC5MRU5HVEhfU0hPUlQpLnNob3coKTsKICAgICAgICB9fQogICAgfX0KCiAgICBAT3ZlcnJpZGUKICAgIHByb3RlY3RlZCB2b2lkIG9uQWN0aXZpdHlSZXN1bHQoaW50IHJlcXVlc3RDb2RlLCBpbnQgcmVzdWx0Q29kZSwgSW50ZW50IGRhdGEpIHt7CiAgICAgICAgc3VwZXIub25BY3Rpdml0eVJlc3VsdChyZXF1ZXN0Q29kZSwgcmVzdWx0Q29kZSwgZGF0YSk7CiAgICAgICAgaWYgKHJlcXVlc3RDb2RlID09IFJFUV9DUkVBVEVfRE9DICYmIHJlc3VsdENvZGUgPT0gQWN0aXZpdHkuUkVTVUxUX09LICYmIGRhdGEgIT0gbnVsbCAmJiBkYXRhLmdldERhdGEoKSAhPSBudWxsKSB7ewogICAgICAgICAgICB0cnkge3sKICAgICAgICAgICAgICAgIGlmIChwZW5kaW5nU2F2ZUJ5dGVzICE9IG51bGwpIHt7CiAgICAgICAgICAgICAgICAgICAgT3V0cHV0U3RyZWFtIG9zID0gZ2V0Q29udGVudFJlc29sdmVyKCkub3Blbk91dHB1dFN0cmVhbShkYXRhLmdldERhdGEoKSk7CiAgICAgICAgICAgICAgICAgICAgaWYgKG9zICE9IG51bGwpIHt7CiAgICAgICAgICAgICAgICAgICAgICAgIG9zLndyaXRlKHBlbmRpbmdTYXZlQnl0ZXMpOwogICAgICAgICAgICAgICAgICAgICAgICBvcy5jbG9zZSgpOwogICAgICAgICAgICAgICAgICAgICAgICBUb2FzdC5tYWtlVGV4dCh0aGlzLCAiU2VjaWxlbiBrbGFzb3JlIGtheWRlZGlsZGkhIiwgVG9hc3QuTEVOR1RIX0xPTkcpLnNob3coKTsKICAgICAgICAgICAgICAgICAgICB9fQogICAgICAgICAgICAgICAgfX0KICAgICAgICAgICAgfX0gY2F0Y2ggKEV4Y2VwdGlvbiBlKSB7ewogICAgICAgICAgICAgICAgVG9hc3QubWFrZVRleHQodGhpcywgIktheWRldG1lIGhhdGFzaTogIiArIGUuZ2V0TWVzc2FnZSgpLCBUb2FzdC5MRU5HVEhfTE9ORykuc2hvdygpOwogICAgICAgICAgICB9fQogICAgICAgIH19CiAgICB9fQoKICAgIHB1YmxpYyBjbGFzcyBIYXlhdEF5bmFCcmlkZ2Uge3sKICAgICAgICBASmF2YXNjcmlwdEludGVyZmFjZQogICAgICAgIHB1YmxpYyB2b2lkIHNhdmVCYXNlNjQoU3RyaW5nIGJhc2U2NERhdGEsIFN0cmluZyBmaWxlTmFtZSwgU3RyaW5nIG1pbWVUeXBlKSB7ewogICAgICAgICAgICB0cnkge3sKICAgICAgICAgICAgICAgIGJ5dGVbXSBieXRlcyA9IEJhc2U2NC5kZWNvZGUoYmFzZTY0RGF0YSwgQmFzZTY0LkRFRkFVTFQpOwogICAgICAgICAgICAgICAgRmlsZSBkaXIgPSBFbnZpcm9ubWVudC5nZXRFeHRlcm5hbFN0b3JhZ2VQdWJsaWNEaXJlY3RvcnkoRW52aXJvbm1lbnQuRElSRUNUT1JZX0RPV05MT0FEUyk7CiAgICAgICAgICAgICAgICBpZiAoIWRpci5leGlzdHMoKSkgZGlyLm1rZGlycygpOwogICAgICAgICAgICAgICAgRmlsZSBvdXQgPSBuZXcgRmlsZShkaXIsIGZpbGVOYW1lKTsKICAgICAgICAgICAgICAgIEZpbGVPdXRwdXRTdHJlYW0gZm9zID0gbmV3IEZpbGVPdXRwdXRTdHJlYW0ob3V0KTsKICAgICAgICAgICAgICAgIGZvcy53cml0ZShieXRlcyk7CiAgICAgICAgICAgICAgICBmb3MuY2xvc2UoKTsKICAgICAgICAgICAgICAgIHJ1bk9uVWlUaHJlYWQoKCkgLT4gVG9hc3QubWFrZVRleHQoTWFpbkFjdGl2aXR5LnRoaXMsICJEb3dubG9hZCBrbGFzb3J1bmUgaW5kaXJpbGRpOiAiICsgZmlsZU5hbWUsIFRvYXN0LkxFTkdUSF9MT05HKS5zaG93KCkpOwogICAgICAgICAgICB9fSBjYXRjaCAoRXhjZXB0aW9uIGUpIHt7CiAgICAgICAgICAgICAgICBydW5PblVpVGhyZWFkKCgpIC0+IFRvYXN0Lm1ha2VUZXh0KE1haW5BY3Rpdml0eS50aGlzLCAiSW5kaXJtZSBoYXRhc2k6ICIgKyBlLmdldE1lc3NhZ2UoKSwgVG9hc3QuTEVOR1RIX0xPTkcpLnNob3coKSk7CiAgICAgICAgICAgIH19CiAgICAgICAgfX0KCiAgICAgICAgQEphdmFzY3JpcHRJbnRlcmZhY2UKICAgICAgICBwdWJsaWMgdm9pZCBzYXZlV2l0aFBpY2tlcihTdHJpbmcgYmFzZTY0RGF0YSwgU3RyaW5nIGZpbGVOYW1lLCBTdHJpbmcgbWltZVR5cGUpIHt7CiAgICAgICAgICAgIHRyeSB7ewogICAgICAgICAgICAgICAgcGVuZGluZ1NhdmVCeXRlcyA9IEJhc2U2NC5kZWNvZGUoYmFzZTY0RGF0YSwgQmFzZTY0LkRFRkFVTFQpOwogICAgICAgICAgICAgICAgSW50ZW50IGludGVudCA9IG5ldyBJbnRlbnQoSW50ZW50LkFDVElPTl9DUkVBVEVfRE9DVU1FTlQpOwogICAgICAgICAgICAgICAgaW50ZW50LmFkZENhdGVnb3J5KEludGVudC5DQVRFR09SWV9PUEVOQUJMRSk7CiAgICAgICAgICAgICAgICBpbnRlbnQuc2V0VHlwZShtaW1lVHlwZSAhPSBudWxsICYmICFtaW1lVHlwZS5pc0VtcHR5KCkgPyBtaW1lVHlwZSA6ICIqLyoiKTsKICAgICAgICAgICAgICAgIGludGVudC5wdXRFeHRyYShJbnRlbnQuRVhUUkFfVElUTEUsIGZpbGVOYW1lKTsKICAgICAgICAgICAgICAgIHN0YXJ0QWN0aXZpdHlGb3JSZXN1bHQoaW50ZW50LCBSRVFfQ1JFQVRFX0RPQyk7CiAgICAgICAgICAgIH19IGNhdGNoIChFeGNlcHRpb24gZSkge3sKICAgICAgICAgICAgICAgIHNhdmVCYXNlNjQoYmFzZTY0RGF0YSwgZmlsZU5hbWUsIG1pbWVUeXBlKTsKICAgICAgICAgICAgfX0KICAgICAgICB9fQoKICAgICAgICBASmF2YXNjcmlwdEludGVyZmFjZQogICAgICAgIHB1YmxpYyB2b2lkIHNoYXJlRmlsZShTdHJpbmcgYmFzZTY0RGF0YSwgU3RyaW5nIGZpbGVOYW1lLCBTdHJpbmcgbWltZVR5cGUpIHt7CiAgICAgICAgICAgIHRyeSB7ewogICAgICAgICAgICAgICAgYnl0ZVtdIGJ5dGVzID0gQmFzZTY0LmRlY29kZShiYXNlNjREYXRhLCBCYXNlNjQuREVGQVVMVCk7CiAgICAgICAgICAgICAgICBGaWxlIGNhY2hlRGlyID0gbmV3IEZpbGUoZ2V0Q2FjaGVEaXIoKSwgInNoYXJlIik7CiAgICAgICAgICAgICAgICBpZiAoIWNhY2hlRGlyLmV4aXN0cygpKSBjYWNoZURpci5ta2RpcnMoKTsKICAgICAgICAgICAgICAgIEZpbGUgb3V0ID0gbmV3IEZpbGUoY2FjaGVEaXIsIGZpbGVOYW1lKTsKICAgICAgICAgICAgICAgIEZpbGVPdXRwdXRTdHJlYW0gZm9zID0gbmV3IEZpbGVPdXRwdXRTdHJlYW0ob3V0KTsKICAgICAgICAgICAgICAgIGZvcy53cml0ZShieXRlcyk7CiAgICAgICAgICAgICAgICBmb3MuY2xvc2UoKTsKICAgICAgICAgICAgICAgIFVyaSB1cmkgPSBGaWxlUHJvdmlkZXIuZ2V0VXJpRm9yRmlsZShNYWluQWN0aXZpdHkudGhpcywgZ2V0UGFja2FnZU5hbWUoKSArICIuZmlsZXByb3ZpZGVyIiwgb3V0KTsKICAgICAgICAgICAgICAgIEludGVudCBpbnRlbnQgPSBuZXcgSW50ZW50KEludGVudC5BQ1RJT05fU0VORCk7CiAgICAgICAgICAgICAgICBpbnRlbnQuc2V0VHlwZShtaW1lVHlwZSAhPSBudWxsICYmICFtaW1lVHlwZS5pc0VtcHR5KCkgPyBtaW1lVHlwZSA6ICIqLyoiKTsKICAgICAgICAgICAgICAgIGludGVudC5wdXRFeHRyYShJbnRlbnQuRVhUUkFfU1RSRUFNLCB1cmkpOwogICAgICAgICAgICAgICAgaW50ZW50LmFkZEZsYWdzKEludGVudC5GTEFHX0dSQU5UX1JFQURfVVJJX1BFUk1JU1NJT04pOwogICAgICAgICAgICAgICAgc3RhcnRBY3Rpdml0eShJbnRlbnQuY3JlYXRlQ2hvb3NlcihpbnRlbnQsICJEb3N5YXlpIFBheWxhcyAvIEtheWRldCIpKTsKICAgICAgICAgICAgfX0gY2F0Y2ggKEV4Y2VwdGlvbiBlKSB7ewogICAgICAgICAgICAgICAgcnVuT25VaVRocmVhZCgoKSAtPiBUb2FzdC5tYWtlVGV4dChNYWluQWN0aXZpdHkudGhpcywgIlBheWxhc2ltIGhhdGFzaTogIiArIGUuZ2V0TWVzc2FnZSgpLCBUb2FzdC5MRU5HVEhfTE9ORykuc2hvdygpKTsKICAgICAgICAgICAgfX0KICAgICAgICB9fQogICAgfX0KfX0KIiIiCiAgICAgICAgd2l0aCBvcGVuKGpmLCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgICAgIGYud3JpdGUobmV3X2phdmEpCiAgICAgICAgcHJpbnQoIk1haW5BY3Rpdml0eS5qYXZhIEV2cmVuc2VsIFppcmggKyBHZXJpIFR1c3UgaWxlIGd1bmNlbGxlbmRpLiIpCgpncmFkbGVfZmlsZXMgPSBnbG9iLmdsb2IoImFuZHJvaWQvYXBwL2J1aWxkLmdyYWRsZSoiKQpmb3IgZ2YgaW4gZ3JhZGxlX2ZpbGVzOgogICAgd2l0aCBvcGVuKGdmLCAiciIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgZ3R4dCA9IGYucmVhZCgpCiAgICBndHh0ID0gcmUuc3ViKHIndmVyc2lvbkNvZGVccytcZCsnLCBmJ3ZlcnNpb25Db2RlIHt2ZXJfY29kZX0nLCBndHh0KQogICAgZ3R4dCA9IHJlLnN1YihyJ3ZlcnNpb25OYW1lXHMrIlteIl0rIicsIGYndmVyc2lvbk5hbWUgInt2ZXJfbmFtZX0iJywgZ3R4dCkKICAgIHdpdGggb3BlbihnZiwgInciLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIGYud3JpdGUoZ3R4dCkK";
+  let currentHtml = "";
+  let iconBase64 = "";
 
-  let apps = JSON.parse(localStorage.getItem('ha_launcher_apps')) || DEFAULT_APPS;
-  const TOTAL_PAGES = 5;
-  let currentIndex = 1;
-  let isDragging = false, startX = 0, currentTranslate = 0, prevTranslate = 0;
-
-  const track = document.getElementById('pager-track');
-  const dotsContainer = document.getElementById('dots');
-
-  function buildPages() {
-    track.innerHTML = '';
-    dotsContainer.innerHTML = '';
-    const pageContents = [];
-    for (let i = 0; i < TOTAL_PAGES; i++) {
-      const pageApps = apps.slice(i * 8, (i + 1) * 8);
-      pageContents.push(createPageHTML(i, pageApps));
-      const dot = document.createElement('div');
-      dot.className = 'dot' + (i === 0 ? ' active' : '');
-      dot.onclick = () => goToPage(i + 1, true);
-      dotsContainer.appendChild(dot);
+  // 50 Bolmeli Komuta Merkezi Doldurma
+  (function initCmdCenter() {
+    const grid = document.getElementById("cmdGrid");
+    const presetCommands = [
+      { label: "1. Oyun / Uygulama Modu", fn: () => { setQuickMode("standard"); } },
+      { label: "2. Launcher (Ana Ekran) Modu", fn: () => { setQuickMode("launcher"); } },
+      { label: "3. Sistem Klavyesi (IME) Modu", fn: () => { setQuickMode("keyboard"); } },
+      { label: "4. Canlı Duvar Kağıdı Modu", fn: () => { setQuickMode("wallpaper"); } },
+      { label: "5. Tam Ekran Önizle", fn: () => { toggleCmdDrawer(); openCustomFs(); } },
+      { label: "6. Temiz .HTML İndir", fn: () => { toggleCmdDrawer(); downloadCleanHtml(); } },
+      { label: "7. APK Üretim Sekmesi", fn: () => { toggleCmdDrawer(); switchTab(2); } },
+      { label: "8. GitHub Ayarları", fn: () => { toggleCmdDrawer(); switchTab(3); } }
+    ];
+    for (let i = 0; i < 50; i++) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cmd-slot" + (i < presetCommands.length ? " active-slot" : "");
+      if (i < presetCommands.length) {
+        btn.textContent = presetCommands[i].label;
+        btn.onclick = presetCommands[i].fn;
+      } else {
+        btn.textContent = (i + 1) + ". Boş Komut Slotu";
+        btn.onclick = () => alert("Slot " + (i + 1) + " gelecek yeni özellikler için hazır kanki!");
+      }
+      grid.appendChild(btn);
     }
-    track.innerHTML = pageContents[TOTAL_PAGES - 1] + pageContents.join('') + pageContents[0];
-    goToPage(1, false);
-    updateClock();
+  })();
+
+  function toggleCmdDrawer() {
+    document.getElementById("cmdDrawer").classList.toggle("open");
   }
 
-  function createPageHTML(pageIdx, pageApps) {
-    let html = `<div class="page">`;
-    if (pageIdx === 0) {
-      html += `<div class="clock-box"><div class="clock-time" id="clock-time">00:00</div><div class="clock-date" id="clock-date">Yükleniyor...</div></div>`;
+  function setQuickMode(m) {
+    document.getElementById("appMode").value = m;
+    onModeChange();
+    toggleCmdDrawer();
+    switchTab(2);
+  }
+
+  function onModeChange() {
+    const m = document.getElementById("appMode").value;
+    const chk = document.getElementById("chkSplash");
+    if (m === "keyboard") {
+      chk.checked = false;
+    } else {
+      chk.checked = true;
     }
-    html += `<div class="grid">`;
-    pageApps.forEach(app => {
-      html += `<div class="app-item" onclick="openApp('${app.pkg}')"><div class="app-icon" style="background:${app.color}">${app.icon}</div><div class="app-name">${app.name}</div></div>`;
-    });
-    html += `</div></div>`;
-    return html;
   }
 
-  function goToPage(index, animate) {
-    currentIndex = index;
-    track.style.transition = animate ? 'transform 0.25s ease-out' : 'none';
-    prevTranslate = -currentIndex * window.innerWidth;
-    track.style.transform = `translateX(${prevTranslate}px)`;
-    updateDots();
+  // Telefon Geri Tusu Kancasi
+  window.__haHandleBack = function() {
+    const dr = document.getElementById("cmdDrawer");
+    if (dr && dr.classList.contains("open")) {
+      dr.classList.remove("open");
+      return true;
+    }
+    const fs = document.getElementById("haCustomFsOverlay");
+    if (fs && fs.style.display === "block") {
+      closeCustomFs();
+      return true;
+    }
+    return false;
+  };
+
+  function switchTab(n) {
+    for (let i = 1; i <= 3; i++) {
+      document.getElementById("tabBtn" + i).classList.toggle("active", i === n);
+      document.getElementById("panel" + i).classList.toggle("active", i === n);
+    }
   }
 
-  function updateDots() {
-    let realIdx = currentIndex - 1;
-    if (realIdx < 0) realIdx = TOTAL_PAGES - 1;
-    if (realIdx >= TOTAL_PAGES) realIdx = 0;
-    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === realIdx));
-  }
-
-  track.addEventListener('transitionend', () => {
-    if (currentIndex === 0) goToPage(TOTAL_PAGES, false);
-    if (currentIndex === TOTAL_PAGES + 1) goToPage(1, false);
+  window.addEventListener("DOMContentLoaded", function() {
+    try {
+      document.getElementById("ghUser").value = localStorage.getItem("ha_gh_user") || "";
+      document.getElementById("ghRepo").value = localStorage.getItem("ha_gh_repo") || "";
+      document.getElementById("ghToken").value = localStorage.getItem("ha_gh_token") || "";
+    } catch (e) {}
   });
 
-  const viewport = document.getElementById('pager-viewport');
-  viewport.addEventListener('touchstart', e => {
-    isDragging = true;
-    startX = e.touches[0].clientX;
-    track.style.transition = 'none';
-  }, { passive: true });
+  function saveGhSettings() {
+    try {
+      const u = document.getElementById("ghUser").value.trim().replace(/\s+/g, "");
+      const r = document.getElementById("ghRepo").value.trim().replace(/\s+/g, "-");
+      const t = document.getElementById("ghToken").value.trim();
+      document.getElementById("ghUser").value = u;
+      document.getElementById("ghRepo").value = r;
+      localStorage.setItem("ha_gh_user", u);
+      localStorage.setItem("ha_gh_repo", r);
+      localStorage.setItem("ha_gh_token", t);
+      alert("✅ GitHub ayarları temizlenip kaydedildi kanki!");
+    } catch (e) {
+      alert("Kayıt hatası: " + e.message);
+    }
+  }
 
-  viewport.addEventListener('touchmove', e => {
-    if (!isDragging) return;
-    currentTranslate = prevTranslate + (e.touches[0].clientX - startX);
-    track.style.transform = `translateX(${currentTranslate}px)`;
-  }, { passive: true });
+  document.getElementById("sourceFile").addEventListener("change", async function(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    document.getElementById("selectedFileName").textContent = file.name + " (" + (file.size / 1024).toFixed(1) + " KB)";
+    const baseName = file.name.replace(/\.(txt|html|htm)$/i, "") + ".html";
+    document.getElementById("outHtmlName").value = baseName;
 
-  viewport.addEventListener('touchend', e => {
-    if (!isDragging) return;
-    isDragging = false;
-    const movedBy = e.changedTouches.clientX - startX;
-    if (movedBy < -50) currentIndex++;
-    else if (movedBy > 50) currentIndex--;
-    goToPage(currentIndex, true);
+    try {
+      currentHtml = await file.text();
+    } catch (err) {
+      currentHtml = await new Promise((res) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result || "");
+        r.readAsText(file, "UTF-8");
+      });
+    }
+
+    document.getElementById("codeEditor").value = currentHtml;
+    document.getElementById("btnPreview").disabled = false;
+    document.getElementById("btnEdit").disabled = false;
+    document.getElementById("btnFullScreen").disabled = false;
+    document.getElementById("btnDownloadHtml").disabled = false;
   });
 
-  function openApp(pkg) {
-    if (window.Android && typeof window.Android.launchApp === 'function') {
-      window.Android.launchApp(pkg);
+  document.getElementById("iconFile").addEventListener("change", function(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    document.getElementById("iconFileLabel").textContent = "✅ Logo Seçildi: " + file.name;
+    const r = new FileReader();
+    r.onload = function() {
+      const res = r.result || "";
+      iconBase64 = res.includes(",") ? res.split(",")[1] : "";
+    };
+    r.readAsDataURL(file);
+  });
+
+  function syncEditorCode() {
+    currentHtml = document.getElementById("codeEditor").value;
+  }
+
+  function toggleInlinePreview() {
+    const wrap = document.getElementById("inlinePreviewWrap");
+    const fr = document.getElementById("inlinePreviewFrame");
+    if (wrap.style.display === "block") {
+      wrap.style.display = "none";
+      fr.srcdoc = "";
+    } else {
+      fr.srcdoc = currentHtml;
+      wrap.style.display = "block";
+    }
+  }
+
+  function toggleInlineEditor() {
+    const wrap = document.getElementById("inlineEditorWrap");
+    wrap.style.display = wrap.style.display === "block" ? "none" : "block";
+  }
+
+  function openCustomFs() {
+    if (!currentHtml || !currentHtml.trim()) {
+      alert("Önce bir .txt veya .html dosyası seç kanki!");
       return;
     }
-    window.location.href = `intent://#Intent;package=${pkg};action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;end`;
+    const ov = document.getElementById("haCustomFsOverlay");
+    const fr = document.getElementById("haCustomFsFrame");
+    fr.srcdoc = currentHtml;
+    ov.style.display = "block";
+    try { history.pushState({ haFsOpen: true }, ""); } catch (e) {}
   }
 
-  function toggleDrawer(show) {
-    const drawer = document.getElementById('drawer');
-    if (show) { renderDrawer(); drawer.classList.add('open'); }
-    else { drawer.classList.remove('open'); }
+  function closeCustomFs() {
+    const ov = document.getElementById("haCustomFsOverlay");
+    const fr = document.getElementById("haCustomFsFrame");
+    ov.style.display = "none";
+    fr.srcdoc = "";
   }
 
-  function renderDrawer() {
-    const grid = document.getElementById('drawer-grid');
-    grid.innerHTML = apps.map((app, idx) => `<div class="app-item" onclick="openApp('${app.pkg}')" oncontextmenu="removeApp(${idx}); return false;"><div class="app-icon" style="background:${app.color}">${app.icon}</div><div class="app-name">${app.name}</div></div>`).join('');
+  window.addEventListener("popstate", function() {
+    const ov = document.getElementById("haCustomFsOverlay");
+    if (ov && ov.style.display === "block") {
+      closeCustomFs();
+    }
+  });
+
+  function downloadCleanHtml() {
+    if (!currentHtml) return;
+    const name = document.getElementById("outHtmlName").value.trim() || "oyunum.html";
+    const b64 = btoa(unescape(encodeURIComponent(currentHtml)));
+    if (window.HayatAynaBridge && typeof window.HayatAynaBridge.saveBase64 === "function") {
+      window.HayatAynaBridge.saveBase64(b64, name, "text/html");
+      return;
+    }
+    const blob = new Blob([currentHtml], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
   }
 
-  function openModal() { document.getElementById('modal').classList.add('show'); }
-  function closeModal() { document.getElementById('modal').classList.remove('show'); }
-
-  function saveNewApp() {
-    const name = document.getElementById('inp-name').value.trim();
-    const pkg = document.getElementById('inp-pkg').value.trim();
-    if (!name || !pkg) return;
-    const color = COLORS[apps.length % COLORS.length];
-    apps.push({ name, pkg, icon: name.substring(0, 2).toUpperCase(), color });
-    localStorage.setItem('ha_launcher_apps', JSON.stringify(apps));
-    document.getElementById('inp-name').value = '';
-    document.getElementById('inp-pkg').value = '';
-    closeModal();
-    renderDrawer();
-    buildPages();
+  function logMsg(txt) {
+    const box = document.getElementById("buildLog");
+    box.textContent += "\n" + txt;
+    box.scrollTop = box.scrollHeight;
   }
 
-  function removeApp(idx) {
-    if (confirm(apps[idx].name + ' kısayolunu silmek istiyor musun?')) {
-      apps.splice(idx, 1);
-      localStorage.setItem('ha_launcher_apps', JSON.stringify(apps));
-      renderDrawer();
-      buildPages();
+  async function ghApi(user, repo, token, path, method, bodyObj) {
+    const url = `https://api.github.com/repos/${user}/${repo}/${path}`;
+    const opts = {
+      method: method || "GET",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      }
+    };
+    if (bodyObj) opts.body = JSON.stringify(bodyObj);
+    const resp = await fetch(url, opts);
+    if (!resp.ok) {
+      const errTxt = await resp.text();
+      throw new Error("GitHub API (" + resp.status + "): " + errTxt.slice(0, 140));
+    }
+    return resp.status === 204 ? null : await resp.json();
+  }
+
+  async function putFile(user, repo, token, filePath, contentB64, msg) {
+    let sha = undefined;
+    try {
+      const existing = await ghApi(user, repo, token, "contents/" + filePath, "GET");
+      if (existing && existing.sha) sha = existing.sha;
+    } catch (e) {}
+    const payload = { message: msg, content: contentB64 };
+    if (sha) payload.sha = sha;
+    await ghApi(user, repo, token, "contents/" + filePath, "PUT", payload);
+  }
+
+  async function startCloudBuild() {
+    const user = document.getElementById("ghUser").value.trim().replace(/\s+/g, "");
+    const repo = document.getElementById("ghRepo").value.trim().replace(/\s+/g, "-");
+    const token = document.getElementById("ghToken").value.trim();
+    if (!user || !repo || !token) {
+      alert("Önce 3. GitHub Ayarı sekmesinden bilgilerini gir kanki!");
+      switchTab(3);
+      return;
+    }
+    if (!currentHtml || !currentHtml.trim()) {
+      alert("Önce 1. sekmeden bir .txt veya .html dosyası seç kanki!");
+      switchTab(1);
+      return;
+    }
+
+    const appMode = document.getElementById("appMode").value;
+    const appName = document.getElementById("appName").value.trim() || "Hayat Ayna App";
+    const appId = document.getElementById("appId").value.trim().replace(/[^a-zA-Z0-9_.]/g, "") || "com.hayatayna.app";
+    const verName = document.getElementById("verName").value.trim() || "1.0.0";
+    const verCode = document.getElementById("verCode").value.trim() || "1";
+    const orient = document.getElementById("screenOrientation").value;
+    const splashFlag = document.getElementById("chkSplash").checked ? "true" : "false";
+
+    const btn = document.getElementById("btnBuildCloud");
+    btn.disabled = true;
+    document.getElementById("buildLog").textContent = "🚀 Bulut derleme başlatılıyor (Mod: " + appMode + ")...";
+
+    try {
+      logMsg("1/4 HTML kodu yükleniyor...");
+      const htmlB64 = btoa(unescape(encodeURIComponent(currentHtml)));
+      await putFile(user, repo, token, "www/index.html", htmlB64, "Update index.html");
+
+      if (iconBase64) {
+        logMsg("2/4 Özel logo yükleniyor...");
+        await putFile(user, repo, token, "assets/icon.png", iconBase64, "Update icon.png");
+      }
+
+      const capJson = JSON.stringify({
+        appId: appId,
+        appName: appName,
+        webDir: "www",
+        bundledWebRuntime: false
+      }, null, 2);
+      await putFile(user, repo, token, "capacitor.config.json", btoa(unescape(encodeURIComponent(capJson))), "Update capacitor config");
+
+      const workflowYaml = `name: Build Android APK & AAB
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Setup Capacitor & Universal Android
+        env:
+          HA_APP_MODE: "${appMode}"
+          HA_ORIENTATION: "${orient}"
+          HA_VER_CODE: "${verCode}"
+          HA_VER_NAME: "${verName}"
+          HA_SPLASH: "${splashFlag}"
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "${appName}" "${appId}" --web-dir=www
+          rm -rf android
+          npx cap add android
+          python3 -c "import base64; open('patch_android.py','wb').write(base64.b64decode('${SHIELD_PATCH_B64}'))"
+          python3 patch_android.py
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HayatAyna-APK
+          path: android/app/build/outputs/apk/debug/*.apk
+`;
+      logMsg("3/4 Evrensel GitHub Actions motoru tetikleniyor...");
+      await putFile(user, repo, token, ".github/workflows/build.yml", btoa(unescape(encodeURIComponent(workflowYaml))), "Update build workflow v7.0");
+      await ghApi(user, repo, token, "actions/workflows/build.yml/dispatches", "POST", { ref: "main" });
+
+      logMsg("4/4 Sunucuda derleniyor (~90 sn). Tamamlanınca otomatik indirilecek!");
+      pollWorkflow(user, repo, token);
+    } catch (err) {
+      logMsg("❌ Hata: " + err.message);
+      btn.disabled = false;
     }
   }
 
-  function updateClock() {
-    const now = new Date();
-    const tEl = document.getElementById('clock-time');
-    const dEl = document.getElementById('clock-date');
-    if (tEl) tEl.textContent = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-    if (dEl) dEl.textContent = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+  async function pollWorkflow(user, repo, token) {
+    let tries = 0;
+    const timer = setInterval(async () => {
+      tries++;
+      try {
+        const runs = await ghApi(user, repo, token, "actions/runs?per_page=1", "GET");
+        const run = runs && runs.workflow_runs && runs.workflow_runs[0];
+        if (run) {
+          logMsg("⏳ Durum (" + (tries * 10) + "sn): " + run.status + (run.conclusion ? " -> " + run.conclusion : ""));
+          if (run.status === "completed") {
+            clearInterval(timer);
+            document.getElementById("btnBuildCloud").disabled = false;
+            if (run.conclusion === "success") {
+              logMsg("✅ DERLEME TAMAMLANDI! Artifact indiriliyor...");
+              const arts = await ghApi(user, repo, token, "actions/runs/" + run.id + "/artifacts", "GET");
+              if (arts && arts.artifacts && arts.artifacts[0]) {
+                const dlUrl = arts.artifacts[0].archive_download_url;
+                const resp = await fetch(dlUrl, { headers: { "Authorization": "Bearer " + token } });
+                const blob = await resp.blob();
+                const fr = new FileReader();
+                fr.onload = function() {
+                  const b64 = fr.result.split(",")[1];
+                  if (window.HayatAynaBridge && window.HayatAynaBridge.saveBase64) {
+                    window.HayatAynaBridge.saveBase64(b64, "HayatAyna_APK_Paketi.zip", "application/zip");
+                  } else {
+                    const a = document.createElement("a");
+                    a.href = fr.result;
+                    a.download = "HayatAyna_APK_Paketi.zip";
+                    a.click();
+                  }
+                };
+                fr.readAsDataURL(blob);
+              }
+            }
+          }
+        }
+      } catch (e) {}
+      if (tries > 24) {
+        clearInterval(timer);
+        document.getElementById("btnBuildCloud").disabled = false;
+      }
+    }, 10000);
   }
-  setInterval(updateClock, 10000);
-  buildPages();
 </script>
 </body>
 </html>
