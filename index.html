@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Hayat Ayna APK & AAB Fabrikası v7.7</title>
+<title>Hayat Ayna APK & AAB Fabrikası v7.8</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1f5f9;min-height:100vh;padding-bottom:36px}
@@ -47,6 +47,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1
 .fs-overlay{display:none;position:fixed;inset:0;width:100vw;height:100vh;background:#000;z-index:99999}
 .fs-overlay.open{display:block}
 .fs-overlay iframe{width:100%;height:100%;border:none;display:block}
+.toast-msg{display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172aee;border:1px solid #38bdf8;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:800;z-index:100000;white-space:nowrap}
 .row{display:flex;gap:10px}
 .row>div{flex:1}
 .log{background:#020617;border:1px solid #1e293b;border-radius:10px;padding:10px;font-family:monospace;font-size:12px;color:#34d399;height:180px;overflow-y:auto;line-height:1.5;white-space:pre-wrap}
@@ -64,13 +65,13 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1
 
 <div class="hdr">
   <button class="menu-btn" onclick="openCmd()">☰</button>
-  <div class="hdr-title">HAYAT AYNA KOMUTA MERKEZİ (v7.7)</div>
+  <div class="hdr-title">HAYAT AYNA KOMUTA MERKEZİ (v7.8)</div>
   <button class="menu-btn" style="background:#0f172a;font-size:15px" onclick="openOutModal()">📥</button>
 </div>
 
 <div class="hero">
   <h1>🚀 TXT / HTML ➔ APK & AAB Fabrikası</h1>
-  <p>Hayat Ayna Mobil Stüdyo v7.7 (Ayrı APK & AAB Ayıklayıcı)</p>
+  <p>Hayat Ayna Mobil Stüdyo v7.8 (Native Android Geri Tuşu Korumalı)</p>
 </div>
 
 <div class="tabs">
@@ -132,7 +133,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1
     <input class="inp" id="appName" value="Hayat Ayna Uygulama" placeholder="Örn: Büyük Klavye">
 
     <div class="lbl">🆔 Paket Kimliği (Google Play ID)</div>
-    <input class="inp" id="pkgId" value="com.hayatayna.studioapp77" placeholder="com.hayatayna.proje">
+    <input class="inp" id="pkgId" value="com.hayatayna.studioapp78" placeholder="com.hayatayna.proje">
 
     <div class="row">
       <div>
@@ -162,7 +163,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1
     <button class="btn btn-green" onclick="startBuild()">🚀 Bulut Sunucuda APK & AAB Üret</button>
     <button class="btn btn-blue" id="lastDlBtn" style="display:none" onclick="openOutModal()">📥 Son Hazır Paketi Aç / Kaydet</button>
 
-    <div class="log" id="logBox">⚡ Hayat Ayna Akıllı Motor v7.7 hazır kanki!</div>
+    <div class="log" id="logBox">⚡ Hayat Ayna Akıllı Motor v7.8 hazır kanki!</div>
   </div>
 </div>
 
@@ -193,6 +194,8 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1
 <div class="fs-overlay" id="haCustomFsOverlay">
   <iframe id="fsPrevFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe>
 </div>
+
+<div class="toast-msg" id="toastMsg">Çıkmak için tekrar geri tuşuna bas kanki!</div>
 
 <!-- ÇIKTI HAZIR PENCERESİ (AYRI APK & AAB BUTONLARI) -->
 <div class="modal" id="outModal">
@@ -234,10 +237,41 @@ let lastZipName = "HayatAyna_APK_Paketi.zip";
 let lastRunUrl = "";
 let savedDirHandle = null;
 let isFsOpen = false;
+let lastBackPress = 0;
+
+function showToast(msg){
+  const t = document.getElementById("toastMsg");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._tt);
+  window._tt = setTimeout(()=>{ t.style.display = "none"; }, 2200);
+}
+
+window.handleAndroidBack = function(){
+  if(isFsOpen){
+    closeFullScreenPreview();
+    return "HANDLED";
+  }
+  if(document.getElementById("outModal").classList.contains("open")){
+    closeOutModal();
+    return "HANDLED";
+  }
+  if(document.getElementById("cmdModal").classList.contains("open")){
+    closeCmd();
+    return "HANDLED";
+  }
+  const now = Date.now();
+  if(now - lastBackPress < 2000){
+    return "EXIT";
+  }
+  lastBackPress = now;
+  showToast("Çıkmak için tekrar geri tuşuna bas kanki!");
+  return "HANDLED";
+};
 
 function openDb(){
   return new Promise((res,rej)=>{
-    const r = indexedDB.open("HayatAynaV77DB",1);
+    const r = indexedDB.open("HayatAynaV78DB",1);
     r.onupgradeneeded = e => e.target.result.createObjectStore("handles");
     r.onsuccess = e => res(e.target.result);
     r.onerror = e => rej(e);
@@ -435,44 +469,46 @@ function buildWorkflowYml(mode, appName, pkgId, verName, verCode, orient, cleanA
   const isWallpaper = mode === "wallpaper" ? "True" : "False";
   const safeApp = appName.replace(/"/g, "");
 
-  const pyScript = `
-import os, shutil, glob
-if os.path.exists("assets/icon.png"):
-    for root, dirs, files in os.walk("android/app/src/main/res"):
-        for f in files:
-            if f in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
-                shutil.copy("assets/icon.png", os.path.join(root, f))
-    for d in glob.glob("android/app/src/main/res/mipmap-anydpi*"):
-        shutil.rmtree(d, ignore_errors=True)
-mf_path = "android/app/src/main/AndroidManifest.xml"
-mf = open(mf_path, "r", encoding="utf-8").read()
-perms = '<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.VIBRATE"/>'
-if ${isFiles}:
-    perms += '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/><uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/><uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>'
-if ${isOverlay}:
-    perms += '<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>'
-mf = mf.replace("<application", perms + "<application", 1)
-mf = mf.replace("<application", '<application android:resizeableActivity="true" android:supportsPictureInPicture="true" android:usesCleartextTraffic="true" ', 1)
-if ${isLauncher}:
-    mf = mf.replace('android.intent.category.LAUNCHER', 'android.intent.category.LAUNCHER" /><category android:name="android.intent.category.HOME" /><category android:name="android.intent.category.DEFAULT')
-if ${isWallpaper}:
-    mf = mf.replace("<application", '<uses-feature android:name="android.software.live_wallpaper" android:required="false"/><application', 1)
-if ${isIme}:
-    os.makedirs("android/app/src/main/res/xml", exist_ok=True)
-    open("android/app/src/main/res/xml/method.xml", "w").write('<input-method xmlns:android="http://schemas.android.com/apk/res/android" android:supportsSwitchingToNextInputMethod="true"/>')
-    pkg_dir = "android/app/src/main/java/" + "${pkgId}".replace(".", "/")
-    os.makedirs(pkg_dir, exist_ok=True)
-    java_code = 'package ${pkgId}; import android.inputmethodservice.InputMethodService; import android.view.View; import android.webkit.JavascriptInterface; import android.webkit.WebView; import android.webkit.WebSettings; public class HayatAynaIME extends InputMethodService { @Override public View onCreateInputView() { WebView wv = new WebView(this); WebSettings ws = wv.getSettings(); ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); wv.addJavascriptInterface(new Object(){ @JavascriptInterface public void commitText(String t){ if(getCurrentInputConnection()!=null) getCurrentInputConnection().commitText(t,1); } @JavascriptInterface public void deleteKey(){ if(getCurrentInputConnection()!=null) getCurrentInputConnection().deleteSurroundingText(1,0); } }, "AndroidIME"); wv.loadUrl("file:///android_asset/public/index.html"); return wv; } }'
-    open(pkg_dir + "/HayatAynaIME.java", "w").write(java_code)
-    ime_srv = '<service android:name=".HayatAynaIME" android:label="${safeApp}" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true"><intent-filter><action android:name="android.view.InputMethod" /></intent-filter><meta-data android:name="android.view.im" android:resource="@xml/method" /></service>'
-    mf = mf.replace("</application>", ime_srv + "</application>")
-open(mf_path, "w", encoding="utf-8").write(mf)
-bg_path = "android/app/build.gradle"
-bg = open(bg_path, "r", encoding="utf-8").read()
-bg = bg.replace("versionCode 1", "versionCode ${verCode}").replace('versionName "1.0"', 'versionName "${verName}"')
-open(bg_path, "w", encoding="utf-8").write(bg)
-`;
-  const pyB64 = toB64(pyScript);
+  const pyLines = [
+    'import os, shutil, glob',
+    'if os.path.exists("assets/icon.png"):',
+    '    for root, dirs, files in os.walk("android/app/src/main/res"):',
+    '        for f in files:',
+    '            if f in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:',
+    '                shutil.copy("assets/icon.png", os.path.join(root, f))',
+    '    for d in glob.glob("android/app/src/main/res/mipmap-anydpi*"):',
+    '        shutil.rmtree(d, ignore_errors=True)',
+    'mf_path = "android/app/src/main/AndroidManifest.xml"',
+    'mf = open(mf_path, "r", encoding="utf-8").read()',
+    'perms = \'<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.VIBRATE"/>\'',
+    'if ' + isFiles + ':',
+    '    perms += \'<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/><uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/><uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>\'',
+    'if ' + isOverlay + ':',
+    '    perms += \'<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/><uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\'',
+    'mf = mf.replace("<application", perms + "<application", 1)',
+    'mf = mf.replace("<application", \'<application android:resizeableActivity="true" android:supportsPictureInPicture="true" android:usesCleartextTraffic="true" \', 1)',
+    'if ' + isLauncher + ':',
+    '    mf = mf.replace("android.intent.category.LAUNCHER", "android.intent.category.LAUNCHER\\" /><category android:name=\\"android.intent.category.HOME\\" /><category android:name=\\"android.intent.category.DEFAULT")',
+    'if ' + isWallpaper + ':',
+    '    mf = mf.replace("<application", \'<uses-feature android:name="android.software.live_wallpaper" android:required="false"/><application\', 1)',
+    'pkg_dir = "android/app/src/main/java/" + "' + pkgId + '".replace(".", "/")',
+    'os.makedirs(pkg_dir, exist_ok=True)',
+    'main_act_code = "package ' + pkgId + ';\\nimport android.os.Bundle;\\nimport android.webkit.ValueCallback;\\nimport androidx.activity.OnBackPressedCallback;\\nimport com.getcapacitor.BridgeActivity;\\npublic class MainActivity extends BridgeActivity {\\n @Override protected void onCreate(Bundle savedInstanceState) {\\n  super.onCreate(savedInstanceState);\\n  getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {\\n   @Override public void handleOnBackPressed() {\\n    if (getBridge() != null && getBridge().getWebView() != null) {\\n     getBridge().getWebView().evaluateJavascript(\\"(function(){return typeof window.handleAndroidBack===\'function\'?window.handleAndroidBack():\'EXIT\';})()\\", new ValueCallback<String>() {\\n      @Override public void onReceiveValue(String val) { if (val != null && val.contains(\\"EXIT\\")) { finish(); } }\\n     });\\n    } else { finish(); }\\n   }\\n  });\\n }\\n}"',
+    'open(pkg_dir + "/MainActivity.java", "w", encoding="utf-8").write(main_act_code)',
+    'if ' + isIme + ':',
+    '    os.makedirs("android/app/src/main/res/xml", exist_ok=True)',
+    '    open("android/app/src/main/res/xml/method.xml", "w").write(\'<input-method xmlns:android="http://schemas.android.com/apk/res/android" android:supportsSwitchingToNextInputMethod="true"/>\')',
+    '    java_code = \'package ' + pkgId + '; import android.inputmethodservice.InputMethodService; import android.view.View; import android.webkit.JavascriptInterface; import android.webkit.WebView; import android.webkit.WebSettings; public class HayatAynaIME extends InputMethodService { @Override public View onCreateInputView() { WebView wv = new WebView(this); WebSettings ws = wv.getSettings(); ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); wv.addJavascriptInterface(new Object(){ @JavascriptInterface public void commitText(String t){ if(getCurrentInputConnection()!=null) getCurrentInputConnection().commitText(t,1); } @JavascriptInterface public void deleteKey(){ if(getCurrentInputConnection()!=null) getCurrentInputConnection().deleteSurroundingText(1,0); } }, "AndroidIME"); wv.loadUrl("file:///android_asset/public/index.html"); return wv; } }\'',
+    '    open(pkg_dir + "/HayatAynaIME.java", "w").write(java_code)',
+    '    ime_srv = \'<service android:name=".HayatAynaIME" android:label="' + safeApp + '" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true"><intent-filter><action android:name="android.view.InputMethod" /></intent-filter><meta-data android:name="android.view.im" android:resource="@xml/method" /></service>\'',
+    '    mf = mf.replace("</application>", ime_srv + "</application>")',
+    'open(mf_path, "w", encoding="utf-8").write(mf)',
+    'bg_path = "android/app/build.gradle"',
+    'bg = open(bg_path, "r", encoding="utf-8").read()',
+    'bg = bg.replace("versionCode 1", "versionCode ' + verCode + '").replace(\'versionName "1.0"\', \'versionName "' + verName + '"\')',
+    'open(bg_path, "w", encoding="utf-8").write(bg)'
+  ];
+  const pyB64 = toB64(pyLines.join("\n"));
 
   return [
     "name: Build Android APK & AAB",
@@ -502,7 +538,7 @@ open(bg_path, "w", encoding="utf-8").write(bg)
     "          cp index.html www/index.html",
     `          npx cap init "${safeApp}" "${pkgId}" --web-dir www`,
     "          npx cap add android",
-    "      - name: Smart Conditional Permissions & Real App Icon",
+    "      - name: Smart Conditional Permissions & Native Back Guard",
     "        run: |",
     `          echo "${pyB64}" | base64 -d > patch.py`,
     "          python3 patch.py",
@@ -565,7 +601,7 @@ async function startBuild(){
 
   try{
     log(`🚀 1/4 Kod analiz edildi (Algılanan yapı: ${mode.toUpperCase()})...`);
-    await ghPut(user, repo, token, ".github/workflows/build.yml", toB64(yml), "Update workflow v7.7");
+    await ghPut(user, repo, token, ".github/workflows/build.yml", toB64(yml), "Update workflow v7.8");
     log("✅ 2/4 Derleme motoru hazırlandı.");
     if(iconBase64){
       await ghPut(user, repo, token, "assets/icon.png", iconBase64, "Update app icon");
@@ -644,7 +680,6 @@ async function extractAndDownload(ext){
       if(dv.getUint32(pos, true) !== 0x02014b50) break;
       const compMethod = dv.getUint16(pos + 10, true);
       const compSize = dv.getUint32(pos + 20, true);
-      const uncompSize = dv.getUint32(pos + 24, true);
       const fnLen = dv.getUint16(pos + 28, true);
       const extraLen = dv.getUint16(pos + 30, true);
       const commentLen = dv.getUint16(pos + 32, true);
