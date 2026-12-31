@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Hayat Ayna APK & AAB Fabrikası v7.6</title>
+<title>Hayat Ayna APK & AAB Fabrikası v7.7</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1f5f9;min-height:100vh;padding-bottom:36px}
@@ -39,6 +39,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1
 .btn-green{background:linear-gradient(135deg,#059669,#10b981);color:#fff}
 .btn-blue{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff}
 .btn-amber{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff}
+.btn-purple{background:linear-gradient(135deg,#7c3aed,#9333ea);color:#fff}
 .btn-dark{background:#1e293b;color:#e2e8f0;border:1px solid #334155}
 .inline-prev{display:none;margin-bottom:12px;border:2px solid #2563eb;border-radius:12px;overflow:hidden;background:#000}
 .inline-prev-hdr{background:#1e293b;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#93c5fd}
@@ -63,13 +64,13 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1
 
 <div class="hdr">
   <button class="menu-btn" onclick="openCmd()">☰</button>
-  <div class="hdr-title">HAYAT AYNA KOMUTA MERKEZİ (v7.6)</div>
+  <div class="hdr-title">HAYAT AYNA KOMUTA MERKEZİ (v7.7)</div>
   <button class="menu-btn" style="background:#0f172a;font-size:15px" onclick="openOutModal()">📥</button>
 </div>
 
 <div class="hero">
   <h1>🚀 TXT / HTML ➔ APK & AAB Fabrikası</h1>
-  <p>Hayat Ayna Mobil Stüdyo v7.6 (Akıllı Otomatik Mod Algılayıcı)</p>
+  <p>Hayat Ayna Mobil Stüdyo v7.7 (Ayrı APK & AAB Ayıklayıcı)</p>
 </div>
 
 <div class="tabs">
@@ -131,7 +132,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1
     <input class="inp" id="appName" value="Hayat Ayna Uygulama" placeholder="Örn: Büyük Klavye">
 
     <div class="lbl">🆔 Paket Kimliği (Google Play ID)</div>
-    <input class="inp" id="pkgId" value="com.hayatayna.studioapp76" placeholder="com.hayatayna.proje">
+    <input class="inp" id="pkgId" value="com.hayatayna.studioapp77" placeholder="com.hayatayna.proje">
 
     <div class="row">
       <div>
@@ -161,7 +162,7 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1
     <button class="btn btn-green" onclick="startBuild()">🚀 Bulut Sunucuda APK & AAB Üret</button>
     <button class="btn btn-blue" id="lastDlBtn" style="display:none" onclick="openOutModal()">📥 Son Hazır Paketi Aç / Kaydet</button>
 
-    <div class="log" id="logBox">⚡ Hayat Ayna Akıllı Motor v7.6 hazır kanki!</div>
+    <div class="log" id="logBox">⚡ Hayat Ayna Akıllı Motor v7.7 hazır kanki!</div>
   </div>
 </div>
 
@@ -193,19 +194,19 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#090d16;color:#f1
   <iframe id="fsPrevFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe>
 </div>
 
-<!-- ÇIKTI HAZIR PENCERESİ -->
+<!-- ÇIKTI HAZIR PENCERESİ (AYRI APK & AAB BUTONLARI) -->
 <div class="modal" id="outModal">
   <div class="modal-box">
     <div class="modal-hdr">
       <div style="font-weight:800;color:#34d399;font-size:15px">📦 ÇIKTI PAKETİ HAZIR!</div>
       <button class="close-x" onclick="closeOutModal()">X Kapat</button>
     </div>
-    <div id="outInfo" style="font-size:13px;color:#cbd5e1;margin-bottom:12px">Paket hazır kanki! Nereye kaydedeceğini seç:</div>
+    <div id="outInfo" style="font-size:13px;color:#cbd5e1;margin-bottom:12px">Paket hazır kanki! Hangisini indirmek istediğini seç:</div>
 
-    <button class="btn btn-green" id="btnSaveSavedDir" onclick="saveToRememberedFolder()">💾 1. Kayıtlı Klasöre Kaydet</button>
-    <button class="btn btn-amber" onclick="pickAndSaveNow()">📂 2. Yeni Klasör Seç & Kaydet</button>
-    <button class="btn btn-blue" onclick="saveToDefaultDownload()">⬇️ 3. İndirilenlere (Download) Kaydet</button>
-    <button class="btn btn-dark" onclick="shareZipFile()">📤 4. Paylaş / Dosya Yöneticisine Gönder</button>
+    <button class="btn btn-green" onclick="extractAndDownload('apk')">📱 1. Sadece .APK İndir (Telefona Kur)</button>
+    <button class="btn btn-purple" onclick="extractAndDownload('aab')">🏪 2. Sadece .AAB İndir (Google Play)</button>
+    <button class="btn btn-blue" onclick="saveFullZip()">🗂️ 3. Tam Paketi (.ZIP) İndir (İkisi Birden)</button>
+    <button class="btn btn-amber" id="btnSaveSavedDir" onclick="saveToRememberedFolder()">💾 4. Kayıtlı Klasöre (.ZIP) Yaz</button>
     <button class="btn btn-dark" onclick="openGhActions()">🌐 5. Tarayıcıda / GitHub'da Aç</button>
   </div>
 </div>
@@ -236,7 +237,7 @@ let isFsOpen = false;
 
 function openDb(){
   return new Promise((res,rej)=>{
-    const r = indexedDB.open("HayatAynaV76DB",1);
+    const r = indexedDB.open("HayatAynaV77DB",1);
     r.onupgradeneeded = e => e.target.result.createObjectStore("handles");
     r.onsuccess = e => res(e.target.result);
     r.onerror = e => rej(e);
@@ -263,7 +264,7 @@ function updateFolderUI(){
   const nm = localStorage.getItem("ha_folder_name");
   const b1 = document.getElementById("btnSaveSavedDir");
   if(nm && b1){
-    b1.textContent = "💾 1. Kayıtlı Klasöre Kaydet (" + nm + ")";
+    b1.textContent = "💾 4. Kayıtlı Klasöre Yaz (" + nm + ")";
   }
 }
 
@@ -564,7 +565,7 @@ async function startBuild(){
 
   try{
     log(`🚀 1/4 Kod analiz edildi (Algılanan yapı: ${mode.toUpperCase()})...`);
-    await ghPut(user, repo, token, ".github/workflows/build.yml", toB64(yml), "Update workflow v7.6");
+    await ghPut(user, repo, token, ".github/workflows/build.yml", toB64(yml), "Update workflow v7.7");
     log("✅ 2/4 Derleme motoru hazırlandı.");
     if(iconBase64){
       await ghPut(user, repo, token, "assets/icon.png", iconBase64, "Update app icon");
@@ -616,12 +617,83 @@ async function fetchArtifactZip(user, repo, token, runId){
   });
   lastZipBlob = await zr.blob();
   document.getElementById("lastDlBtn").style.display = "flex";
-  document.getElementById("outInfo").textContent = `✅ ${lastZipName} (${(lastZipBlob.size/1024/1024).toFixed(2)} MB) hazır! Nereye kaydedelim kanki?`;
+  document.getElementById("outInfo").textContent = `✅ ${lastZipName} (${(lastZipBlob.size/1024/1024).toFixed(2)} MB) hazır! Hangisini indirmek istersin kanki?`;
   openOutModal();
 }
 
 function openOutModal(){ document.getElementById("outModal").classList.add("open"); }
 function closeOutModal(){ document.getElementById("outModal").classList.remove("open"); }
+
+async function extractAndDownload(ext){
+  if(!lastZipBlob){ alert("Önce APK derlemesi tamamlanmalı kanki!"); return; }
+  try{
+    log(`🔍 ZIP içinden .${ext.toUpperCase()} dosyası ayıklanıyor...`);
+    const buf = await lastZipBlob.arrayBuffer();
+    const u8 = new Uint8Array(buf);
+    const dv = new DataView(buf);
+    let eocd = -1;
+    for(let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--){
+      if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+    }
+    if(eocd === -1) throw new Error("ZIP dizini okunamadı");
+    const cdOffset = dv.getUint32(eocd + 16, true);
+    const totalEntries = dv.getUint16(eocd + 10, true);
+    let pos = cdOffset;
+    const dec = new TextDecoder();
+    for(let idx = 0; idx < totalEntries; idx++){
+      if(dv.getUint32(pos, true) !== 0x02014b50) break;
+      const compMethod = dv.getUint16(pos + 10, true);
+      const compSize = dv.getUint32(pos + 20, true);
+      const uncompSize = dv.getUint32(pos + 24, true);
+      const fnLen = dv.getUint16(pos + 28, true);
+      const extraLen = dv.getUint16(pos + 30, true);
+      const commentLen = dv.getUint16(pos + 32, true);
+      const localHdrOff = dv.getUint32(pos + 42, true);
+      const fileName = dec.decode(u8.subarray(pos + 46, pos + 46 + fnLen));
+      if(fileName.toLowerCase().endsWith("." + ext)){
+        const lFnLen = dv.getUint16(localHdrOff + 26, true);
+        const lExLen = dv.getUint16(localHdrOff + 28, true);
+        const dataStart = localHdrOff + 30 + lFnLen + lExLen;
+        const rawSlice = u8.subarray(dataStart, dataStart + compSize);
+        let outBlob;
+        if(compMethod === 0){
+          outBlob = new Blob([rawSlice], {type:"application/octet-stream"});
+        } else if(compMethod === 8 && typeof DecompressionStream !== "undefined"){
+          const ds = new DecompressionStream("deflate-raw");
+          const writer = ds.writable.getWriter();
+          writer.write(rawSlice);
+          writer.close();
+          const resp = new Response(ds.readable);
+          const ab = await resp.arrayBuffer();
+          outBlob = new Blob([ab], {type:"application/octet-stream"});
+        } else {
+          throw new Error("Cihaz deflate sıkıştırmasını desteklemiyor, 3. butonu kullanabilirsin.");
+        }
+        const cleanName = fileName.split("/").pop();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(outBlob);
+        a.download = cleanName;
+        a.click();
+        log(`✅ Başarıyla ayıklandı ve indiriliyor: ${cleanName} (${(outBlob.size/1024/1024).toFixed(2)} MB)`);
+        return;
+      }
+      pos += 46 + fnLen + extraLen + commentLen;
+    }
+    alert(`ZIP içinde .${ext.toUpperCase()} dosyası bulunamadı kanki.`);
+  }catch(err){
+    log("⚠️ Ayıklama uyarısı: " + err.message);
+    alert("Ayıklama sırasında uyarı: " + err.message + "\n3. butondan tam ZIP paketini indirebilirsin kanki.");
+  }
+}
+
+function saveFullZip(){
+  if(!lastZipBlob){ alert("Önce APK derlemesi tamamlanmalı kanki!"); return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(lastZipBlob);
+  a.download = lastZipName;
+  a.click();
+  log("🗂️ Tam ZIP paketi indiriliyor: " + lastZipName);
+}
 
 async function writeBlobToDir(dirHandle){
   const perm = await dirHandle.requestPermission({mode:"readwrite"});
@@ -636,45 +708,23 @@ async function writeBlobToDir(dirHandle){
 
 async function saveToRememberedFolder(){
   if(!lastZipBlob){ alert("Önce APK derlemesi tamamlanmalı kanki!"); return; }
-  if(!savedDirHandle){ return pickAndSaveNow(); }
-  try{
-    await writeBlobToDir(savedDirHandle);
-  }catch(e){
-    log("⚠️ Kayıtlı klasöre yazılamadı ("+e.message+"), yeni klasör seçiliyor...");
-    await pickAndSaveNow();
-  }
-}
-
-async function pickAndSaveNow(){
-  if(!lastZipBlob){ alert("Önce APK derlemesi tamamlanmalı kanki!"); return; }
-  if(!window.showDirectoryPicker){
-    alert("Bu cihazda doğrudan klasör seçici kısıtlı; 3. veya 4. butonu kullanabilirsin kanki.");
+  if(!savedDirHandle){
+    if(!window.showDirectoryPicker){
+      alert("Bu ortamda doğrudan klasör seçici kısıtlı; 1, 2 veya 3. butonu kullanabilirsin kanki.");
+      return;
+    }
+    try{
+      const h = await window.showDirectoryPicker({mode:"readwrite"});
+      savedDirHandle = h;
+      await storeHandle(h);
+      await writeBlobToDir(h);
+    }catch(e){ log("ℹ️ İşlem iptal edildi."); }
     return;
   }
   try{
-    const h = await window.showDirectoryPicker({mode:"readwrite"});
-    savedDirHandle = h;
-    await storeHandle(h);
-    await writeBlobToDir(h);
-  }catch(e){ log("ℹ️ İşlem iptal edildi."); }
-}
-
-function saveToDefaultDownload(){
-  if(!lastZipBlob){ alert("Önce APK derlemesi tamamlanmalı kanki!"); return; }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(lastZipBlob);
-  a.download = lastZipName;
-  a.click();
-  log("⬇️ İndirilenler (Download) klasörüne gönderildi: " + lastZipName);
-}
-
-async function shareZipFile(){
-  if(!lastZipBlob){ alert("Önce APK derlemesi tamamlanmalı kanki!"); return; }
-  const f = new File([lastZipBlob], lastZipName, {type:"application/zip"});
-  if(navigator.canShare && navigator.canShare({files:[f]})){
-    await navigator.share({files:[f], title:lastZipName});
-  } else {
-    alert("Bu cihazda doğrudan dosya paylaşımı desteklenmiyor, 3. butonu kullanabilirsin kanki.");
+    await writeBlobToDir(savedDirHandle);
+  }catch(e){
+    log("⚠️ Kayıtlı klasöre yazılamadı ("+e.message+")");
   }
 }
 
@@ -683,10 +733,10 @@ function openGhActions(){
 }
 
 const cmdSlots = [
-  {t:"Klasör Hafızasını Sıfırla", fn:()=>{localStorage.removeItem("ha_folder_name");savedDirHandle=null;alert("Klasör hafızası sıfırlandı kanki!");}},
-  {t:"Son Paketi İndirme Penceresi", fn:()=>{closeCmd();openOutModal();}},
-  {t:"GitHub Actions Sayfasını Aç", fn:()=>{openGhActions();}},
-  {t:"Önbellek & Geçici Log Temizle", fn:()=>{document.getElementById("logBox").textContent="⚡ Log temizlendi kanki!";closeCmd();}}
+  {t:"Sadece .APK İndir", fn:()=>{closeCmd();extractAndDownload("apk");}},
+  {t:"Sadece .AAB İndir (Play)", fn:()=>{closeCmd();extractAndDownload("aab");}},
+  {t:"Tam .ZIP Paketi İndir", fn:()=>{closeCmd();saveFullZip();}},
+  {t:"GitHub Actions Sayfasını Aç", fn:()=>{openGhActions();}}
 ];
 for(let i=5;i<=50;i++) cmdSlots.push({t:"Komut Slotu #"+i+" (Hazır)", fn:()=>alert("Slot #"+i+" gelecek modüller için hazır kanki!")});
 
