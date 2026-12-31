@@ -2,7 +2,9 @@ name: Build Android APK & AAB
 on:
   workflow_dispatch:
   push:
-    paths: ['index.html', 'assets/icon.png']
+    paths:
+      - 'index.html'
+      - 'assets/icon.png'
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,39 +27,8 @@ jobs:
           npx cap add android
       - name: Smart Conditional Permissions & Real App Icon
         run: |
-          python3 -c '
-          import os, shutil, glob
-          if os.path.exists("assets/icon.png"):
-              for root, dirs, files in os.walk("android/app/src/main/res"):
-                  for f in files:
-                      if f in ["ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"]:
-                          shutil.copy("assets/icon.png", os.path.join(root, f))
-              for d in glob.glob("android/app/src/main/res/mipmap-anydpi*"):
-                  shutil.rmtree(d, ignore_errors=True)
-          mf_path = "android/app/src/main/AndroidManifest.xml"
-          mf = open(mf_path, "r", encoding="utf-8").read()
-          perms = "<uses-permission android:name=\"android.permission.INTERNET\"/><uses-permission android:name=\"android.permission.VIBRATE\"/>"
-          if "false" == "true": perms += "<uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\"/><uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\"/><uses-permission android:name=\"android.permission.MANAGE_EXTERNAL_STORAGE\"/>"
-          if "false" == "true": perms += "<uses-permission android:name=\"android.permission.SYSTEM_ALERT_WINDOW\"/><uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\"/>"
-          mf = mf.replace("<application", perms + "<application")
-          mf = mf.replace("<application", "<application android:resizeableActivity=\"true\" android:supportsPictureInPicture=\"true\" android:usesCleartextTraffic=\"true\" ")
-          if "false" == "true": mf = mf.replace("android.intent.category.LAUNCHER", "android.intent.category.LAUNCHER\" /><category android:name=\"android.intent.category.HOME\" /><category android:name=\"android.intent.category.DEFAULT")
-          if "false" == "true": perms += "<uses-feature android:name=\"android.software.live_wallpaper\" android:required=\"false\"/>"
-          if "false" == "true":
-              os.makedirs("android/app/src/main/res/xml", exist_ok=True)
-              open("android/app/src/main/res/xml/method.xml", "w").write("<input-method xmlns:android=\"http://schemas.android.com/apk/res/android\" android:supportsSwitchingToNextInputMethod=\"true\"/>")
-              pkg_dir = "android/app/src/main/java/" + "com.hayatayna.studioapp75".replace(".", "/")
-              os.makedirs(pkg_dir, exist_ok=True)
-              java_code = "package com.hayatayna.studioapp75; import android.inputmethodservice.InputMethodService; import android.view.View; import android.webkit.JavascriptInterface; import android.webkit.WebView; import android.webkit.WebSettings; public class HayatAynaIME extends InputMethodService { @Override public View onCreateInputView() { WebView wv = new WebView(this); WebSettings ws = wv.getSettings(); ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); wv.addJavascriptInterface(new Object(){ @JavascriptInterface public void commitText(String t){ if(getCurrentInputConnection()!=null) getCurrentInputConnection().commitText(t,1); } @JavascriptInterface public void deleteKey(){ if(getCurrentInputConnection()!=null) getCurrentInputConnection().deleteSurroundingText(1,0); } }, \"AndroidIME\"); wv.loadUrl(\"file:///android_asset/public/index.html\"); return wv; } }"
-              open(pkg_dir + "/HayatAynaIME.java", "w").write(java_code)
-              ime_srv = "<service android:name=\".HayatAynaIME\" android:label=\"APK Fabrik\" android:permission=\"android.permission.BIND_INPUT_METHOD\" android:exported=\"true\"><intent-filter><action android:name=\"android.view.InputMethod\" /></intent-filter><meta-data android:name=\"android.view.im\" android:resource=\"@xml/method\" /></service>"
-              mf = mf.replace("</application>", ime_srv + "</application>")
-          open(mf_path, "w", encoding="utf-8").write(mf)
-          bg_path = "android/app/build.gradle"
-          bg = open(bg_path, "r", encoding="utf-8").read()
-          bg = bg.replace("versionCode 1", "versionCode 1").replace('versionName "1.0"', 'versionName "1.0.0"')
-          open(bg_path, "w", encoding="utf-8").write(bg)
-          '
+          echo "CmltcG9ydCBvcywgc2h1dGlsLCBnbG9iCmlmIG9zLnBhdGguZXhpc3RzKCJhc3NldHMvaWNvbi5wbmciKToKICAgIGZvciByb290LCBkaXJzLCBmaWxlcyBpbiBvcy53YWxrKCJhbmRyb2lkL2FwcC9zcmMvbWFpbi9yZXMiKToKICAgICAgICBmb3IgZiBpbiBmaWxlczoKICAgICAgICAgICAgaWYgZiBpbiBbImljX2xhdW5jaGVyLnBuZyIsICJpY19sYXVuY2hlcl9yb3VuZC5wbmciLCAiaWNfbGF1bmNoZXJfZm9yZWdyb3VuZC5wbmciXToKICAgICAgICAgICAgICAgIHNodXRpbC5jb3B5KCJhc3NldHMvaWNvbi5wbmciLCBvcy5wYXRoLmpvaW4ocm9vdCwgZikpCiAgICBmb3IgZCBpbiBnbG9iLmdsb2IoImFuZHJvaWQvYXBwL3NyYy9tYWluL3Jlcy9taXBtYXAtYW55ZHBpKiIpOgogICAgICAgIHNodXRpbC5ybXRyZWUoZCwgaWdub3JlX2Vycm9ycz1UcnVlKQptZl9wYXRoID0gImFuZHJvaWQvYXBwL3NyYy9tYWluL0FuZHJvaWRNYW5pZmVzdC54bWwiCm1mID0gb3BlbihtZl9wYXRoLCAiciIsIGVuY29kaW5nPSJ1dGYtOCIpLnJlYWQoKQpwZXJtcyA9ICc8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIi8+PHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5WSUJSQVRFIi8+JwppZiBGYWxzZToKICAgIHBlcm1zICs9ICc8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLlJFQURfRVhURVJOQUxfU1RPUkFHRSIvPjx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnBlcm1pc3Npb24uV1JJVEVfRVhURVJOQUxfU1RPUkFHRSIvPjx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnBlcm1pc3Npb24uTUFOQUdFX0VYVEVSTkFMX1NUT1JBR0UiLz4nCmlmIEZhbHNlOgogICAgcGVybXMgKz0gJzx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnBlcm1pc3Npb24uU1lTVEVNX0FMRVJUX1dJTkRPVyIvPjx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnBlcm1pc3Npb24uRk9SRUdST1VORF9TRVJWSUNFIi8+JwptZiA9IG1mLnJlcGxhY2UoIjxhcHBsaWNhdGlvbiIsIHBlcm1zICsgIjxhcHBsaWNhdGlvbiIsIDEpCm1mID0gbWYucmVwbGFjZSgiPGFwcGxpY2F0aW9uIiwgJzxhcHBsaWNhdGlvbiBhbmRyb2lkOnJlc2l6ZWFibGVBY3Rpdml0eT0idHJ1ZSIgYW5kcm9pZDpzdXBwb3J0c1BpY3R1cmVJblBpY3R1cmU9InRydWUiIGFuZHJvaWQ6dXNlc0NsZWFydGV4dFRyYWZmaWM9InRydWUiICcsIDEpCmlmIEZhbHNlOgogICAgbWYgPSBtZi5yZXBsYWNlKCdhbmRyb2lkLmludGVudC5jYXRlZ29yeS5MQVVOQ0hFUicsICdhbmRyb2lkLmludGVudC5jYXRlZ29yeS5MQVVOQ0hFUiIgLz48Y2F0ZWdvcnkgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5jYXRlZ29yeS5IT01FIiAvPjxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkRFRkFVTFQnKQppZiBGYWxzZToKICAgIG1mID0gbWYucmVwbGFjZSgiPGFwcGxpY2F0aW9uIiwgJzx1c2VzLWZlYXR1cmUgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnNvZnR3YXJlLmxpdmVfd2FsbHBhcGVyIiBhbmRyb2lkOnJlcXVpcmVkPSJmYWxzZSIvPjxhcHBsaWNhdGlvbicsIDEpCmlmIEZhbHNlOgogICAgb3MubWFrZWRpcnMoImFuZHJvaWQvYXBwL3NyYy9tYWluL3Jlcy94bWwiLCBleGlzdF9vaz1UcnVlKQogICAgb3BlbigiYW5kcm9pZC9hcHAvc3JjL21haW4vcmVzL3htbC9tZXRob2QueG1sIiwgInciKS53cml0ZSgnPGlucHV0LW1ldGhvZCB4bWxuczphbmRyb2lkPSJodHRwOi8vc2NoZW1hcy5hbmRyb2lkLmNvbS9hcGsvcmVzL2FuZHJvaWQiIGFuZHJvaWQ6c3VwcG9ydHNTd2l0Y2hpbmdUb05leHRJbnB1dE1ldGhvZD0idHJ1ZSIvPicpCiAgICBwa2dfZGlyID0gImFuZHJvaWQvYXBwL3NyYy9tYWluL2phdmEvIiArICJjb20uaGF5YXRheW5hLnN0dWRpb2FwcDc1Ii5yZXBsYWNlKCIuIiwgIi8iKQogICAgb3MubWFrZWRpcnMocGtnX2RpciwgZXhpc3Rfb2s9VHJ1ZSkKICAgIGphdmFfY29kZSA9ICdwYWNrYWdlIGNvbS5oYXlhdGF5bmEuc3R1ZGlvYXBwNzU7IGltcG9ydCBhbmRyb2lkLmlucHV0bWV0aG9kc2VydmljZS5JbnB1dE1ldGhvZFNlcnZpY2U7IGltcG9ydCBhbmRyb2lkLnZpZXcuVmlldzsgaW1wb3J0IGFuZHJvaWQud2Via2l0LkphdmFzY3JpcHRJbnRlcmZhY2U7IGltcG9ydCBhbmRyb2lkLndlYmtpdC5XZWJWaWV3OyBpbXBvcnQgYW5kcm9pZC53ZWJraXQuV2ViU2V0dGluZ3M7IHB1YmxpYyBjbGFzcyBIYXlhdEF5bmFJTUUgZXh0ZW5kcyBJbnB1dE1ldGhvZFNlcnZpY2UgeyBAT3ZlcnJpZGUgcHVibGljIFZpZXcgb25DcmVhdGVJbnB1dFZpZXcoKSB7IFdlYlZpZXcgd3YgPSBuZXcgV2ViVmlldyh0aGlzKTsgV2ViU2V0dGluZ3Mgd3MgPSB3di5nZXRTZXR0aW5ncygpOyB3cy5zZXRKYXZhU2NyaXB0RW5hYmxlZCh0cnVlKTsgd3Muc2V0RG9tU3RvcmFnZUVuYWJsZWQodHJ1ZSk7IHd2LmFkZEphdmFzY3JpcHRJbnRlcmZhY2UobmV3IE9iamVjdCgpeyBASmF2YXNjcmlwdEludGVyZmFjZSBwdWJsaWMgdm9pZCBjb21taXRUZXh0KFN0cmluZyB0KXsgaWYoZ2V0Q3VycmVudElucHV0Q29ubmVjdGlvbigpIT1udWxsKSBnZXRDdXJyZW50SW5wdXRDb25uZWN0aW9uKCkuY29tbWl0VGV4dCh0LDEpOyB9IEBKYXZhc2NyaXB0SW50ZXJmYWNlIHB1YmxpYyB2b2lkIGRlbGV0ZUtleSgpeyBpZihnZXRDdXJyZW50SW5wdXRDb25uZWN0aW9uKCkhPW51bGwpIGdldEN1cnJlbnRJbnB1dENvbm5lY3Rpb24oKS5kZWxldGVTdXJyb3VuZGluZ1RleHQoMSwwKTsgfSB9LCAiQW5kcm9pZElNRSIpOyB3di5sb2FkVXJsKCJmaWxlOi8vL2FuZHJvaWRfYXNzZXQvcHVibGljL2luZGV4Lmh0bWwiKTsgcmV0dXJuIHd2OyB9IH0nCiAgICBvcGVuKHBrZ19kaXIgKyAiL0hheWF0QXluYUlNRS5qYXZhIiwgInciKS53cml0ZShqYXZhX2NvZGUpCiAgICBpbWVfc3J2ID0gJzxzZXJ2aWNlIGFuZHJvaWQ6bmFtZT0iLkhheWF0QXluYUlNRSIgYW5kcm9pZDpsYWJlbD0iQVBLIEZhYnJpayIgYW5kcm9pZDpwZXJtaXNzaW9uPSJhbmRyb2lkLnBlcm1pc3Npb24uQklORF9JTlBVVF9NRVRIT0QiIGFuZHJvaWQ6ZXhwb3J0ZWQ9InRydWUiPjxpbnRlbnQtZmlsdGVyPjxhY3Rpb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnZpZXcuSW5wdXRNZXRob2QiIC8+PC9pbnRlbnQtZmlsdGVyPjxtZXRhLWRhdGEgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnZpZXcuaW0iIGFuZHJvaWQ6cmVzb3VyY2U9IkB4bWwvbWV0aG9kIiAvPjwvc2VydmljZT4nCiAgICBtZiA9IG1mLnJlcGxhY2UoIjwvYXBwbGljYXRpb24+IiwgaW1lX3NydiArICI8L2FwcGxpY2F0aW9uPiIpCm9wZW4obWZfcGF0aCwgInciLCBlbmNvZGluZz0idXRmLTgiKS53cml0ZShtZikKYmdfcGF0aCA9ICJhbmRyb2lkL2FwcC9idWlsZC5ncmFkbGUiCmJnID0gb3BlbihiZ19wYXRoLCAiciIsIGVuY29kaW5nPSJ1dGYtOCIpLnJlYWQoKQpiZyA9IGJnLnJlcGxhY2UoInZlcnNpb25Db2RlIDEiLCAidmVyc2lvbkNvZGUgMSIpLnJlcGxhY2UoJ3ZlcnNpb25OYW1lICIxLjAiJywgJ3ZlcnNpb25OYW1lICIxLjAuMCInKQpvcGVuKGJnX3BhdGgsICJ3IiwgZW5jb2Rpbmc9InV0Zi04Iikud3JpdGUoYmcpCg==" | base64 -d > patch.py
+          python3 patch.py
           npx cap sync android
       - name: Build APK & AAB
         run: |
