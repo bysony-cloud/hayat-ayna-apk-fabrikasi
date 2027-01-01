@@ -2,26 +2,734 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
-<title>Hayat Ayna Denek 1</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Kankim Browser v1.3</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:sans-serif;background:#090d16;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center}
-.card{background:#111827;border:2px solid #2563eb;border-radius:18px;padding:24px;width:100%;max-width:360px}
-h1{font-size:22px;color:#38bdf8;margin-bottom:8px}
-p{font-size:14px;color:#cbd5e1;margin-bottom:18px}
-.cnt{font-size:48px;font-weight:900;color:#10b981;margin:12px 0}
-button{width:100%;padding:16px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
-button:active{transform:scale(0.97)}
+:root{
+  --bar-bg:#f3f4f6;
+  --tab-active:#ffffff;
+  --tab-inactive:#e5e7eb;
+  --pill-bg:#e5e7eb;
+  --txt:#111827;
+  --muted:#6b7280;
+  --accent:#2563eb;
+  --home-bg:#ebe5dc;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--home-bg);color:var(--txt)}
+
+/* TOP OPERA-CLONE CHROME */
+.browser-top{background:var(--bar-bg);border-bottom:1px solid #d1d5db;position:relative;z-index:1000;transition:background .25s}
+.tab-strip{display:flex;align-items:center;padding:6px 8px 2px;gap:5px;overflow-x:auto;scrollbar-width:none}
+.tab-strip::-webkit-scrollbar{display:none}
+.tab-item{display:flex;align-items:center;gap:6px;background:var(--tab-inactive);color:var(--txt);padding:6px 10px;border-radius:10px;font-size:12px;font-weight:600;max-width:132px;min-width:94px;cursor:pointer;flex-shrink:0;border:1px solid transparent;transition:all .15s}
+.tab-item.active{background:var(--tab-active);border-color:#d1d5db;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tab-ico{font-size:12px;flex-shrink:0}
+.tab-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tab-x{font-size:13px;color:var(--muted);padding:0 2px;border-radius:4px;font-weight:700}
+.tab-x:hover{background:rgba(0,0,0,.08);color:#dc2626}
+.new-tab-btn{width:36px;height:36px;border-radius:50%;border:none;background:transparent;color:var(--txt);font-size:28px;font-weight:600;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.new-tab-btn:active{background:rgba(0,0,0,.08)}
+
+/* ADDRESS & ACTION BAR */
+.addr-bar{display:flex;align-items:center;padding:5px 8px 7px;gap:7px}
+.url-pill{flex:1;display:flex;align-items:center;background:var(--pill-bg);border-radius:22px;padding:0 10px 0 12px;height:38px;gap:7px;min-width:0}
+.g-badge{width:20px;height:20px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#4285f4;flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,.1);cursor:pointer}
+.url-input{flex:1;border:none;background:transparent;color:var(--txt);font-size:14px;outline:none;min-width:0}
+.svg-mic-btn{border:none;background:transparent;color:#4b5563;cursor:pointer;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;flex-shrink:0}
+.svg-mic-btn:active{background:rgba(0,0,0,.08);color:#111827}
+.tool-btn{border:none;background:transparent;color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;height:36px;min-width:32px;border-radius:8px}
+.tool-btn:active{background:rgba(0,0,0,.08)}
+.tab-count-box{border:2px solid var(--txt);border-radius:6px;min-width:23px;height:23px;padding:0 4px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.acc-circle{width:27px;height:27px;border-radius:50%;border:1.8px solid var(--txt);display:flex;align-items:center;justify-content:center;font-size:14px;position:relative}
+.acc-dot{position:absolute;bottom:-1px;right:-1px;width:8px;height:8px;border-radius:50%;background:#10b981;border:1.5px solid var(--bar-bg)}
+.dots-btn{font-size:27px;font-weight:900;line-height:1;padding:0 5px;min-width:34px}
+
+/* MAIN VIEWPORT */
+.viewport{position:relative;width:100%;height:calc(100vh - 90px);overflow:hidden;background:var(--home-bg)}
+.viewport.fs-mode{height:100vh}
+
+/* SPECIAL KANKI HOME SCREEN */
+.kanki-home{width:100%;height:100%;background:radial-gradient(circle at 50% 42%,#f5f0e8 0%,#e5ddd0 100%);display:flex;flex-direction:column;align-items:center;padding:22px 18px;position:relative;overflow:hidden}
+.kanki-cta{width:100%;max-width:380px;background:#09090b;color:#ffffff;border:none;border-radius:16px;padding:15px 20px;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 25px rgba(0,0,0,.22);cursor:pointer;z-index:2;transition:transform .12s}
+.kanki-cta:active{transform:scale(.97)}
+.flower-art{position:relative;flex:1;width:100%;max-width:380px;display:flex;align-items:center;justify-content:center}
+.flower-svg{width:250px;height:380px;opacity:.92;pointer-events:none}
+.poem-text{position:absolute;left:18px;top:40%;display:flex;flex-direction:column;gap:22px;font-size:22px;font-weight:800;color:#111827;text-shadow:0 1px 0 rgba(255,255,255,.7);pointer-events:none}
+.poem-row{display:flex;align-items:center;gap:8px}
+
+/* WEBVIEW / BROWSER LAYER + CHAT WINDOW TINT */
+.web-layer{display:none;width:100%;height:100%;position:relative;background:#fff}
+.web-frame{width:100%;height:100%;border:none;background:#fff;transition:filter .25s}
+.chat-tint-overlay{position:absolute;inset:0;pointer-events:none;z-index:5;background:transparent;mix-blend-mode:multiply;transition:background .25s}
+.native-banner{display:none;position:absolute;inset:0;background:#f8fafc;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:12px;z-index:4}
+.nb-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:18px;max-width:360px;width:100%;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.nb-title{font-size:16px;font-weight:800;color:#1e293b;margin-bottom:6px}
+.nb-sub{font-size:12px;color:#64748b;line-height:1.5;margin-bottom:12px}
+.nb-btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:800;width:100%;cursor:pointer}
+
+/* FLOATING RESTORE BAR WHEN FULLSCREEN */
+.fs-exit-pill{display:none;position:fixed;top:10px;right:10px;z-index:9000;background:rgba(15,23,42,.85);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer}
+
+/* MODALS & DRAWERS */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:5000;align-items:flex-start;justify-content:flex-end;padding:10px}
+.modal-bg.center{align-items:center;justify-content:center}
+.drawer-box{background:#ffffff;color:#111827;border-radius:20px;width:100%;max-width:350px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 45px rgba(0,0,0,.28);padding:12px}
+.nav-strip{display:flex;align-items:center;justify-content:space-around;padding:6px 4px 10px;border-bottom:1px solid #e5e7eb;margin-bottom:8px}
+.nav-ico-btn{width:40px;height:36px;border:none;background:transparent;border-radius:10px;font-size:18px;color:#374151;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nav-ico-btn:active{background:#f3f4f6}
+.menu-list{display:flex;flex-direction:column;gap:2px}
+.m-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;border:none;background:transparent;color:#1f2937;font-size:14px;font-weight:600;cursor:pointer;text-align:left;width:100%}
+.m-item:active{background:#f3f4f6}
+.m-left{display:flex;align-items:center;gap:12px}
+.m-ico{font-size:17px;width:22px;text-align:center}
+.toggle-pill{width:42px;height:24px;border-radius:14px;background:#cbd5e1;position:relative;transition:background .2s}
+.toggle-pill.on{background:var(--accent)}
+.toggle-knob{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.toggle-pill.on .toggle-knob{transform:translateX(18px)}
+
+/* 50-SLOT TABS */
+.cmd-tabs{display:flex;gap:4px;margin:8px 0;background:#f1f5f9;padding:4px;border-radius:12px}
+.cmd-tab{flex:1;padding:7px 4px;border:none;border-radius:9px;background:transparent;color:#475569;font-size:11px;font-weight:800;cursor:pointer}
+.cmd-tab.active{background:var(--accent);color:#fff}
+.cmd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.cmd-slot{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 4px;text-align:center;font-size:10px;font-weight:700;color:#1e293b;cursor:pointer}
+.cmd-slot:active{background:#e2e8f0}
+.swatch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.swatch{padding:9px 4px;border-radius:10px;border:1.5px solid rgba(0,0,0,.15);font-size:10px;font-weight:800;text-align:center;cursor:pointer}
+
+/* TAB MANAGER GRID */
+.tab-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.t-card{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:10px;cursor:pointer;position:relative}
+.t-card.active{border-color:var(--accent);background:#eff6ff}
+.t-card-title{font-size:12px;font-weight:800;color:#0f172a;padding-right:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-card-url{font-size:10px;color:#64748b;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-card-close{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;border:none;background:#fee2e2;color:#dc2626;font-size:11px;font-weight:800;cursor:pointer}
+
+/* HISTORY & DOWNLOADS LISTS */
+.list-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 10px;margin-bottom:6px}
+.list-info{flex:1;min-width:0;cursor:pointer}
+.list-t{font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-u{font-size:10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.mini-act{border:none;background:#e2e8f0;color:#1e293b;border-radius:8px;padding:6px 8px;font-size:11px;font-weight:800;cursor:pointer;flex-shrink:0}
+
+/* FIND IN PAGE BAR */
+.find-bar{display:none;position:fixed;top:92px;left:10px;right:10px;background:#1e293b;color:#fff;padding:8px 10px;border-radius:12px;z-index:4500;align-items:center;gap:8px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.find-bar input{flex:1;background:#0f172a;border:1px solid #334155;color:#fff;padding:7px 10px;border-radius:8px;font-size:13px;outline:none}
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>🧪 DENEK 1 TEST UYGULAMASI</h1>
-  <p>Hayat Ayna APK Fabrikası Test Paketi (v1.0)</p>
-  <div class="cnt" id="c">0</div>
-  <button onclick="document.getElementById('c').textContent=++n">👆 TIKLA & TEST ET</button>
+
+<!-- TOP OPERA-CLONE BAR -->
+<div class="browser-top" id="browserTop">
+  <div class="tab-strip" id="tabStrip"></div>
+  <div class="addr-bar">
+    <div class="url-pill">
+      <div class="g-badge" onclick="goHomeTab()">G</div>
+      <input type="text" class="url-input" id="urlInput" placeholder="Ara veya web adresi yaz..." onkeydown="if(event.key==='Enter')submitUrl()">
+      <button class="svg-mic-btn" title="Sesli Arama" onclick="startVoiceSearch()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2" width="6" height="11" rx="3"></rect>
+          <path d="M5 10a7 7 0 0 0 14 0"></path>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+          <line x1="9" y1="21" x2="15" y2="21"></line>
+        </svg>
+      </button>
+    </div>
+    <button class="tool-btn" title="Açık Sekmeler" onclick="openTabManager()">
+      <div class="tab-count-box" id="tabCountBox">1</div>
+    </button>
+    <button class="tool-btn" title="Kalıcı Google Hesabı" onclick="openGoogleAccount()">
+      <div class="acc-circle">👤<span class="acc-dot"></span></div>
+    </button>
+    <button class="tool-btn dots-btn" title="50 Slot Komuta Merkezi" onclick="openCmdMenu()">⋮</button>
+  </div>
 </div>
-<script>let n=0;</script>
+
+<button class="fs-exit-pill" id="fsExitPill" onclick="toggleFullScreen(false)">↙ Çubuğu Göster</button>
+
+<div class="find-bar" id="findBar">
+  <input type="text" id="findInput" placeholder="Sayfada kelime ara..." oninput="runFindInPage()">
+  <button style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-weight:800" onclick="closeFindBar()">✖</button>
+</div>
+
+<!-- MAIN VIEWPORT -->
+<div class="viewport" id="mainViewport">
+  <div class="kanki-home" id="kankiHome">
+    <button class="kanki-cta" onclick="openKankiChat()">
+      <span>Kankim</span><span>😄</span>
+    </button>
+    <div class="flower-art">
+      <svg class="flower-svg" viewBox="0 0 260 400" fill="none">
+        <path d="M132 145 C130 220, 136 305, 134 395" stroke="#7c8c6e" stroke-width="3.2" stroke-linecap="round"/>
+        <ellipse cx="132" cy="95" rx="22" ry="48" fill="#f3b6c6" opacity=".85"/>
+        <ellipse cx="132" cy="185" rx="20" ry="44" fill="#eea3b7" opacity=".82"/>
+        <ellipse cx="86" cy="140" rx="46" ry="21" fill="#f5c0ce" opacity=".85"/>
+        <ellipse cx="178" cy="140" rx="46" ry="21" fill="#f0aab9" opacity=".85"/>
+        <ellipse cx="99" cy="107" rx="21" ry="44" transform="rotate(-42 99 107)" fill="#f7cad6" opacity=".85"/>
+        <ellipse cx="165" cy="107" rx="21" ry="44" transform="rotate(42 165 107)" fill="#f2b2c3" opacity=".85"/>
+        <ellipse cx="101" cy="172" rx="20" ry="42" transform="rotate(42 101 172)" fill="#eba0b4" opacity=".82"/>
+        <ellipse cx="163" cy="172" rx="20" ry="42" transform="rotate(-42 163 172)" fill="#e899ae" opacity=".82"/>
+        <circle cx="132" cy="140" r="15" fill="#d97757"/>
+        <circle cx="132" cy="140" r="9" fill="#9a3412"/>
+      </svg>
+      <div class="poem-text">
+        <div class="poem-row"><span>Kankim</span></div>
+        <div class="poem-row"><span>ve</span></div>
+        <div class="poem-row"><span>Ben</span><span>😄</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE WEB LAYER -->
+  <div class="web-layer" id="webLayer">
+    <iframe class="web-frame" id="webFrame" allow="microphone; camera; clipboard-read; clipboard-write" onload="syncFrameLocation()"></iframe>
+    <div class="chat-tint-overlay" id="chatTintOverlay"></div>
+    <div class="native-banner" id="nativeBanner">
+      <div class="nb-card">
+        <div class="nb-title" id="nbTitle">🤖 Kankim AI Modu Hazır</div>
+        <div class="nb-sub" id="nbSub">Google güvenlik duvarı nedeniyle Google sayfaları tarayıcı önizleme kutusunda değil, V9.2 APK Fabrikamızla oluşturacağımız gerçek Android APK içinde tam ekran açılır.</div>
+        <button class="nb-btn" onclick="window.open(currentTab().url, '_blank')">🌐 Harici Sekmede Aç</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- THREE-DOT (⋮) 50-SLOT COMMAND CENTER & BROWSER MENU -->
+<div class="modal-bg" id="cmdModal" onclick="if(event.target===this)closeCmdMenu()">
+  <div class="drawer-box">
+    <div class="nav-strip">
+      <button class="nav-ico-btn" title="Geri" onclick="navAction('back')">←</button>
+      <button class="nav-ico-btn" title="İleri" onclick="navAction('forward')">→</button>
+      <button class="nav-ico-btn" title="Ana Sayfa" onclick="goHomeTab();closeCmdMenu()">🏠</button>
+      <button class="nav-ico-btn" title="Yenile" onclick="navAction('reload')">↻</button>
+      <button class="nav-ico-btn" style="color:#dc2626;font-weight:800" onclick="closeCmdMenu()">✕</button>
+    </div>
+
+    <div class="cmd-tabs">
+      <button class="cmd-tab active" id="cTab1" onclick="swCmdTab(1)">⚡ Menü (1-20)</button>
+      <button class="cmd-tab" id="cTab2" onclick="swCmdTab(2)">🎨 Renkler (21-35)</button>
+      <button class="cmd-tab" id="cTab3" onclick="swCmdTab(3)">🖌️ Vurgu (36-50)</button>
+    </div>
+
+    <div id="cmdSec1">
+      <div class="menu-list">
+        <button class="m-item" onclick="openKankiChat();closeCmdMenu()"><span class="m-left"><span class="m-ico">✨</span><span>Kankim AI Sohbete Gir</span></span></button>
+        <button class="m-item" onclick="shareCurrentPage()"><span class="m-left"><span class="m-ico">🔗</span><span>Paylaş (Sohbet Linkini Al)</span></span></button>
+        <button class="m-item" onclick="toggleDesktopMode()">
+          <span class="m-left"><span class="m-ico">🖥️</span><span>Masaüstü düzeni (Sol Geçmiş)</span></span>
+          <span class="toggle-pill" id="desktopPill"><span class="toggle-knob"></span></span>
+        </button>
+        <button class="m-item" onclick="openHistoryModal()"><span class="m-left"><span class="m-ico">🕒</span><span>Sohbet & Web Geçmişi</span></span></button>
+        <button class="m-item" onclick="openDownloadsModal()"><span class="m-left"><span class="m-ico">📥</span><span>İndirilenler</span></span></button>
+        <button class="m-item" onclick="cycleZoom()">
+          <span class="m-left"><span class="m-ico">🔍</span><span>Yakınlaştırma seviyesi</span></span>
+          <span style="font-size:12px;font-weight:800;color:var(--accent)" id="zoomLbl">%100</span>
+        </button>
+        <button class="m-item" onclick="addBookmark()"><span class="m-left"><span class="m-ico">🔖</span><span>Yer İmi Ekle</span></span></button>
+        <button class="m-item" onclick="openFindBar()"><span class="m-left"><span class="m-ico">📄</span><span>Sayfada bul</span></span></button>
+        <button class="m-item" onclick="savePageHtml()"><span class="m-left"><span class="m-ico">⬇️</span><span>Sayfayı / PDF Kaydet</span></span></button>
+        <button class="m-item" onclick="toggleFullScreen(true)"><span class="m-left"><span class="m-ico">⛶</span><span>Tam ekran</span></span></button>
+        <button class="m-item" onclick="clearRamCache()"><span class="m-left"><span class="m-ico">🧹</span><span>RAM & Önbellek Temizle</span></span></button>
+      </div>
+      <div style="font-size:11px;font-weight:800;color:#64748b;margin:8px 4px 2px">Hızlı Komut Slotları (1-20)</div>
+      <div class="cmd-grid" id="cmdGrid"></div>
+    </div>
+
+    <div id="cmdSec2" style="display:none">
+      <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:4px">💬 Sohbet Penceresi Arka Plan Rengi:</div>
+      <div class="swatch-grid" id="chatBgSwatches" style="margin-bottom:12px"></div>
+      <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:4px">Üst Çerçeve & Sekme Rengi (21-35):</div>
+      <div class="swatch-grid" id="bgSwatches"></div>
+    </div>
+
+    <div id="cmdSec3" style="display:none">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px">Vurgu & Buton Rengi (36-50):</div>
+      <div class="swatch-grid" id="btnSwatches"></div>
+      <button style="width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:800" onclick="resetTheme()">🔄 Tüm Renkleri Varsayılana Döndür</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY MODAL (CHAT + WEB) -->
+<div class="modal-bg center" id="histModal" onclick="if(event.target===this)closeHistoryModal()">
+  <div class="drawer-box" style="max-width:380px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-size:15px;font-weight:800">🕒 Sohbet & Web Geçmişi</span>
+      <div style="display:flex;gap:6px">
+        <button style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800" onclick="clearHistory()">Temizle</button>
+        <button style="background:#111827;color:#fff;border:none;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800" onclick="closeHistoryModal()">✕</button>
+      </div>
+    </div>
+    <div class="cmd-tabs">
+      <button class="cmd-tab active" id="hTabAll" onclick="renderHistory('all')">Tümü</button>
+      <button class="cmd-tab" id="hTabChat" onclick="renderHistory('chat')">💬 Kankim Sohbet</button>
+      <button class="cmd-tab" id="hTabWeb" onclick="renderHistory('web')">🌐 Web Gezinti</button>
+    </div>
+    <div id="histList" style="max-height:55vh;overflow-y:auto;margin-top:6px"></div>
+  </div>
+</div>
+
+<!-- DOWNLOADS MODAL -->
+<div class="modal-bg center" id="dlModal" onclick="if(event.target===this)closeDownloadsModal()">
+  <div class="drawer-box" style="max-width:380px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-size:15px;font-weight:800">📥 İndirilenler</span>
+      <div style="display:flex;gap:6px">
+        <button style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800" onclick="clearDownloads()">Temizle</button>
+        <button style="background:#111827;color:#fff;border:none;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:800" onclick="closeDownloadsModal()">✕</button>
+      </div>
+    </div>
+    <div id="dlList" style="max-height:55vh;overflow-y:auto;margin-top:6px"></div>
+  </div>
+</div>
+
+<!-- OPEN TABS OVERVIEW MODAL -->
+<div class="modal-bg center" id="tabMgrModal" onclick="if(event.target===this)closeTabManager()">
+  <div class="drawer-box" style="max-width:380px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-size:15px;font-weight:800">🗂️ Açık Sekmeler (<span id="mgrCount">1</span>)</span>
+      <div style="display:flex;gap:6px">
+        <button style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800" onclick="createNewTab();closeTabManager()">+ Yeni Sekme</button>
+        <button style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800" onclick="closeTabManager()">✕</button>
+      </div>
+    </div>
+    <div class="tab-cards" id="tabCards"></div>
+  </div>
+</div>
+
+<!-- GOOGLE ACCOUNT PERSISTENT CONNECTION MODAL -->
+<div class="modal-bg center" id="accModal" onclick="if(event.target===this)closeGoogleAccount()">
+  <div class="drawer-box" style="max-width:360px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-size:15px;font-weight:800">👤 Kalıcı Google Hesabı</span>
+      <button style="background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800" onclick="closeGoogleAccount()">✕</button>
+    </div>
+    <div style="background:#ecfdf5;border:1px solid #10b981;color:#065f46;padding:10px;border-radius:12px;font-size:12px;font-weight:700;margin-bottom:10px">
+      ✅ Çerezler ve oturum kilidi aktif! Giriş yaptıktan sonra oturumun asla kopmaz.
+    </div>
+    <button style="width:100%;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:12px;font-size:13px;font-weight:800;margin-bottom:8px" onclick="openSpecialUrl('https://accounts.google.com', 'Google Hesabı');closeGoogleAccount()">🔐 Google Hesabına Giriş Yap / Yönet</button>
+    <button style="width:100%;background:#0f172a;color:#fff;border:none;border-radius:12px;padding:12px;font-size:13px;font-weight:800" onclick="openKankiChat();closeGoogleAccount()">💬 Kankim AI Sohbete Dön</button>
+  </div>
+</div>
+
+<script>
+const KANKI_AI_URL = "https://www.google.com/search?udm=50&q=Selam+kanki";
+let tabs = [{ id: 1, title: "Başlangıç", url: "", isHome: true }];
+let activeTabId = 1, nextTabId = 2;
+let isDesktop = false, zoomPct = 100;
+
+function currentTab(){ return tabs.find(t => t.id === activeTabId) || tabs[0]; }
+function escHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function nowStr(){ const d=new Date(); return d.toLocaleDateString("tr-TR")+" "+d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}); }
+
+/* RECORD HISTORY & DOWNLOADS */
+function recordHistory(url, title){
+  if(!url || url === "about:blank") return;
+  const isChat = /udm=50/i.test(url) || /kanki/i.test(title);
+  let list = JSON.parse(localStorage.getItem("kb_history") || "[]");
+  if(list.length && list[0].url === url) return;
+  list.unshift({ url, title: title || url, type: isChat ? "chat" : "web", time: nowStr() });
+  if(list.length > 200) list = list.slice(0, 200);
+  localStorage.setItem("kb_history", JSON.stringify(list));
+}
+function recordDownload(name, url){
+  let list = JSON.parse(localStorage.getItem("kb_downloads") || "[]");
+  list.unshift({ name, url, time: nowStr() });
+  if(list.length > 100) list = list.slice(0, 100);
+  localStorage.setItem("kb_downloads", JSON.stringify(list));
+}
+
+function renderTabs(){
+  const strip = document.getElementById("tabStrip");
+  strip.innerHTML = "";
+  tabs.forEach(t => {
+    const div = document.createElement("div");
+    div.className = "tab-item" + (t.id === activeTabId ? " active" : "");
+    div.onclick = () => switchTab(t.id);
+    const ico = t.isHome ? "🏠" : "G";
+    div.innerHTML = `<span class="tab-ico">${ico}</span><span class="tab-lbl">${escHtml(t.title)}</span><span class="tab-x" onclick="event.stopPropagation();closeTab(${t.id})">✕</span>`;
+    strip.appendChild(div);
+  });
+  const addBtn = document.createElement("button");
+  addBtn.className = "new-tab-btn";
+  addBtn.title = "Yeni Sekme";
+  addBtn.textContent = "+";
+  addBtn.onclick = () => createNewTab();
+  strip.appendChild(addBtn);
+
+  document.getElementById("tabCountBox").textContent = tabs.length;
+  const cur = currentTab();
+  document.getElementById("urlInput").value = cur.isHome ? "" : cur.url;
+
+  if(cur.isHome){
+    document.getElementById("kankiHome").style.display = "flex";
+    document.getElementById("webLayer").style.display = "none";
+  } else {
+    document.getElementById("kankiHome").style.display = "none";
+    document.getElementById("webLayer").style.display = "block";
+    loadTabContent(cur);
+  }
+}
+
+function loadTabContent(tab){
+  const frame = document.getElementById("webFrame");
+  const banner = document.getElementById("nativeBanner");
+  const isGoogle = /(^|\.)google\./i.test(tab.url);
+  if(window.AndroidSaver || !isGoogle){
+    banner.style.display = "none";
+    frame.style.display = "block";
+    if(frame.src !== tab.url) frame.src = tab.url;
+  } else {
+    frame.style.display = "none";
+    banner.style.display = "flex";
+    document.getElementById("nbTitle").textContent = "🤖 " + tab.title;
+  }
+}
+
+function syncFrameLocation(){
+  try{
+    const frame = document.getElementById("webFrame");
+    const href = frame.contentWindow.location.href;
+    if(href && href !== "about:blank"){
+      const cur = currentTab();
+      cur.url = href;
+      document.getElementById("urlInput").value = href;
+      if(frame.contentDocument && frame.contentDocument.title){
+        cur.title = frame.contentDocument.title.slice(0, 18);
+        renderTabs();
+      }
+      recordHistory(href, cur.title);
+    }
+  }catch(e){}
+}
+
+function createNewTab(){
+  const t = { id: nextTabId++, title: "Başlangıç", url: "", isHome: true };
+  tabs.push(t);
+  activeTabId = t.id;
+  renderTabs();
+}
+function switchTab(id){ activeTabId = id; renderTabs(); }
+function closeTab(id){
+  if(tabs.length === 1){
+    tabs[0] = { id: tabs[0].id, title: "Başlangıç", url: "", isHome: true };
+    renderTabs(); return;
+  }
+  const idx = tabs.findIndex(t => t.id === id);
+  tabs.splice(idx, 1);
+  if(activeTabId === id) activeTabId = tabs[Math.max(0, idx - 1)].id;
+  renderTabs();
+}
+function goHomeTab(){
+  const cur = currentTab();
+  cur.isHome = true; cur.url = ""; cur.title = "Başlangıç";
+  renderTabs();
+}
+function openKankiChat(){ openSpecialUrl(KANKI_AI_URL, "Kankim AI"); }
+function openSpecialUrl(url, title){
+  const cur = currentTab();
+  cur.isHome = false;
+  cur.url = url;
+  cur.title = title || url.replace(/^https?:\/\/(www\.)?/i,"").slice(0,18);
+  recordHistory(url, cur.title);
+  renderTabs();
+}
+function submitUrl(){
+  let q = document.getElementById("urlInput").value.trim();
+  if(!q) return;
+  if(/^https?:\/\//i.test(q)){
+    openSpecialUrl(q, q.replace(/^https?:\/\/(www\.)?/i,"").split("/")[0]);
+  } else if(/^[a-z0-9-]+\.[a-z]{2,}/i.test(q) && !q.includes(" ")){
+    openSpecialUrl("https://" + q, q.split("/")[0]);
+  } else {
+    openSpecialUrl("https://www.google.com/search?q=" + encodeURIComponent(q), q);
+  }
+}
+
+function startVoiceSearch(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ alert("APK içinde mikrofon izniyle sesli arama aktif kanki!"); return; }
+  const rec = new SR(); rec.lang = "tr-TR";
+  rec.onresult = e => {
+    const txt = e.results[0][0].transcript;
+    document.getElementById("urlInput").value = txt;
+    submitUrl();
+  };
+  rec.start();
+}
+
+/* HISTORY & DOWNLOADS UI */
+function openHistoryModal(){ closeCmdMenu(); renderHistory("all"); document.getElementById("histModal").style.display = "flex"; }
+function closeHistoryModal(){ document.getElementById("histModal").style.display = "none"; }
+function renderHistory(filter){
+  document.getElementById("hTabAll").classList.toggle("active", filter==="all");
+  document.getElementById("hTabChat").classList.toggle("active", filter==="chat");
+  document.getElementById("hTabWeb").classList.toggle("active", filter==="web");
+  const box = document.getElementById("histList");
+  const all = JSON.parse(localStorage.getItem("kb_history") || "[]");
+  const list = filter === "all" ? all : all.filter(x => x.type === filter);
+  if(!list.length){ box.innerHTML = `<div style="text-align:center;color:#64748b;font-size:12px;padding:18px">Henüz kayıtlı geçmiş yok kanki.</div>`; return; }
+  box.innerHTML = "";
+  list.forEach(item => {
+    const r = document.createElement("div");
+    r.className = "list-row";
+    r.innerHTML = `<div class="list-info" onclick="openSpecialUrl('${escHtml(item.url)}','${escHtml(item.title)}');closeHistoryModal()">
+      <div class="list-t">${item.type==="chat"?"💬":"🌐"} ${escHtml(item.title)}</div>
+      <div class="list-u">${escHtml(item.time)} • ${escHtml(item.url)}</div>
+    </div>
+    <button class="mini-act" onclick="copyText('${escHtml(item.url)}')">Link</button>`;
+    box.appendChild(r);
+  });
+}
+function clearHistory(){ localStorage.removeItem("kb_history"); renderHistory("all"); }
+
+function openDownloadsModal(){
+  closeCmdMenu();
+  const box = document.getElementById("dlList");
+  const list = JSON.parse(localStorage.getItem("kb_downloads") || "[]");
+  if(!list.length){
+    box.innerHTML = `<div style="text-align:center;color:#64748b;font-size:12px;padding:18px">Henüz indirilen dosya yok kanki. Sohbetten veya internetten dosya indirdiğinde burada listelenir.</div>`;
+  } else {
+    box.innerHTML = "";
+    list.forEach(d => {
+      const r = document.createElement("div");
+      r.className = "list-row";
+      r.innerHTML = `<div class="list-info" onclick="openSpecialUrl('${escHtml(d.url)}','${escHtml(d.name)}');closeDownloadsModal()">
+        <div class="list-t">📄 ${escHtml(d.name)}</div>
+        <div class="list-u">${escHtml(d.time)} • ${escHtml(d.url)}</div>
+      </div>
+      <button class="mini-act" onclick="copyText('${escHtml(d.url)}')">Kopyala</button>`;
+      box.appendChild(r);
+    });
+  }
+  document.getElementById("dlModal").style.display = "flex";
+}
+function closeDownloadsModal(){ document.getElementById("dlModal").style.display = "none"; }
+function clearDownloads(){ localStorage.removeItem("kb_downloads"); openDownloadsModal(); }
+function copyText(txt){ if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{}); alert("📋 Bağlantı kopyalandı kanki!"); }
+
+/* TAB MANAGER & GOOGLE ACCOUNT */
+function openTabManager(){
+  document.getElementById("mgrCount").textContent = tabs.length;
+  const box = document.getElementById("tabCards");
+  box.innerHTML = "";
+  tabs.forEach(t => {
+    const c = document.createElement("div");
+    c.className = "t-card" + (t.id === activeTabId ? " active" : "");
+    c.onclick = () => { switchTab(t.id); closeTabManager(); };
+    c.innerHTML = `<button class="t-card-close" onclick="event.stopPropagation();closeTab(${t.id});openTabManager()">✕</button>
+      <div class="t-card-title">${t.isHome ? "🏠" : "🌐"} ${escHtml(t.title)}</div>
+      <div class="t-card-url">${escHtml(t.isHome ? "Kankim & Ben Ana Sayfa" : t.url)}</div>`;
+    box.appendChild(c);
+  });
+  document.getElementById("tabMgrModal").style.display = "flex";
+}
+function closeTabManager(){ document.getElementById("tabMgrModal").style.display = "none"; }
+function openGoogleAccount(){ document.getElementById("accModal").style.display = "flex"; }
+function closeGoogleAccount(){ document.getElementById("accModal").style.display = "none"; }
+
+/* MENU & 50-SLOT COMMAND CENTER */
+function openCmdMenu(){
+  const g = document.getElementById("cmdGrid");
+  if(!g.innerHTML){
+    const slots = ["AI Sohbet","Paylaş","Masaüstü","Geçmiş","İndirilenler","Sohbet Rengi","Yakınlaş","TamEkran","RAM Temizle","Yeni Sekme","Yer İmi","SayfaBul","PDF Kaydet","GoogleHesap","AnaSayfa","Yenile","İleri","Geri","Çerçeve","Sıfırla"];
+    slots.forEach((name, idx) => {
+      g.innerHTML += `<div class="cmd-slot" onclick="runCmdSlot(${idx+1})">#${idx+1}<br>${name}</div>`;
+    });
+
+    const chatColors = [
+      {n:"Beyaz",bg:"#ffffff",tint:"transparent",inv:false},
+      {n:"Siyah Gece",bg:"#111827",tint:"transparent",inv:true},
+      {n:"Sarı",bg:"#fef08a",tint:"rgba(254,240,138,0.45)",inv:false},
+      {n:"Kırmızı",bg:"#fecaca",tint:"rgba(254,202,202,0.45)",inv:false},
+      {n:"Mavi",bg:"#bfdbfe",tint:"rgba(191,219,254,0.45)",inv:false},
+      {n:"Yeşil",bg:"#bbf7d0",tint:"rgba(187,247,208,0.45)",inv:false},
+      {n:"Mor",bg:"#e9d5ff",tint:"rgba(233,213,255,0.45)",inv:false},
+      {n:"Krem",bg:"#f5ebe0",tint:"rgba(245,235,224,0.55)",inv:false}
+    ];
+    const cBox = document.getElementById("chatBgSwatches");
+    chatColors.forEach(c => {
+      cBox.innerHTML += `<div class="swatch" style="background:${c.bg};color:${c.inv?'#fff':'#111827'}" onclick='applyChatBg(${JSON.stringify(c)})'>💬<br>${c.n}</div>`;
+    });
+
+    const bgList = [
+      {n:"Opera Gri",bg:"#f3f4f6",act:"#ffffff",inact:"#e5e7eb",pill:"#e5e7eb",txt:"#111827"},
+      {n:"Gece Koyu",bg:"#0f172a",act:"#1e293b",inact:"#0b1120",pill:"#1e293b",txt:"#f8fafc"},
+      {n:"Saf Beyaz",bg:"#ffffff",act:"#f1f5f9",inact:"#e2e8f0",pill:"#f1f5f9",txt:"#0f172a"},
+      {n:"Krem Ton",bg:"#ebe5dc",act:"#faf7f2",inact:"#dfd7ca",pill:"#dfd7ca",txt:"#1c1917"},
+      {n:"Zümrüt",bg:"#064e3b",act:"#065f46",inact:"#022c22",pill:"#022c22",txt:"#ecfdf5"},
+      {n:"Bordo",bg:"#7f1d1d",act:"#991b1b",inact:"#450a0a",pill:"#450a0a",txt:"#fef2f2"},
+      {n:"Lacivert",bg:"#1e3a8a",act:"#1d4ed8",inact:"#172554",pill:"#172554",txt:"#eff6ff"},
+      {n:"Mor",bg:"#4c1d95",act:"#5b21b6",inact:"#2e1065",pill:"#2e1065",txt:"#f5f3ff"}
+    ];
+    const bgBox = document.getElementById("bgSwatches");
+    bgList.forEach((p, idx) => {
+      bgBox.innerHTML += `<div class="swatch" style="background:${p.bg};color:${p.txt}" onclick='applyChrome(${JSON.stringify(p)})'>#${21+idx}<br>${p.n}</div>`;
+    });
+    const btnList = [
+      {n:"Mavi",c:"#2563eb"},{n:"Opera Kırmızı",c:"#dc2626"},{n:"Yeşil",c:"#10b981"},{n:"Mor",c:"#7c3aed"},
+      {n:"Turuncu",c:"#f97316"},{n:"Pembe",c:"#db2777"},{n:"Siyah",c:"#111827"},{n:"Altın",c:"#d97706"}
+    ];
+    const btnBox = document.getElementById("btnSwatches");
+    btnList.forEach((p, idx) => {
+      btnBox.innerHTML += `<div class="swatch" style="background:${p.c};color:#fff" onclick="applyAccent('${p.c}')">#${36+idx}<br>${p.n}</div>`;
+    });
+  }
+  document.getElementById("cmdModal").style.display = "flex";
+}
+function closeCmdMenu(){ document.getElementById("cmdModal").style.display = "none"; }
+function swCmdTab(n){
+  [1,2,3].forEach(i => {
+    document.getElementById("cmdSec"+i).style.display = i===n ? "block" : "none";
+    document.getElementById("cTab"+i).classList.toggle("active", i===n);
+  });
+}
+function applyChatBg(c){
+  const f = document.getElementById("webFrame");
+  const ov = document.getElementById("chatTintOverlay");
+  const wl = document.getElementById("webLayer");
+  wl.style.background = c.bg;
+  ov.style.background = c.tint;
+  f.style.filter = c.inv ? "invert(0.92) hue-rotate(180deg)" : "none";
+  localStorage.setItem("kb_chatbg", JSON.stringify(c));
+}
+function applyChrome(p){
+  const r = document.documentElement.style;
+  r.setProperty("--bar-bg", p.bg); r.setProperty("--tab-active", p.act);
+  r.setProperty("--tab-inactive", p.inact); r.setProperty("--pill-bg", p.pill); r.setProperty("--txt", p.txt);
+  localStorage.setItem("kb_chrome", JSON.stringify(p));
+}
+function applyAccent(c){
+  document.documentElement.style.setProperty("--accent", c);
+  localStorage.setItem("kb_accent", c);
+}
+function resetTheme(){
+  localStorage.removeItem("kb_chrome"); localStorage.removeItem("kb_accent"); localStorage.removeItem("kb_chatbg");
+  applyChrome({bg:"#f3f4f6",act:"#ffffff",inact:"#e5e7eb",pill:"#e5e7eb",txt:"#111827"});
+  applyAccent("#2563eb");
+  applyChatBg({n:"Beyaz",bg:"#ffffff",tint:"transparent",inv:false});
+}
+
+function navAction(act){
+  const f = document.getElementById("webFrame");
+  try{
+    if(act === "back") f.contentWindow.history.back();
+    else if(act === "forward") f.contentWindow.history.forward();
+    else if(act === "reload") f.src = f.src;
+  }catch(e){ if(act === "reload") f.src = f.src; }
+}
+function toggleDesktopMode(){
+  isDesktop = !isDesktop;
+  document.getElementById("desktopPill").classList.toggle("on", isDesktop);
+  const vp = document.getElementById("mainViewport");
+  if(isDesktop){
+    vp.style.width = "1024px";
+    vp.style.transformOrigin = "top left";
+    const sc = window.innerWidth / 1024;
+    vp.style.transform = `scale(${sc})`;
+    vp.style.height = ((window.innerHeight - 90) / sc) + "px";
+  } else {
+    vp.style.width = "100%"; vp.style.transform = "none"; vp.style.height = "calc(100vh - 90px)";
+  }
+}
+function cycleZoom(){
+  zoomPct = zoomPct === 100 ? 115 : zoomPct === 115 ? 130 : zoomPct === 130 ? 85 : 100;
+  document.getElementById("zoomLbl").textContent = "%" + zoomPct;
+  document.getElementById("webFrame").style.zoom = zoomPct + "%";
+}
+function toggleFullScreen(on){
+  document.getElementById("browserTop").style.display = on ? "none" : "block";
+  document.getElementById("fsExitPill").style.display = on ? "block" : "none";
+  document.getElementById("mainViewport").classList.toggle("fs-mode", on);
+  if(on) closeCmdMenu();
+}
+function clearRamCache(){
+  const curId = activeTabId;
+  tabs = tabs.filter(t => t.id === curId);
+  renderTabs();
+  closeCmdMenu();
+  alert("🧹 Arka plan sekmeleri ve bellek temizlendi kanki! 7 saat kesintisiz devam.");
+}
+function addBookmark(){
+  const cur = currentTab();
+  if(cur.isHome){ alert("Ana sayfadasın kanki!"); return; }
+  const bms = JSON.parse(localStorage.getItem("kb_bookmarks") || "[]");
+  bms.push({ title: cur.title, url: cur.url });
+  localStorage.setItem("kb_bookmarks", JSON.stringify(bms));
+  alert("🔖 Yer imlerine kaydedildi: " + cur.title);
+}
+function shareCurrentPage(){
+  syncFrameLocation();
+  const cur = currentTab();
+  const liveUrl = (document.getElementById("urlInput").value.trim()) || cur.url || KANKI_AI_URL;
+  recordHistory(liveUrl, cur.title || "Kankim Sohbet");
+  closeCmdMenu();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(liveUrl).catch(()=>{});
+  }
+  if(navigator.share){
+    navigator.share({ title: cur.title || "Kankim Sohbet Linki", url: liveUrl }).catch(()=>{});
+  } else {
+    alert("🔗 Sohbet / Sayfa Linki Kopyalandı (Not defterine yapıştırabilirsin kanki):\n\n" + liveUrl);
+  }
+}
+function openFindBar(){ closeCmdMenu(); document.getElementById("findBar").style.display = "flex"; document.getElementById("findInput").focus(); }
+function closeFindBar(){ document.getElementById("findBar").style.display = "none"; }
+function runFindInPage(){
+  const q = document.getElementById("findInput").value;
+  if(q && window.find) window.find(q);
+}
+function savePageHtml(){
+  const cur = currentTab();
+  recordDownload((cur.title || "Kankim_Sayfa") + ".pdf", cur.url || KANKI_AI_URL);
+  closeCmdMenu();
+  if(window.print) window.print();
+}
+function runCmdSlot(n){
+  if(n===1){ openKankiChat(); closeCmdMenu(); }
+  else if(n===2) shareCurrentPage();
+  else if(n===3) toggleDesktopMode();
+  else if(n===4) openHistoryModal();
+  else if(n===5) openDownloadsModal();
+  else if(n===6) swCmdTab(2);
+  else if(n===7) cycleZoom();
+  else if(n===8) toggleFullScreen(true);
+  else if(n===9) clearRamCache();
+  else if(n===10){ createNewTab(); closeCmdMenu(); }
+  else if(n===11) addBookmark();
+  else if(n===12) openFindBar();
+  else if(n===13) savePageHtml();
+  else if(n===14){ closeCmdMenu(); openGoogleAccount(); }
+  else if(n===15){ goHomeTab(); closeCmdMenu(); }
+  else if(n===16){ navAction("reload"); closeCmdMenu(); }
+  else if(n===17){ navAction("forward"); closeCmdMenu(); }
+  else if(n===18){ navAction("back"); closeCmdMenu(); }
+  else if(n===19) swCmdTab(2);
+  else if(n===20) resetTheme();
+}
+
+let lastBack = 0;
+window.handleAndroidBack = function(){
+  if(document.getElementById("cmdModal").style.display === "flex"){ closeCmdMenu(); return "HANDLED"; }
+  if(document.getElementById("histModal").style.display === "flex"){ closeHistoryModal(); return "HANDLED"; }
+  if(document.getElementById("dlModal").style.display === "flex"){ closeDownloadsModal(); return "HANDLED"; }
+  if(document.getElementById("tabMgrModal").style.display === "flex"){ closeTabManager(); return "HANDLED"; }
+  if(document.getElementById("accModal").style.display === "flex"){ closeGoogleAccount(); return "HANDLED"; }
+  if(!currentTab().isHome){ goHomeTab(); return "HANDLED"; }
+  const now = Date.now();
+  if(now - lastBack < 2000) return "EXIT";
+  lastBack = now;
+  alert("Çıkmak için tekrar geri tuşuna bas kanki!");
+  return "HANDLED";
+};
+
+try{
+  const sc = JSON.parse(localStorage.getItem("kb_chrome") || "null"); if(sc) applyChrome(sc);
+  const sa = localStorage.getItem("kb_accent"); if(sa) applyAccent(sa);
+  const sb = JSON.parse(localStorage.getItem("kb_chatbg") || "null"); if(sb) applyChatBg(sb);
+}catch(e){}
+renderTabs();
+</script>
 </body>
 </html>
