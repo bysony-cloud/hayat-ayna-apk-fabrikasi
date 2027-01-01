@@ -2,729 +2,829 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Hayat Ayna APK & AAB Fabrikası v7.0</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hayat Ayna APK & AAB Fabrikası v8.4</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body {
-    background: #0b1120;
-    color: #f8fafc;
-    min-height: 100vh;
-    padding: calc(env(safe-area-inset-top, 24px) + 46px) 12px 24px 12px;
-  }
-  .top-bar {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: calc(env(safe-area-inset-top, 24px) + 42px);
-    padding-top: env(safe-area-inset-top, 24px);
-    background: #1e3a8a;
-    border-bottom: 1px solid #2563eb;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-left: 10px;
-    padding-right: 12px;
-    z-index: 9000;
-  }
-  .menu-btn {
-    background: transparent;
-    border: none;
-    color: #fff;
-    font-size: 22px;
-    font-weight: 900;
-    cursor: pointer;
-    padding: 2px 8px;
-  }
-  .top-badge {
-    font-size: 11px;
-    font-weight: 800;
-    color: #bae6fd;
-  }
-  .cmd-drawer {
-    display: none;
-    position: fixed;
-    top: calc(env(safe-area-inset-top, 24px) + 42px);
-    left: 0; right: 0; bottom: 0;
-    background: rgba(2, 6, 23, 0.96);
-    z-index: 9500;
-    padding: 12px;
-    overflow-y: auto;
-  }
-  .cmd-drawer.open { display: block; }
-  .cmd-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #1e293b;
-  }
-  .cmd-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-  }
-  .cmd-slot {
-    background: #111827;
-    border: 1px solid #1e293b;
-    border-radius: 8px;
-    padding: 8px;
-    color: #e2e8f0;
-    font-size: 11px;
-    font-weight: 700;
-    text-align: left;
-    cursor: pointer;
-  }
-  .cmd-slot.active-slot { border-color: #38bdf8; color: #38bdf8; }
-  .header {
-    text-align: center;
-    padding: 8px 8px 12px 8px;
-    border-bottom: 1px solid #1e293b;
-    margin-bottom: 12px;
-  }
-  .header h1 {
-    font-size: 18px;
-    font-weight: 900;
-    color: #38bdf8;
-    letter-spacing: 0.3px;
-  }
-  .header .sub {
-    font-size: 11px;
-    color: #94a3b8;
-    margin-top: 4px;
-    font-weight: 600;
-  }
-  .tabs {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    background: #111827;
-    padding: 5px;
-    border-radius: 12px;
-    border: 1px solid #1e293b;
-    margin-bottom: 12px;
-  }
-  .tab-btn {
-    background: transparent;
-    color: #94a3b8;
-    border: none;
-    padding: 9px 4px;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .tab-btn.active {
-    background: #0284c7;
-    color: #ffffff;
-    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45);
-  }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
-  .card {
-    background: #111827;
-    border: 1px solid #1e293b;
-    border-radius: 14px;
-    padding: 13px;
-    margin-bottom: 12px;
-  }
-  .card-title {
-    font-size: 13px;
-    font-weight: 800;
-    color: #fbbf24;
-    margin-bottom: 6px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .card-desc {
-    font-size: 11px;
-    color: #94a3b8;
-    line-height: 1.4;
-    margin-bottom: 8px;
-  }
-  .dur-kanki-box {
-    background: #450a0a;
-    border: 1.5px solid #ef4444;
-    border-radius: 8px;
-    padding: 7px 10px;
-    margin: 8px 0 10px 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .dur-kanki-badge {
-    background: #ef4444;
-    color: #ffffff;
-    font-size: 13px;
-    font-weight: 900;
-    line-height: 1.05;
-    padding: 4px 7px;
-    border-radius: 5px;
-    text-align: center;
-    flex-shrink: 0;
-  }
-  .dur-kanki-text {
-    color: #fecaca;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.25;
-  }
-  .file-box {
-    position: relative;
-    background: #0f172a;
-    border: 1.5px dashed #38bdf8;
-    border-radius: 10px;
-    padding: 12px;
-    text-align: center;
-    cursor: pointer;
-    margin-bottom: 10px;
-  }
-  .file-box input[type="file"] {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.01;
-    cursor: pointer;
-  }
-  .file-label {
-    font-size: 12px;
-    font-weight: 800;
-    color: #38bdf8;
-  }
-  .file-name {
-    font-size: 11px;
-    color: #e2e8f0;
-    margin-top: 4px;
-    word-break: break-all;
-  }
-  label.field-lbl {
-    display: block;
-    font-size: 11px;
-    font-weight: 700;
-    color: #cbd5e1;
-    margin: 8px 0 4px 0;
-  }
-  input[type="text"], input[type="password"], select, textarea {
-    width: 100%;
-    background: #0f172a;
-    color: #f8fafc;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    padding: 9px 10px;
-    font-size: 12px;
-  }
-  .check-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 10px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #e2e8f0;
-  }
-  .btn-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-top: 10px;
-  }
-  .btn {
-    border: none;
-    border-radius: 9px;
-    padding: 10px 6px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    color: #ffffff;
-  }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-dark { background: #1e293b; border: 1px solid #334155; }
-  .btn-blue { background: #0284c7; }
-  .btn-green { background: #059669; width: 100%; margin-top: 8px; padding: 11px; font-size: 12px; }
-  .btn-primary-full { background: linear-gradient(135deg, #0284c7, #2563eb); width: 100%; padding: 12px; font-size: 13px; }
-  .btn-build { background: linear-gradient(135deg, #059669, #10b981); width: 100%; padding: 13px; font-size: 13px; margin-top: 10px; }
-  .preview-box {
-    display: none;
-    margin-top: 10px;
-    border: 1px solid #334155;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #ffffff;
-  }
-  .preview-box iframe {
-    width: 100%;
-    height: 280px;
-    border: none;
-    display: block;
-  }
-  .log-box {
-    background: #020617;
-    color: #34d399;
-    font-family: monospace;
-    font-size: 11px;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid #1e293b;
-    min-height: 90px;
-    max-height: 200px;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    margin-top: 10px;
-  }
-  #haCustomFsOverlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    background: #0b1120;
-    z-index: 999999;
-    margin: 0;
-    padding-top: max(env(safe-area-inset-top, 0px), 28px);
-    box-sizing: border-box;
-  }
-  #haCustomFsFrame {
-    width: 100%;
-    height: 100%;
-    border: none;
-    display: block;
-    background: #ffffff;
-  }
+:root{
+  --bg:#f1f5f9;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#475569;
+  --border:#cbd5e1;
+  --primary:#1d4ed8;
+  --save:#16a34a;
+  --menu:#1d4ed8;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;}
+body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:32px;transition:background .2s,color .2s;}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:40;}
+.menu-btn{background:var(--menu);color:#fff;border:none;border-radius:10px;width:44px;height:40px;font-size:20px;font-weight:700;cursor:pointer;flex-shrink:0;}
+.brand{font-size:14px;font-weight:800;color:#60a5fa;letter-spacing:.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pkg-badge{width:38px;height:38px;border-radius:10px;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px;background:var(--bg);}
+.tab{background:var(--card);color:var(--muted);border:1px solid var(--border);border-radius:12px;padding:11px 6px;font-size:13px;font-weight:700;cursor:pointer;text-align:center;}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.panel{display:none;padding:0 14px;}
+.panel.active{display:block;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);}
+.card h3{font-size:15px;font-weight:800;color:#eab308;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.desc{font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.4;}
+.warn{background:#450a0a;color:#fecaca;border:1px solid #991b1b;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:12.5px;line-height:1.35;}
+.warn-tag{background:#b91c1c;color:#fff;font-weight:800;padding:6px 10px;border-radius:8px;text-align:center;font-size:11px;flex-shrink:0;}
+.dropzone{display:block;width:100%;background:#0f172a;border:2px dashed #3b82f6;border-radius:14px;padding:18px 12px;text-align:center;color:#f8fafc;cursor:pointer;margin-bottom:12px;}
+.dropzone b{display:block;font-size:14px;margin-bottom:4px;}
+.dropzone span{font-size:12.5px;color:#34d399;font-weight:600;}
+label.lbl{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin:10px 0 5px;}
+input.inp,select.inp{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:11px;padding:12px;font-size:14px;outline:none;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.btn{width:100%;border:none;border-radius:12px;padding:13px 12px;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;}
+.btn-dark{background:#0f172a;color:#fff;}
+.btn-pri{background:var(--primary);color:#fff;}
+.btn-save{background:var(--save);color:#fff;}
+.btn-sec{background:#334155;color:#fff;}
+.btn-warn{background:#d97706;color:#fff;}
+.preview-box{display:none;margin-top:12px;border:2px solid var(--primary);border-radius:12px;overflow:hidden;background:#fff;}
+.preview-box iframe{width:100%;height:340px;border:none;display:block;}
+.logbox{background:#020617;color:#34d399;font-family:monospace;font-size:12px;padding:12px;border-radius:12px;min-height:110px;max-height:220px;overflow-y:auto;margin-top:12px;white-space:pre-wrap;line-height:1.45;}
+.status-pill{background:#064e3b;color:#a7f3d0;border:1px solid #059669;padding:10px 12px;border-radius:11px;font-size:13px;font-weight:700;margin-bottom:10px;display:none;}
+.info-mini{background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:10px 12px;border-radius:11px;font-size:13px;font-weight:700;margin-bottom:12px;}
+.icon-row{display:flex;align-items:center;gap:12px;margin-top:8px;}
+.icon-prev{width:54px;height:54px;border-radius:12px;background:#0f172a;border:1px solid #334155;object-fit:cover;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(2,6,23,.78);z-index:80;align-items:center;justify-content:center;padding:16px;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:18px;width:100%;max-width:430px;padding:18px;max-height:88vh;overflow-y:auto;}
+.modal h4{font-size:16px;font-weight:800;margin-bottom:8px;}
+.cmd-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0;}
+.cmd-tab{padding:8px 4px;border-radius:9px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;}
+.cmd-tab.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.cmd-pane{display:none;}
+.cmd-pane.active{display:block;}
+.swatch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;}
+.swatch{border:2px solid var(--border);border-radius:10px;padding:10px 4px;font-size:11.5px;font-weight:800;cursor:pointer;text-align:center;}
+#haCustomFsOverlay{display:none;position:fixed;inset:0;background:#000;z-index:9999;}
+#haCustomFsOverlay iframe{width:100%;height:100%;border:none;display:block;}
 </style>
 </head>
 <body>
 
-<div class="top-bar">
-  <button type="button" class="menu-btn" onclick="toggleCmdDrawer()">☰</button>
-  <span class="top-badge">HAYAT AYNA KOMUTA MERKEZİ (v7.0)</span>
-</div>
-
-<div class="cmd-drawer" id="cmdDrawer">
-  <div class="cmd-head">
-    <strong style="color:#38bdf8;font-size:13px;">🎛️ 50 Bölmeli Komuta Merkezi</strong>
-    <button type="button" class="btn btn-dark" onclick="toggleCmdDrawer()">✕ Kapat</button>
-  </div>
-  <div class="cmd-grid" id="cmdGrid"></div>
-</div>
-
-<div class="header">
-  <h1>🚀 TXT / HTML ➔ APK &amp; AAB Fabrikası</h1>
-  <div class="sub">Hayat Ayna Mobil Stüdyo v7.0 (Evrensel Çekirdek + Tüm Android Modları)</div>
+<div class="topbar">
+  <button class="menu-btn" onclick="openCmd()">☰</button>
+  <div class="brand">HAYAT AYNA KOMUTA MERKEZİ (v8.4)</div>
+  <div class="pkg-badge">📦</div>
 </div>
 
 <div class="tabs">
-  <button type="button" class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">1. Dosya &amp; Editör</button>
-  <button type="button" class="tab-btn" id="tabBtn2" onclick="switchTab(2)">2. APK &amp; AAB Üret</button>
-  <button type="button" class="tab-btn" id="tabBtn3" onclick="switchTab(3)">3. GitHub Ayarı</button>
+  <button class="tab active" id="t1" onclick="swTab(1)">1. Dosya & Editör</button>
+  <button class="tab" id="t2" onclick="swTab(2)">2. APK & AAB Üret</button>
+  <button class="tab" id="t3" onclick="swTab(3)">3. GitHub Ayarı</button>
 </div>
 
-<!-- SEKME 1 -->
-<div class="tab-panel active" id="panel1">
+<!-- PANEL 1 -->
+<div class="panel active" id="p1">
   <div class="card">
-    <div class="card-title">📂 Kaynak Dosya Seç (.txt veya .html)</div>
-    <div class="card-desc">100 MB'a kadar büyük 3D model gömülü dosyaları bile donmadan işler.</div>
-
-    <div class="dur-kanki-box">
-      <div class="dur-kanki-badge">DUR<br>Kanki</div>
-      <div class="dur-kanki-text">ÖN İZLEME yapmadan sakın APK çıkarma kanki! Önce test et, çalıştığını gör.</div>
-    </div>
-
-    <div class="file-box">
-      <input type="file" id="sourceFile" accept=".txt,.html,.htm,text/plain,text/html">
-      <div class="file-label">📁 Dosya Seç (.TXT / .HTML)</div>
-      <div class="file-name" id="selectedFileName">Henüz dosya seçilmedi</div>
-    </div>
-
-    <label class="field-lbl">Çıkacak HTML Dosya Adı:</label>
-    <input type="text" id="outHtmlName" value="oyunum.html">
-
-    <div class="btn-row">
-      <button type="button" class="btn btn-dark" id="btnPreview" disabled onclick="toggleInlinePreview()">👁️ Önizle</button>
-      <button type="button" class="btn btn-dark" id="btnEdit" disabled onclick="toggleInlineEditor()">✏️ Kodu Düzenle</button>
-      <button type="button" class="btn btn-blue" id="btnFullScreen" disabled onclick="openCustomFs()">🚀 Tam Ekran</button>
-    </div>
-
-    <button type="button" class="btn btn-green" id="btnDownloadHtml" disabled onclick="downloadCleanHtml()">⬇️ .HTML Olarak İndir</button>
-
-    <div id="inlineEditorWrap" style="display:none;margin-top:10px;">
-      <textarea id="codeEditor" rows="10" oninput="syncEditorCode()"></textarea>
-    </div>
-
-    <div class="preview-box" id="inlinePreviewWrap">
-      <iframe id="inlinePreviewFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-desc" style="text-align:center;">Dosyan hazırsa doğrudan uygulama içinden APK &amp; AAB üretelim!</div>
-    <div class="dur-kanki-box">
-      <div class="dur-kanki-badge">DUR<br>Kanki</div>
-      <div class="dur-kanki-text">ÖN İZLEME yapmadan sakın APK çıkarma kanki! Önce test et, çalıştığını gör.</div>
-    </div>
-    <button type="button" class="btn btn-primary-full" onclick="switchTab(2)">📦 Bu Dosyayı APK / AAB Yapmaya Geç ➔</button>
-  </div>
-</div>
-
-<!-- SEKME 2 -->
-<div class="tab-panel" id="panel2">
-  <div class="card">
-    <div class="card-title">⚙️ Evrensel Uygulama Kimliği &amp; Modu</div>
-
-    <label class="field-lbl">Uygulama Türü / Android Sistem Modu:</label>
-    <select id="appMode" onchange="onModeChange()">
-      <option value="standard" selected>🎮 Oyun / Standart Uygulama (3D + Ekran Bölme + Files)</option>
-      <option value="launcher">🏠 Launcher (Ana Ekran Uygulaması - HOME)</option>
-      <option value="keyboard">⌨️ Sistem Klavyesi (IME - Annemizin Büyük Klavyesi)</option>
-      <option value="wallpaper">🖼️ Canlı Duvar Kağıdı (Live Wallpaper)</option>
-    </select>
-
-    <label class="field-lbl">Uygulama Adı (Telefonda Görünecek):</label>
-    <input type="text" id="appName" value="Hayat Ayna Uygulama">
-
-    <label class="field-lbl">Paket Kimliği (Google Play ID):</label>
-    <input type="text" id="appId" value="com.hayatayna.studioapp">
-
-    <label class="field-lbl">Sürüm No &amp; Kodu:</label>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-      <input type="text" id="verName" value="1.0.0">
-      <input type="text" id="verCode" value="1">
-    </div>
-
-    <label class="field-lbl">Ekran Yönü:</label>
-    <select id="screenOrientation">
-      <option value="portrait" selected>Dikey (Portrait)</option>
-      <option value="landscape">Yatay (Landscape)</option>
-      <option value="unspecified">Otomatik (Döner / Ekran Bölme)</option>
-    </select>
-
-    <label class="check-row">
-      <input type="checkbox" id="chkSplash" checked>
-      <span>🎬 Açılışta 6 sn Hayat Ayna GAMES Logosu Göster (Klavye hariç)</span>
+    <h3>📂 Kaynak Dosya Seç (.txt veya .html)</h3>
+    <p class="desc">100 MB'a kadar büyük 3D model gömülü dosyaları bile donmadan işler.</p>
+    <div class="warn"><div class="warn-tag">DUR<br>Kanki</div><div>ÖN İZLEME yapmadan sakın APK çıkarma kanki! Önce test et, çalıştığını gör.</div></div>
+    <label class="dropzone">
+      <input type="file" id="srcFile" accept=".html,.htm,.txt,text/html,text/plain" style="display:none" onchange="onSrcPick(this)">
+      <b>📁 Dosya Seç (.TXT / .HTML)</b>
+      <span id="srcName">Henüz dosya seçilmedi</span>
     </label>
-
-    <label class="field-lbl">Uygulama İkonu &amp; Açılış Logosu Seç (PNG/JPG):</label>
-    <div class="file-box" style="margin-top:4px;padding:9px;">
-      <input type="file" id="iconFile" accept="image/png,image/jpeg,image/webp">
-      <div class="file-label" id="iconFileLabel">🖼️ Logo Resmi Seç (İsteğe Bağlı)</div>
+    <label class="lbl">Çıkacak HTML Dosya Adı:</label>
+    <input class="inp" id="outHtmlName" value="HayatAyna_Uygulama.html">
+    <div class="row2">
+      <button class="btn btn-dark" onclick="togglePreview()">👁️ Önizle</button>
+      <button class="btn btn-dark" onclick="openFullScreen()">📱 Tam Ekran</button>
     </div>
-
-    <button type="button" class="btn btn-build" id="btnBuildCloud" onclick="startCloudBuild()">🚀 Bulut Sunucuda APK &amp; AAB Üret</button>
-    <div class="log-box" id="buildLog">Durum: Hazır kanki. Dosyanı seçip üretime başlayabilirsin.</div>
+    <div style="margin-top:10px;">
+      <button class="btn btn-save" onclick="requestSaveHtml()">⬇️ .HTML Olarak İndir</button>
+    </div>
+    <div class="preview-box" id="prevBox"><iframe id="prevFrame"></iframe></div>
   </div>
-</div>
-
-<!-- SEKME 3 -->
-<div class="tab-panel" id="panel3">
   <div class="card">
-    <div class="card-title">🔑 GitHub Bulut Derleme Ayarları</div>
-    <div class="card-desc">Ayarların telefon hafızasında güvenle saklanır. Repo adındaki boşluklar otomatik temizlenir.</div>
-
-    <label class="field-lbl">GitHub Kullanıcı Adı:</label>
-    <input type="text" id="ghUser" placeholder="kullanici_adi">
-
-    <label class="field-lbl">GitHub Repo Adı:</label>
-    <input type="text" id="ghRepo" placeholder="hayat-ayna-apk-fabrikasi">
-
-    <label class="field-lbl">GitHub Token (PAT):</label>
-    <input type="password" id="ghToken" placeholder="ghp_...">
-
-    <button type="button" class="btn btn-green" onclick="saveGhSettings()">💾 GitHub Ayarlarını Kaydet</button>
+    <p class="desc" style="text-align:center;">Dosyan hazırsa doğrudan uygulama içinden APK ve AAB üretelim!</p>
+    <div class="warn"><div class="warn-tag">DUR<br>Kanki</div><div>ÖN İZLEME yapmadan sakın APK çıkarma kanki! Önce test et, çalıştığını gör.</div></div>
+    <button class="btn btn-pri" onclick="swTab(2)">🚀 2. Adıma Geç: APK & AAB Üret</button>
   </div>
 </div>
 
-<!-- DURUM CUBUGU HIZALI TAM EKRAN KATMANI -->
-<div id="haCustomFsOverlay">
-  <iframe id="haCustomFsFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"></iframe>
+<!-- PANEL 2 -->
+<div class="panel" id="p2">
+  <div class="card">
+    <h3>⚙️ Uygulama Kimliği & Derleme</h3>
+    <label class="lbl">Uygulama Adı (Telefonda Görünecek İsim):</label>
+    <input class="inp" id="appName" value="Hayat Ayna Uygulama">
+    <label class="lbl">Paket Kimliği (Örn: com.hayatayna.oyun):</label>
+    <input class="inp" id="pkgId" value="com.hayatayna.studioapp">
+    <div class="row2">
+      <div>
+        <label class="lbl">Sürüm:</label>
+        <input class="inp" id="appVer" value="1.0.0">
+      </div>
+      <div>
+        <label class="lbl">Ekran Yönü:</label>
+        <select class="inp" id="appOri">
+          <option value="unspecified">Otomatik (Döner)</option>
+          <option value="portrait">Dikey (Portre)</option>
+          <option value="landscape">Yatay (Oyun)</option>
+        </select>
+      </div>
+    </div>
+    <label class="lbl">Uygulama İkonu (512x512 HD Kalite):</label>
+    <div class="icon-row">
+      <img id="iconPrev" class="icon-prev" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
+      <label class="btn btn-sec" style="flex:1;">
+        <input type="file" id="iconFile" accept="image/*" style="display:none" onchange="onIconPick(this)">
+        🖼️ Logo Resmi Seç
+      </label>
+    </div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-pri" id="buildBtn" onclick="startCloudBuild()">🚀 Bulut Sunucuda APK & AAB Üret</button>
+    </div>
+    <div style="margin-top:8px;">
+      <button class="btn btn-sec" id="lastPkgBtn" style="display:none;" onclick="openExportModal()">📥 Son Hazır Paketi Aç / Kaydet</button>
+    </div>
+    <div class="logbox" id="buildLog">Hazır kanki! 1. sekmeden dosyanı seçip üretime başlayabilirsin.</div>
+  </div>
 </div>
+
+<!-- PANEL 3 -->
+<div class="panel" id="p3">
+  <div class="card">
+    <h3>🔑 GitHub Bulut Bağlantısı</h3>
+    <div class="status-pill" id="ghStatusPill">✅ GitHub Hesabı Bağlandı (bysony-cloud)</div>
+    <div class="info-mini">Bilgilerin telefona kaydedildi kankim 😀</div>
+    <label class="lbl">GitHub Personal Access Token (ghp_...):</label>
+    <input class="inp" type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx">
+    <label class="lbl">GitHub Kullanıcı Adı:</label>
+    <input class="inp" id="ghUser" value="bysony-cloud" placeholder="bysony-cloud">
+    <label class="lbl">Depo (Repository) Adı:</label>
+    <input class="inp" id="ghRepo" value="hayat-ayna-apk-fabrikasi">
+    <div style="margin-top:14px;">
+      <button class="btn btn-save" onclick="saveGh()">💾 GitHub Ayarlarını Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- 50 BÖLMELİ KOMUTA MERKEZİ & RENK STÜDYOSU -->
+<div class="modal-bg" id="cmdModal" onclick="if(event.target===this)closeCmd()">
+  <div class="modal">
+    <h4>🎛️ 50 Bölmeli Komuta Merkezi & Tema</h4>
+    <div class="cmd-tabs">
+      <button class="cmd-tab active" id="ct1" onclick="swCmdTab(1)">⚡ Araçlar (1-20)</button>
+      <button class="cmd-tab" id="ct2" onclick="swCmdTab(2)">🎨 Arka Plan (21-35)</button>
+      <button class="cmd-tab" id="ct3" onclick="swCmdTab(3)">🖌️ Butonlar (36-50)</button>
+    </div>
+    <div class="cmd-pane active" id="cp1">
+      <div class="row2">
+        <button class="btn btn-sec" onclick="closeCmd();swTab(1)">1. Dosya Seç</button>
+        <button class="btn btn-sec" onclick="closeCmd();swTab(2)">2. APK Üret</button>
+        <button class="btn btn-sec" onclick="closeCmd();swTab(3)">3. GitHub Ayarı</button>
+        <button class="btn btn-sec" onclick="closeCmd();openFullScreen()">4. Tam Ekran</button>
+        <button class="btn btn-sec" onclick="pickTreeDir()">5. Klasör Değiştir</button>
+        <button class="btn btn-sec" onclick="document.getElementById('buildLog').textContent='Temizlendi.';closeCmd()">6. Log Temizle</button>
+      </div>
+    </div>
+    <div class="cmd-pane" id="cp2">
+      <p class="desc">Ana arka plan rengini seç (otomatik hafızaya kaydedilir):</p>
+      <div class="swatch-grid">
+        <div class="swatch" style="background:#f1f5f9;color:#0f172a" onclick="setBgTheme('#f1f5f9','#ffffff','#0f172a')">Saf Beyaz</div>
+        <div class="swatch" style="background:#0b1120;color:#f8fafc" onclick="setBgTheme('#0b1120','#111827','#f8fafc')">Gece Lacivert</div>
+        <div class="swatch" style="background:#000000;color:#ffffff" onclick="setBgTheme('#000000','#121212','#ffffff')">Saf Siyah</div>
+        <div class="swatch" style="background:#064e3b;color:#ecfdf5" onclick="setBgTheme('#064e3b','#065f46','#ecfdf5')">Zümrüt Yeşil</div>
+        <div class="swatch" style="background:#7f1d1d;color:#fef2f2" onclick="setBgTheme('#7f1d1d','#991b1b','#fef2f2')">Yakut Kırmızı</div>
+        <div class="swatch" style="background:#78350f;color:#fffbeb" onclick="setBgTheme('#78350f','#92400e','#fffbeb')">Kehribar Sarı</div>
+        <div class="swatch" style="background:#3b0764;color:#faf5ff" onclick="setBgTheme('#3b0764','#581c87','#faf5ff')">Mor Galaksi</div>
+        <div class="swatch" style="background:#0c4a6e;color:#f0f9ff" onclick="setBgTheme('#0c4a6e','#075985','#f0f9ff')">Okyanus Mavi</div>
+      </div>
+    </div>
+    <div class="cmd-pane" id="cp3">
+      <label class="lbl">Boyanacak Buton Grubu:</label>
+      <select class="inp" id="btnTarget">
+        <option value="--primary">Ana İşlem Butonları (Mavi)</option>
+        <option value="--save">İndir / Kaydet Butonları (Yeşil)</option>
+        <option value="--menu">Sol Üst Menü Butonu (☰)</option>
+      </select>
+      <div class="swatch-grid">
+        <div class="swatch" style="background:#1d4ed8;color:#fff" onclick="setBtnColor('#1d4ed8')">Mavi</div>
+        <div class="swatch" style="background:#16a34a;color:#fff" onclick="setBtnColor('#16a34a')">Yeşil</div>
+        <div class="swatch" style="background:#dc2626;color:#fff" onclick="setBtnColor('#dc2626')">Kırmızı</div>
+        <div class="swatch" style="background:#d97706;color:#fff" onclick="setBtnColor('#d97706')">Sarı/Turuncu</div>
+        <div class="swatch" style="background:#7c3aed;color:#fff" onclick="setBtnColor('#7c3aed')">Mor</div>
+        <div class="swatch" style="background:#db2777;color:#fff" onclick="setBtnColor('#db2777')">Pembe</div>
+        <div class="swatch" style="background:#0891b2;color:#fff" onclick="setBtnColor('#0891b2')">Turkuaz</div>
+        <div class="swatch" style="background:#334155;color:#fff" onclick="setBtnColor('#334155')">Koyu Gri</div>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn btn-sec" onclick="resetTheme()">🔄 Varsayılan Renklere Dön</button>
+      </div>
+    </div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-dark" onclick="closeCmd()">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- ÇIKTI PAKETİ MODAL -->
+<div class="modal-bg" id="exportModal" onclick="if(event.target===this)closeExportModal()">
+  <div class="modal">
+    <h4>🎉 Çıktı Paketi Hazır Kanki!</h4>
+    <p class="desc" id="expInfo">Hangi dosyayı almak istersin?</p>
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <button class="btn btn-pri" onclick="extractAndAskSave('.apk')">📱 1. Sadece .APK İndir (Telefona Kur)</button>
+      <button class="btn btn-save" onclick="extractAndAskSave('.aab')">🏪 2. Sadece .AAB İndir (Google Play)</button>
+      <button class="btn btn-sec" onclick="askSaveZip()">🗂️ 3. Tam Paketi (.ZIP) İndir</button>
+      <button class="btn btn-dark" onclick="closeExportModal()">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- SORARAK KAYDETME MODAL -->
+<div class="modal-bg" id="askSaveModal" onclick="if(event.target===this)closeAskSave()">
+  <div class="modal">
+    <h4>📂 Nereye Kaydedelim Kanki?</h4>
+    <p class="desc" id="saveTargetDesc">Dosya hazırlanıyor...</p>
+    <div id="saveProg" style="font-size:12.5px;font-weight:700;color:#16a34a;margin-bottom:10px;"></div>
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <button class="btn btn-save" id="btnSavedDir" style="display:none;" onclick="commitSave('saved_tree')">💾 Kayıtlı Klasöre Kaydet</button>
+      <button class="btn btn-pri" onclick="commitSave('pick_tree')">📂 Klasör Seç ve Kaydet</button>
+      <button class="btn btn-sec" onclick="commitSave('download')">⬇️ Standart Download Klasörüne Kaydet</button>
+      <button class="btn btn-dark" onclick="closeAskSave()">İptal</button>
+    </div>
+  </div>
+</div>
+
+<div id="haCustomFsOverlay"><iframe id="haFsFrame"></iframe></div>
 
 <script>
-  const SHIELD_PATCH_B64 = "aW1wb3J0IG9zLCByZSwgZ2xvYiwganNvbgoKcHJpbnQoIj09PSBIQVlBVCBBWU5BIHY3LjAgRVZSRU5TRUwgQU5EUk9JRCBNT1RPUlUgS1VSVUxVWU9SID09PSIpCgptb2RlID0gb3MuZW52aXJvbi5nZXQoIkhBX0FQUF9NT0RFIiwgInN0YW5kYXJkIikuc3RyaXAoKQpvcmllbnQgPSBvcy5lbnZpcm9uLmdldCgiSEFfT1JJRU5UQVRJT04iLCAicG9ydHJhaXQiKS5zdHJpcCgpCnZlcl9jb2RlID0gb3MuZW52aXJvbi5nZXQoIkhBX1ZFUl9DT0RFIiwgIjEiKS5zdHJpcCgpCnZlcl9uYW1lID0gb3MuZW52aXJvbi5nZXQoIkhBX1ZFUl9OQU1FIiwgIjEuMC4wIikuc3RyaXAoKQppbmplY3Rfc3BsYXNoID0gb3MuZW52aXJvbi5nZXQoIkhBX1NQTEFTSCIsICJ0cnVlIikuc3RyaXAoKS5sb3dlcigpID09ICJ0cnVlIgoKaWYgaW5qZWN0X3NwbGFzaCBhbmQgbW9kZSAhPSAia2V5Ym9hcmQiIGFuZCBvcy5wYXRoLmV4aXN0cygid3d3L2luZGV4Lmh0bWwiKToKICAgIHdpdGggb3Blbigid3d3L2luZGV4Lmh0bWwiLCAiciIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgaWR4X2h0bWwgPSBmLnJlYWQoKQogICAgaWYgImhhU3BsYXNoT3ZlcmxheSIgbm90IGluIGlkeF9odG1sOgogICAgICAgIHNwbGFzaF9ibG9jayA9ICIiIgo8ZGl2IGlkPSJoYVNwbGFzaE92ZXJsYXkiIHN0eWxlPSJwb3NpdGlvbjpmaXhlZDtpbnNldDowO3otaW5kZXg6MjE0NzQ4MzY0NztiYWNrZ3JvdW5kOnJhZGlhbC1ncmFkaWVudChjaXJjbGUgYXQgY2VudGVyLCMwZjE3MmEgMCUsIzAyMDYxNyAxMDAlKTtkaXNwbGF5OmZsZXg7ZmxleC1kaXJlY3Rpb246Y29sdW1uO2FsaWduLWl0ZW1zOmNlbnRlcjtqdXN0aWZ5LWNvbnRlbnQ6Y2VudGVyO2NvbG9yOiNmZmY7Zm9udC1mYW1pbHk6c2Fucy1zZXJpZjt0ZXh0LWFsaWduOmNlbnRlcjt1c2VyLXNlbGVjdDpub25lOyI+CiAgPGRpdiBzdHlsZT0id2lkdGg6OTJweDtoZWlnaHQ6OTJweDtib3JkZXItcmFkaXVzOjI0cHg7YmFja2dyb3VuZDpsaW5lYXItZ3JhZGllbnQoMTM1ZGVnLCMwMjg0YzcsIzM4YmRmOCk7ZGlzcGxheTpmbGV4O2FsaWduLWl0ZW1zOmNlbnRlcjtqdXN0aWZ5LWNvbnRlbnQ6Y2VudGVyO2ZvbnQtc2l6ZTo0MnB4O2ZvbnQtd2VpZ2h0OjkwMDtib3gtc2hhZG93OjAgMCAzNXB4IHJnYmEoNTYsMTg5LDI0OCwwLjYpO21hcmdpbi1ib3R0b206MThweDsiPkhBPC9kaXY+CiAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjI0cHg7Zm9udC13ZWlnaHQ6OTAwO2xldHRlci1zcGFjaW5nOjEuNXB4O2NvbG9yOiMzOGJkZjg7Ij5IQVlBVCBBWU5BPC9kaXY+CiAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjE1cHg7Zm9udC13ZWlnaHQ6ODAwO2xldHRlci1zcGFjaW5nOjRweDtjb2xvcjojZmJiZjI0O21hcmdpbi10b3A6NHB4OyI+R0FNRVM8L2Rpdj4KICA8ZGl2IHN0eWxlPSJ3aWR0aDoxNjBweDtoZWlnaHQ6NHB4O2JhY2tncm91bmQ6IzFlMjkzYjtib3JkZXItcmFkaXVzOjRweDtvdmVyZmxvdzpoaWRkZW47bWFyZ2luLXRvcDoyNHB4OyI+CiAgICA8ZGl2IHN0eWxlPSJ3aWR0aDoxMDAlO2hlaWdodDoxMDAlO2JhY2tncm91bmQ6IzM4YmRmODthbmltYXRpb246aGFCYXIgNnMgbGluZWFyIGZvcndhcmRzOyI+PC9kaXY+CiAgPC9kaXY+CjwvZGl2Pgo8c3R5bGU+QGtleWZyYW1lcyBoYUJhcntmcm9te3RyYW5zZm9ybTp0cmFuc2xhdGVYKC0xMDAlKX10b3t0cmFuc2Zvcm06dHJhbnNsYXRlWCgwKX19PC9zdHlsZT4KPHNjcmlwdD5zZXRUaW1lb3V0KGZ1bmN0aW9uKCl7dmFyIHM9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2hhU3BsYXNoT3ZlcmxheScpO2lmKHMpcy5yZW1vdmUoKTt9LDYwMDApOzwvc2NyaXB0PgoiIiIKICAgICAgICBpZiAiPGJvZHkiIGluIGlkeF9odG1sOgogICAgICAgICAgICBpZHhfaHRtbCA9IHJlLnN1YihyJyg8Ym9keVtePl0qPiknLCByJ1wxJyArIHNwbGFzaF9ibG9jaywgaWR4X2h0bWwsIGNvdW50PTEpCiAgICAgICAgZWxzZToKICAgICAgICAgICAgaWR4X2h0bWwgPSBzcGxhc2hfYmxvY2sgKyBpZHhfaHRtbAogICAgICAgIHdpdGggb3Blbigid3d3L2luZGV4Lmh0bWwiLCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgICAgIGYud3JpdGUoaWR4X2h0bWwpCiAgICBwcmludCgiNiBTYW5peWVsaWsgSGF5YXQgQXluYSBHQU1FUyBhY2lsaXMgbG9nb3N1IGVrbGVuZGkuIikKCm1hbmlmZXN0X2ZpbGVzID0gZ2xvYi5nbG9iKCJhbmRyb2lkL2FwcC9zcmMvbWFpbi9BbmRyb2lkTWFuaWZlc3QueG1sIikKZm9yIG1mIGluIG1hbmlmZXN0X2ZpbGVzOgogICAgd2l0aCBvcGVuKG1mLCAiciIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgeG1sID0gZi5yZWFkKCkKCiAgICBwZXJtcyA9IFsKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLkFDQ0VTU19ORVRXT1JLX1NUQVRFJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLldSSVRFX0VYVEVSTkFMX1NUT1JBR0UnLAogICAgICAgICdhbmRyb2lkLnBlcm1pc3Npb24uUkVBRF9FWFRFUk5BTF9TVE9SQUdFJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLk1BTkFHRV9FWFRFUk5BTF9TVE9SQUdFJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLlZJQlJBVEUnLAogICAgICAgICdhbmRyb2lkLnBlcm1pc3Npb24uQ0FNRVJBJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLlJFQ09SRF9BVURJTycsCiAgICAgICAgJ2FuZHJvaWQucGVybWlzc2lvbi5TWVNURU1fQUxFUlRfV0lORE9XJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLkZPUkVHUk9VTkRfU0VSVklDRScsCiAgICAgICAgJ2FuZHJvaWQucGVybWlzc2lvbi5QT1NUX05PVElGSUNBVElPTlMnLAogICAgICAgICdhbmRyb2lkLnBlcm1pc3Npb24uQkxVRVRPT1RIJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLkJMVUVUT09USF9DT05ORUNUJywKICAgICAgICAnYW5kcm9pZC5wZXJtaXNzaW9uLldBS0VfTE9DSycKICAgIF0KICAgIHBlcm1fYmxvY2sgPSAiIgogICAgZm9yIHAgaW4gcGVybXM6CiAgICAgICAgaWYgcCBub3QgaW4geG1sOgogICAgICAgICAgICBpZiAiV1JJVEVfRVhURVJOQUxfU1RPUkFHRSIgaW4gcDoKICAgICAgICAgICAgICAgIHBlcm1fYmxvY2sgKz0gZicgICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9IntwfSIgYW5kcm9pZDptYXhTZGtWZXJzaW9uPSIyOSIgLz5cbicKICAgICAgICAgICAgZWxzZToKICAgICAgICAgICAgICAgIHBlcm1fYmxvY2sgKz0gZicgICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9IntwfSIgLz5cbicKICAgIGlmIHBlcm1fYmxvY2sgYW5kICI8YXBwbGljYXRpb24iIGluIHhtbDoKICAgICAgICB4bWwgPSB4bWwucmVwbGFjZSgiPGFwcGxpY2F0aW9uIiwgcGVybV9ibG9jayArICIgICAgPGFwcGxpY2F0aW9uIiwgMSkKCiAgICBpZiAnYW5kcm9pZDpsYXJnZUhlYXA9InRydWUiJyBub3QgaW4geG1sOgogICAgICAgIHhtbCA9IHhtbC5yZXBsYWNlKCI8YXBwbGljYXRpb24iLCAnPGFwcGxpY2F0aW9uIGFuZHJvaWQ6bGFyZ2VIZWFwPSJ0cnVlIiBhbmRyb2lkOmhhcmR3YXJlQWNjZWxlcmF0ZWQ9InRydWUiIGFuZHJvaWQ6dXNlc0NsZWFydGV4dFRyYWZmaWM9InRydWUiIGFuZHJvaWQ6cmVxdWVzdExlZ2FjeUV4dGVybmFsU3RvcmFnZT0idHJ1ZSIgYW5kcm9pZDpyZXNpemVhYmxlQWN0aXZpdHk9InRydWUiJywgMSkKCiAgICBpZiAnYW5kcm9pZDpzdXBwb3J0c1BpY3R1cmVJblBpY3R1cmUnIG5vdCBpbiB4bWw6CiAgICAgICAgeG1sID0geG1sLnJlcGxhY2UoIjxhY3Rpdml0eSIsIGYnPGFjdGl2aXR5IGFuZHJvaWQ6c2NyZWVuT3JpZW50YXRpb249IntvcmllbnR9IiBhbmRyb2lkOnJlc2l6ZWFibGVBY3Rpdml0eT0idHJ1ZSIgYW5kcm9pZDpzdXBwb3J0c1BpY3R1cmVJblBpY3R1cmU9InRydWUiJywgMSkKCiAgICBpZiBtb2RlID09ICJsYXVuY2hlciIgYW5kICJhbmRyb2lkLmludGVudC5jYXRlZ29yeS5IT01FIiBub3QgaW4geG1sOgogICAgICAgIHhtbCA9IHhtbC5yZXBsYWNlKAogICAgICAgICAgICAnPGNhdGVnb3J5IGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuY2F0ZWdvcnkuTEFVTkNIRVIiIC8+JywKICAgICAgICAgICAgJzxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIiAvPlxuICAgICAgICAgICAgICAgIDxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkhPTUUiIC8+XG4gICAgICAgICAgICAgICAgPGNhdGVnb3J5IGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuY2F0ZWdvcnkuREVGQVVMVCIgLz4nLAogICAgICAgICAgICAxCiAgICAgICAgKQoKICAgIGV4dHJhX2NvbXBvbmVudHMgPSAiIgogICAgaWYgIkZpbGVQcm92aWRlciIgbm90IGluIHhtbDoKICAgICAgICBleHRyYV9jb21wb25lbnRzICs9ICIiIgogICAgICAgIDxwcm92aWRlcgogICAgICAgICAgICBhbmRyb2lkOm5hbWU9ImFuZHJvaWR4LmNvcmUuY29udGVudC5GaWxlUHJvdmlkZXIiCiAgICAgICAgICAgIGFuZHJvaWQ6YXV0aG9yaXRpZXM9IiR7YXBwbGljYXRpb25JZH0uZmlsZXByb3ZpZGVyIgogICAgICAgICAgICBhbmRyb2lkOmV4cG9ydGVkPSJmYWxzZSIKICAgICAgICAgICAgYW5kcm9pZDpncmFudFVyaVBlcm1pc3Npb25zPSJ0cnVlIj4KICAgICAgICAgICAgPG1ldGEtZGF0YQogICAgICAgICAgICAgICAgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnN1cHBvcnQuRklMRV9QUk9WSURFUl9QQVRIUyIKICAgICAgICAgICAgICAgIGFuZHJvaWQ6cmVzb3VyY2U9IkB4bWwvZmlsZV9wYXRocyIgLz4KICAgICAgICA8L3Byb3ZpZGVyPiIiIgoKICAgIGlmIG1vZGUgPT0gImtleWJvYXJkIiBhbmQgIkhheWF0QXluYUtleWJvYXJkU2VydmljZSIgbm90IGluIHhtbDoKICAgICAgICBleHRyYV9jb21wb25lbnRzICs9ICIiIgogICAgICAgIDxzZXJ2aWNlCiAgICAgICAgICAgIGFuZHJvaWQ6bmFtZT0iLkhheWF0QXluYUtleWJvYXJkU2VydmljZSIKICAgICAgICAgICAgYW5kcm9pZDpsYWJlbD0iSGF5YXQgQXluYSBLbGF2eWUiCiAgICAgICAgICAgIGFuZHJvaWQ6cGVybWlzc2lvbj0iYW5kcm9pZC5wZXJtaXNzaW9uLkJJTkRfSU5QVVRfTUVUSE9EIgogICAgICAgICAgICBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIj4KICAgICAgICAgICAgPGludGVudC1maWx0ZXI+CiAgICAgICAgICAgICAgICA8YWN0aW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC52aWV3LklucHV0TWV0aG9kIiAvPgogICAgICAgICAgICA8L2ludGVudC1maWx0ZXI+CiAgICAgICAgICAgIDxtZXRhLWRhdGEKICAgICAgICAgICAgICAgIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC52aWV3LmltIgogICAgICAgICAgICAgICAgYW5kcm9pZDpyZXNvdXJjZT0iQHhtbC9tZXRob2QiIC8+CiAgICAgICAgPC9zZXJ2aWNlPiIiIgoKICAgIGlmIG1vZGUgPT0gIndhbGxwYXBlciIgYW5kICJIYXlhdEF5bmFXYWxscGFwZXJTZXJ2aWNlIiBub3QgaW4geG1sOgogICAgICAgIGV4dHJhX2NvbXBvbmVudHMgKz0gIiIiCiAgICAgICAgPHNlcnZpY2UKICAgICAgICAgICAgYW5kcm9pZDpuYW1lPSIuSGF5YXRBeW5hV2FsbHBhcGVyU2VydmljZSIKICAgICAgICAgICAgYW5kcm9pZDpsYWJlbD0iSGF5YXQgQXluYSBDYW5saSBEdXZhciBLYWdpZGkiCiAgICAgICAgICAgIGFuZHJvaWQ6cGVybWlzc2lvbj0iYW5kcm9pZC5wZXJtaXNzaW9uLkJJTkRfV0FMTFBBUEVSIgogICAgICAgICAgICBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIj4KICAgICAgICAgICAgPGludGVudC1maWx0ZXI+CiAgICAgICAgICAgICAgICA8YWN0aW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5zZXJ2aWNlLndhbGxwYXBlci5XYWxscGFwZXJTZXJ2aWNlIiAvPgogICAgICAgICAgICA8L2ludGVudC1maWx0ZXI+CiAgICAgICAgICAgIDxtZXRhLWRhdGEKICAgICAgICAgICAgICAgIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5zZXJ2aWNlLndhbGxwYXBlciIKICAgICAgICAgICAgICAgIGFuZHJvaWQ6cmVzb3VyY2U9IkB4bWwvd2FsbHBhcGVyIiAvPgogICAgICAgIDwvc2VydmljZT4iIiIKCiAgICBpZiBleHRyYV9jb21wb25lbnRzIGFuZCAiPC9hcHBsaWNhdGlvbj4iIGluIHhtbDoKICAgICAgICB4bWwgPSB4bWwucmVwbGFjZSgiPC9hcHBsaWNhdGlvbj4iLCBleHRyYV9jb21wb25lbnRzICsgIlxuICAgIDwvYXBwbGljYXRpb24+IiwgMSkKCiAgICB3aXRoIG9wZW4obWYsICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgICAgICBmLndyaXRlKHhtbCkKICAgIHByaW50KCJBbmRyb2lkTWFuaWZlc3QueG1sIGV2cmVuc2VsIG1vZCBpbGUgZ3VuY2VsbGVuZGk6IiwgbW9kZSkKCnhtbF9kaXIgPSAiYW5kcm9pZC9hcHAvc3JjL21haW4vcmVzL3htbCIKb3MubWFrZWRpcnMoeG1sX2RpciwgZXhpc3Rfb2s9VHJ1ZSkKd2l0aCBvcGVuKG9zLnBhdGguam9pbih4bWxfZGlyLCAiZmlsZV9wYXRocy54bWwiKSwgInciLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgZi53cml0ZSgiIiI8P3htbCB2ZXJzaW9uPSIxLjAiIGVuY29kaW5nPSJ1dGYtOCI/Pgo8cGF0aHMgeG1sbnM6YW5kcm9pZD0iaHR0cDovL3NjaGVtYXMuYW5kcm9pZC5jb20vYXBrL3Jlcy9hbmRyb2lkIj4KICAgIDxjYWNoZS1wYXRoIG5hbWU9Im15X2NhY2hlIiBwYXRoPSIuIiAvPgogICAgPGZpbGVzLXBhdGggbmFtZT0ibXlfZmlsZXMiIHBhdGg9Ii4iIC8+CiAgICA8ZXh0ZXJuYWwtcGF0aCBuYW1lPSJleHRlcm5hbF9maWxlcyIgcGF0aD0iLiIgLz4KICAgIDxleHRlcm5hbC1jYWNoZS1wYXRoIG5hbWU9ImV4dGVybmFsX2NhY2hlIiBwYXRoPSIuIiAvPgo8L3BhdGhzPiIiIikKCndpdGggb3Blbihvcy5wYXRoLmpvaW4oeG1sX2RpciwgIm1ldGhvZC54bWwiKSwgInciLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgZi53cml0ZSgiIiI8P3htbCB2ZXJzaW9uPSIxLjAiIGVuY29kaW5nPSJ1dGYtOCI/Pgo8aW5wdXQtbWV0aG9kIHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCIKICAgIGFuZHJvaWQ6c3VwcG9ydHNTd2l0Y2hpbmdUb05leHRJbnB1dE1ldGhvZD0idHJ1ZSIgLz4iIiIpCgp3aXRoIG9wZW4ob3MucGF0aC5qb2luKHhtbF9kaXIsICJ3YWxscGFwZXIueG1sIiksICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgIGYud3JpdGUoIiIiPD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHdhbGxwYXBlciB4bWxuczphbmRyb2lkPSJodHRwOi8vc2NoZW1hcy5hbmRyb2lkLmNvbS9hcGsvcmVzL2FuZHJvaWQiIC8+IiIiKQoKamF2YV9maWxlcyA9IGdsb2IuZ2xvYigiYW5kcm9pZC9hcHAvc3JjL21haW4vamF2YS8qKi9NYWluQWN0aXZpdHkuKiIsIHJlY3Vyc2l2ZT1UcnVlKQpmb3IgamYgaW4gamF2YV9maWxlczoKICAgIHdpdGggb3BlbihqZiwgInIiLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIGNvZGUgPSBmLnJlYWQoKQogICAgcGtnX21hdGNoID0gcmUuc2VhcmNoKHIncGFja2FnZVxzKyhbYS16QS1aMC05Xy5dKyknLCBjb2RlKQogICAgcGtnX25hbWUgPSBwa2dfbWF0Y2guZ3JvdXAoMSkgaWYgcGtnX21hdGNoIGVsc2UgImNvbS5oYXlhdGF5bmEuc3R1ZGlvYXBwIgogICAgcGtnX2RpciA9IG9zLnBhdGguZGlybmFtZShqZikKCiAgICBpZiBtb2RlID09ICJrZXlib2FyZCI6CiAgICAgICAgaW1lX2phdmEgPSBmIiIicGFja2FnZSB7cGtnX25hbWV9OwoKaW1wb3J0IGFuZHJvaWQuaW5wdXRtZXRob2RzZXJ2aWNlLklucHV0TWV0aG9kU2VydmljZTsKaW1wb3J0IGFuZHJvaWQudmlldy5WaWV3OwppbXBvcnQgYW5kcm9pZC52aWV3LmlucHV0bWV0aG9kLklucHV0Q29ubmVjdGlvbjsKaW1wb3J0IGFuZHJvaWQud2Via2l0LkphdmFzY3JpcHRJbnRlcmZhY2U7CmltcG9ydCBhbmRyb2lkLndlYmtpdC5XZWJTZXR0aW5nczsKaW1wb3J0IGFuZHJvaWQud2Via2l0LldlYlZpZXc7CgpwdWJsaWMgY2xhc3MgSGF5YXRBeW5hS2V5Ym9hcmRTZXJ2aWNlIGV4dGVuZHMgSW5wdXRNZXRob2RTZXJ2aWNlIHt7CiAgICBAT3ZlcnJpZGUKICAgIHB1YmxpYyBWaWV3IG9uQ3JlYXRlSW5wdXRWaWV3KCkge3sKICAgICAgICBXZWJWaWV3IHd2ID0gbmV3IFdlYlZpZXcodGhpcyk7CiAgICAgICAgV2ViU2V0dGluZ3Mgd3MgPSB3di5nZXRTZXR0aW5ncygpOwogICAgICAgIHdzLnNldEphdmFTY3JpcHRFbmFibGVkKHRydWUpOwogICAgICAgIHdzLnNldERvbVN0b3JhZ2VFbmFibGVkKHRydWUpOwogICAgICAgIHd2LmFkZEphdmFzY3JpcHRJbnRlcmZhY2UobmV3IE9iamVjdCgpIHt7CiAgICAgICAgICAgIEBKYXZhc2NyaXB0SW50ZXJmYWNlCiAgICAgICAgICAgIHB1YmxpYyB2b2lkIGNvbW1pdFRleHQoU3RyaW5nIHR4dCkge3sKICAgICAgICAgICAgICAgIElucHV0Q29ubmVjdGlvbiBpYyA9IGdldEN1cnJlbnRJbnB1dENvbm5lY3Rpb24oKTsKICAgICAgICAgICAgICAgIGlmIChpYyAhPSBudWxsICYmIHR4dCAhPSBudWxsKSBpYy5jb21taXRUZXh0KHR4dCwgMSk7CiAgICAgICAgICAgIH19CiAgICAgICAgICAgIEBKYXZhc2NyaXB0SW50ZXJmYWNlCiAgICAgICAgICAgIHB1YmxpYyB2b2lkIGRlbGV0ZUJhY2soKSB7ewogICAgICAgICAgICAgICAgSW5wdXRDb25uZWN0aW9uIGljID0gZ2V0Q3VycmVudElucHV0Q29ubmVjdGlvbigpOwogICAgICAgICAgICAgICAgaWYgKGljICE9IG51bGwpIGljLmRlbGV0ZVN1cnJvdW5kaW5nVGV4dCgxLCAwKTsKICAgICAgICAgICAgfX0KICAgICAgICB9fSwgIkhheWF0QXluYUlNRSIpOwogICAgICAgIHd2LmxvYWRVcmwoImZpbGU6Ly8vYW5kcm9pZF9hc3NldC9wdWJsaWMvaW5kZXguaHRtbCIpOwogICAgICAgIHJldHVybiB3djsKICAgIH19Cn19CiIiIgogICAgICAgIHdpdGggb3Blbihvcy5wYXRoLmpvaW4ocGtnX2RpciwgIkhheWF0QXluYUtleWJvYXJkU2VydmljZS5qYXZhIiksICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgICAgICAgICAgZi53cml0ZShpbWVfamF2YSkKCiAgICBpZiBtb2RlID09ICJ3YWxscGFwZXIiOgogICAgICAgIHdwX2phdmEgPSBmIiIicGFja2FnZSB7cGtnX25hbWV9OwoKaW1wb3J0IGFuZHJvaWQuc2VydmljZS53YWxscGFwZXIuV2FsbHBhcGVyU2VydmljZTsKaW1wb3J0IGFuZHJvaWQudmlldy5TdXJmYWNlSG9sZGVyOwppbXBvcnQgYW5kcm9pZC53ZWJraXQuV2ViVmlldzsKCnB1YmxpYyBjbGFzcyBIYXlhdEF5bmFXYWxscGFwZXJTZXJ2aWNlIGV4dGVuZHMgV2FsbHBhcGVyU2VydmljZSB7ewogICAgQE92ZXJyaWRlCiAgICBwdWJsaWMgRW5naW5lIG9uQ3JlYXRlRW5naW5lKCkge3sKICAgICAgICByZXR1cm4gbmV3IEVuZ2luZSgpIHt7CiAgICAgICAgICAgIEBPdmVycmlkZQogICAgICAgICAgICBwdWJsaWMgdm9pZCBvblN1cmZhY2VDcmVhdGVkKFN1cmZhY2VIb2xkZXIgaG9sZGVyKSB7ewogICAgICAgICAgICAgICAgc3VwZXIub25TdXJmYWNlQ3JlYXRlZChob2xkZXIpOwogICAgICAgICAgICB9fQogICAgICAgIH19OwogICAgfX0KfX0KIiIiCiAgICAgICAgd2l0aCBvcGVuKG9zLnBhdGguam9pbihwa2dfZGlyLCAiSGF5YXRBeW5hV2FsbHBhcGVyU2VydmljZS5qYXZhIiksICJ3IiwgZW5jb2Rpbmc9InV0Zi04IikgYXMgZjoKICAgICAgICAgICAgZi53cml0ZSh3cF9qYXZhKQoKICAgIGlmIGpmLmVuZHN3aXRoKCIuamF2YSIpOgogICAgICAgIG5ld19qYXZhID0gZiIiInBhY2thZ2Uge3BrZ19uYW1lfTsKCmltcG9ydCBhbmRyb2lkLmFwcC5BY3Rpdml0eTsKaW1wb3J0IGFuZHJvaWQuY29udGVudC5JbnRlbnQ7CmltcG9ydCBhbmRyb2lkLm5ldC5Vcmk7CmltcG9ydCBhbmRyb2lkLm9zLkJ1bmRsZTsKaW1wb3J0IGFuZHJvaWQub3MuRW52aXJvbm1lbnQ7CmltcG9ydCBhbmRyb2lkLnV0aWwuQmFzZTY0OwppbXBvcnQgYW5kcm9pZC52aWV3LldpbmRvd01hbmFnZXI7CmltcG9ydCBhbmRyb2lkLndlYmtpdC5Eb3dubG9hZExpc3RlbmVyOwppbXBvcnQgYW5kcm9pZC53ZWJraXQuSmF2YXNjcmlwdEludGVyZmFjZTsKaW1wb3J0IGFuZHJvaWQud2Via2l0LlVSTFV0aWw7CmltcG9ydCBhbmRyb2lkLndlYmtpdC5XZWJTZXR0aW5nczsKaW1wb3J0IGFuZHJvaWQud2Via2l0LldlYlZpZXc7CmltcG9ydCBhbmRyb2lkLndpZGdldC5Ub2FzdDsKaW1wb3J0IGFuZHJvaWR4LmNvcmUuY29udGVudC5GaWxlUHJvdmlkZXI7CmltcG9ydCBjb20uZ2V0Y2FwYWNpdG9yLkJyaWRnZUFjdGl2aXR5OwppbXBvcnQgamF2YS5pby5GaWxlOwppbXBvcnQgamF2YS5pby5GaWxlT3V0cHV0U3RyZWFtOwppbXBvcnQgamF2YS5pby5PdXRwdXRTdHJlYW07CgpwdWJsaWMgY2xhc3MgTWFpbkFjdGl2aXR5IGV4dGVuZHMgQnJpZGdlQWN0aXZpdHkge3sKICAgIHByaXZhdGUgYnl0ZVtdIHBlbmRpbmdTYXZlQnl0ZXMgPSBudWxsOwogICAgcHJpdmF0ZSBzdGF0aWMgZmluYWwgaW50IFJFUV9DUkVBVEVfRE9DID0gOTQwMTsKICAgIHByaXZhdGUgbG9uZyBsYXN0QmFja1ByZXNzVGltZSA9IDA7CgogICAgQE92ZXJyaWRlCiAgICBwdWJsaWMgdm9pZCBvbkNyZWF0ZShCdW5kbGUgc2F2ZWRJbnN0YW5jZVN0YXRlKSB7ewogICAgICAgIHN1cGVyLm9uQ3JlYXRlKHNhdmVkSW5zdGFuY2VTdGF0ZSk7CiAgICAgICAgZ2V0V2luZG93KCkuYWRkRmxhZ3MoV2luZG93TWFuYWdlci5MYXlvdXRQYXJhbXMuRkxBR19LRUVQX1NDUkVFTl9PTik7CiAgICAgICAgdHJ5IHt7CiAgICAgICAgICAgIFdlYlZpZXcgd3YgPSB0aGlzLmJyaWRnZS5nZXRXZWJWaWV3KCk7CiAgICAgICAgICAgIFdlYlNldHRpbmdzIHdzID0gd3YuZ2V0U2V0dGluZ3MoKTsKICAgICAgICAgICAgd3Muc2V0SmF2YVNjcmlwdEVuYWJsZWQodHJ1ZSk7CiAgICAgICAgICAgIHdzLnNldERvbVN0b3JhZ2VFbmFibGVkKHRydWUpOwogICAgICAgICAgICB3cy5zZXRBbGxvd0ZpbGVBY2Nlc3ModHJ1ZSk7CiAgICAgICAgICAgIHdzLnNldEFsbG93Q29udGVudEFjY2Vzcyh0cnVlKTsKICAgICAgICAgICAgd3Muc2V0TWVkaWFQbGF5YmFja1JlcXVpcmVzVXNlckdlc3R1cmUoZmFsc2UpOwoKICAgICAgICAgICAgd3YuYWRkSmF2YXNjcmlwdEludGVyZmFjZShuZXcgSGF5YXRBeW5hQnJpZGdlKCksICJIYXlhdEF5bmFCcmlkZ2UiKTsKCiAgICAgICAgICAgIHd2LnNldERvd25sb2FkTGlzdGVuZXIobmV3IERvd25sb2FkTGlzdGVuZXIoKSB7ewogICAgICAgICAgICAgICAgQE92ZXJyaWRlCiAgICAgICAgICAgICAgICBwdWJsaWMgdm9pZCBvbkRvd25sb2FkU3RhcnQoU3RyaW5nIHVybCwgU3RyaW5nIHVzZXJBZ2VudCwgU3RyaW5nIGNvbnRlbnREaXNwb3NpdGlvbiwgU3RyaW5nIG1pbWV0eXBlLCBsb25nIGNvbnRlbnRMZW5ndGgpIHt7CiAgICAgICAgICAgICAgICAgICAgU3RyaW5nIGZpbGVOYW1lID0gVVJMVXRpbC5ndWVzc0ZpbGVOYW1lKHVybCwgY29udGVudERpc3Bvc2l0aW9uLCBtaW1ldHlwZSk7CiAgICAgICAgICAgICAgICAgICAgaWYgKHVybCAhPSBudWxsICYmIHVybC5zdGFydHNXaXRoKCJkYXRhOiIpKSB7ewogICAgICAgICAgICAgICAgICAgICAgICBpbnQgY29tbWEgPSB1cmwuaW5kZXhPZigiLCIpOwogICAgICAgICAgICAgICAgICAgICAgICBpZiAoY29tbWEgPiAwKSB7ewogICAgICAgICAgICAgICAgICAgICAgICAgICAgU3RyaW5nIGI2NCA9IHVybC5zdWJzdHJpbmcoY29tbWEgKyAxKTsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIG5ldyBIYXlhdEF5bmFCcmlkZ2UoKS5zYXZlQmFzZTY0KGI2NCwgZmlsZU5hbWUsIG1pbWV0eXBlKTsKICAgICAgICAgICAgICAgICAgICAgICAgfX0KICAgICAgICAgICAgICAgICAgICB9fSBlbHNlIGlmICh1cmwgIT0gbnVsbCAmJiB1cmwuc3RhcnRzV2l0aCgiYmxvYjoiKSkge3sKICAgICAgICAgICAgICAgICAgICAgICAgU3RyaW5nIGpzID0gIihhc3luYyBmdW5jdGlvbigpe3t0cnl7e2NvbnN0IHI9YXdhaXQgZmV0Y2goJyIgKyB1cmwgKyAiJyk7Y29uc3QgYj1hd2FpdCByLmJsb2IoKTtjb25zdCBmcj1uZXcgRmlsZVJlYWRlcigpO2ZyLm9ubG9hZD1mdW5jdGlvbigpe3tjb25zdCBkPWZyLnJlc3VsdC5zcGxpdCgnLCcpWzFdO3dpbmRvdy5IYXlhdEF5bmFCcmlkZ2Uuc2F2ZUJhc2U2NChkLCciICsgZmlsZU5hbWUgKyAiJywnIiArIG1pbWV0eXBlICsgIicpO319O2ZyLnJlYWRBc0RhdGFVUkwoYik7fX1jYXRjaChlKXt7fX19fSkoKTsiOwogICAgICAgICAgICAgICAgICAgICAgICB3di5ldmFsdWF0ZUphdmFzY3JpcHQoanMsIG51bGwpOwogICAgICAgICAgICAgICAgICAgIH19IGVsc2Uge3sKICAgICAgICAgICAgICAgICAgICAgICAgSW50ZW50IGkgPSBuZXcgSW50ZW50KEludGVudC5BQ1RJT05fVklFVywgVXJpLnBhcnNlKHVybCkpOwogICAgICAgICAgICAgICAgICAgICAgICBzdGFydEFjdGl2aXR5KGkpOwogICAgICAgICAgICAgICAgICAgIH19CiAgICAgICAgICAgICAgICB9fQogICAgICAgICAgICB9fSk7CiAgICAgICAgfX0gY2F0Y2ggKEV4Y2VwdGlvbiBlKSB7ewogICAgICAgICAgICBlLnByaW50U3RhY2tUcmFjZSgpOwogICAgICAgIH19CiAgICB9fQoKICAgIEBPdmVycmlkZQogICAgcHVibGljIHZvaWQgb25CYWNrUHJlc3NlZCgpIHt7CiAgICAgICAgdHJ5IHt7CiAgICAgICAgICAgIFdlYlZpZXcgd3YgPSB0aGlzLmJyaWRnZS5nZXRXZWJWaWV3KCk7CiAgICAgICAgICAgIGlmICh3diAhPSBudWxsKSB7ewogICAgICAgICAgICAgICAgU3RyaW5nIGNoZWNrSnMgPSAiKGZ1bmN0aW9uKCl7e3RyeXt7aWYodHlwZW9mIHdpbmRvdy5fX2hhSGFuZGxlQmFjaz09PSdmdW5jdGlvbicmJndpbmRvdy5fX2hhSGFuZGxlQmFjaygpKXJldHVybiAnSEFORExFRCc7dmFyIGZzPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdoYUN1c3RvbUZzT3ZlcmxheScpO2lmKGZzJiZmcy5zdHlsZS5kaXNwbGF5PT09J2Jsb2NrJyl7e2ZzLnN0eWxlLmRpc3BsYXk9J25vbmUnO3ZhciBmcj1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnaGFDdXN0b21Gc0ZyYW1lJyk7aWYoZnIpZnIuc3JjZG9jPScnO3JldHVybiAnSEFORExFRCc7fX12YXIgbW9kYWxzPWRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy5tb2RhbC5vcGVuLC5tb2RhbFtzdHlsZSo9XFwiZmxleFxcIl0sLm1vZGFsW3N0eWxlKj1cXCJibG9ja1xcIl0nKTtmb3IodmFyIGk9bW9kYWxzLmxlbmd0aC0xO2k+PTA7aS0tKXt7bW9kYWxzW2ldLmNsYXNzTGlzdC5yZW1vdmUoJ29wZW4nKTttb2RhbHNbaV0uc3R5bGUuZGlzcGxheT0nbm9uZSc7cmV0dXJuICdIQU5ETEVEJzt9fXJldHVybiAnTk9ORSc7fX1jYXRjaChlKXt7cmV0dXJuICdOT05FJzt9fX19KSgpOyI7CiAgICAgICAgICAgICAgICB3di5ldmFsdWF0ZUphdmFzY3JpcHQoY2hlY2tKcywgdmFsdWUgLT4ge3sKICAgICAgICAgICAgICAgICAgICBpZiAodmFsdWUgIT0gbnVsbCAmJiB2YWx1ZS5jb250YWlucygiSEFORExFRCIpKSB7ewogICAgICAgICAgICAgICAgICAgICAgICByZXR1cm47CiAgICAgICAgICAgICAgICAgICAgfX0KICAgICAgICAgICAgICAgICAgICBydW5PblVpVGhyZWFkKCgpIC0+IGhhbmRsZUFwcEV4aXRDb25maXJtKCkpOwogICAgICAgICAgICAgICAgfX0pOwogICAgICAgICAgICAgICAgcmV0dXJuOwogICAgICAgICAgICB9fQogICAgICAgIH19IGNhdGNoIChFeGNlcHRpb24gZSkge3t9fQogICAgICAgIGhhbmRsZUFwcEV4aXRDb25maXJtKCk7CiAgICB9fQoKICAgIHByaXZhdGUgdm9pZCBoYW5kbGVBcHBFeGl0Q29uZmlybSgpIHt7CiAgICAgICAgbG9uZyBub3cgPSBTeXN0ZW0uY3VycmVudFRpbWVNaWxsaXMoKTsKICAgICAgICBpZiAobm93IC0gbGFzdEJhY2tQcmVzc1RpbWUgPCAyMDAwKSB7ewogICAgICAgICAgICBmaW5pc2goKTsKICAgICAgICB9fSBlbHNlIHt7CiAgICAgICAgICAgIGxhc3RCYWNrUHJlc3NUaW1lID0gbm93OwogICAgICAgICAgICBUb2FzdC5tYWtlVGV4dCh0aGlzLCAiVXlndWxhbWFkYW4gY2lrbWFrIGljaW4gdGVrcmFyIEdlcmkgdHVzdW5hIGJhcyBrYW5raSEiLCBUb2FzdC5MRU5HVEhfU0hPUlQpLnNob3coKTsKICAgICAgICB9fQogICAgfX0KCiAgICBAT3ZlcnJpZGUKICAgIHByb3RlY3RlZCB2b2lkIG9uQWN0aXZpdHlSZXN1bHQoaW50IHJlcXVlc3RDb2RlLCBpbnQgcmVzdWx0Q29kZSwgSW50ZW50IGRhdGEpIHt7CiAgICAgICAgc3VwZXIub25BY3Rpdml0eVJlc3VsdChyZXF1ZXN0Q29kZSwgcmVzdWx0Q29kZSwgZGF0YSk7CiAgICAgICAgaWYgKHJlcXVlc3RDb2RlID09IFJFUV9DUkVBVEVfRE9DICYmIHJlc3VsdENvZGUgPT0gQWN0aXZpdHkuUkVTVUxUX09LICYmIGRhdGEgIT0gbnVsbCAmJiBkYXRhLmdldERhdGEoKSAhPSBudWxsKSB7ewogICAgICAgICAgICB0cnkge3sKICAgICAgICAgICAgICAgIGlmIChwZW5kaW5nU2F2ZUJ5dGVzICE9IG51bGwpIHt7CiAgICAgICAgICAgICAgICAgICAgT3V0cHV0U3RyZWFtIG9zID0gZ2V0Q29udGVudFJlc29sdmVyKCkub3Blbk91dHB1dFN0cmVhbShkYXRhLmdldERhdGEoKSk7CiAgICAgICAgICAgICAgICAgICAgaWYgKG9zICE9IG51bGwpIHt7CiAgICAgICAgICAgICAgICAgICAgICAgIG9zLndyaXRlKHBlbmRpbmdTYXZlQnl0ZXMpOwogICAgICAgICAgICAgICAgICAgICAgICBvcy5jbG9zZSgpOwogICAgICAgICAgICAgICAgICAgICAgICBUb2FzdC5tYWtlVGV4dCh0aGlzLCAiU2VjaWxlbiBrbGFzb3JlIGtheWRlZGlsZGkhIiwgVG9hc3QuTEVOR1RIX0xPTkcpLnNob3coKTsKICAgICAgICAgICAgICAgICAgICB9fQogICAgICAgICAgICAgICAgfX0KICAgICAgICAgICAgfX0gY2F0Y2ggKEV4Y2VwdGlvbiBlKSB7ewogICAgICAgICAgICAgICAgVG9hc3QubWFrZVRleHQodGhpcywgIktheWRldG1lIGhhdGFzaTogIiArIGUuZ2V0TWVzc2FnZSgpLCBUb2FzdC5MRU5HVEhfTE9ORykuc2hvdygpOwogICAgICAgICAgICB9fQogICAgICAgIH19CiAgICB9fQoKICAgIHB1YmxpYyBjbGFzcyBIYXlhdEF5bmFCcmlkZ2Uge3sKICAgICAgICBASmF2YXNjcmlwdEludGVyZmFjZQogICAgICAgIHB1YmxpYyB2b2lkIHNhdmVCYXNlNjQoU3RyaW5nIGJhc2U2NERhdGEsIFN0cmluZyBmaWxlTmFtZSwgU3RyaW5nIG1pbWVUeXBlKSB7ewogICAgICAgICAgICB0cnkge3sKICAgICAgICAgICAgICAgIGJ5dGVbXSBieXRlcyA9IEJhc2U2NC5kZWNvZGUoYmFzZTY0RGF0YSwgQmFzZTY0LkRFRkFVTFQpOwogICAgICAgICAgICAgICAgRmlsZSBkaXIgPSBFbnZpcm9ubWVudC5nZXRFeHRlcm5hbFN0b3JhZ2VQdWJsaWNEaXJlY3RvcnkoRW52aXJvbm1lbnQuRElSRUNUT1JZX0RPV05MT0FEUyk7CiAgICAgICAgICAgICAgICBpZiAoIWRpci5leGlzdHMoKSkgZGlyLm1rZGlycygpOwogICAgICAgICAgICAgICAgRmlsZSBvdXQgPSBuZXcgRmlsZShkaXIsIGZpbGVOYW1lKTsKICAgICAgICAgICAgICAgIEZpbGVPdXRwdXRTdHJlYW0gZm9zID0gbmV3IEZpbGVPdXRwdXRTdHJlYW0ob3V0KTsKICAgICAgICAgICAgICAgIGZvcy53cml0ZShieXRlcyk7CiAgICAgICAgICAgICAgICBmb3MuY2xvc2UoKTsKICAgICAgICAgICAgICAgIHJ1bk9uVWlUaHJlYWQoKCkgLT4gVG9hc3QubWFrZVRleHQoTWFpbkFjdGl2aXR5LnRoaXMsICJEb3dubG9hZCBrbGFzb3J1bmUgaW5kaXJpbGRpOiAiICsgZmlsZU5hbWUsIFRvYXN0LkxFTkdUSF9MT05HKS5zaG93KCkpOwogICAgICAgICAgICB9fSBjYXRjaCAoRXhjZXB0aW9uIGUpIHt7CiAgICAgICAgICAgICAgICBydW5PblVpVGhyZWFkKCgpIC0+IFRvYXN0Lm1ha2VUZXh0KE1haW5BY3Rpdml0eS50aGlzLCAiSW5kaXJtZSBoYXRhc2k6ICIgKyBlLmdldE1lc3NhZ2UoKSwgVG9hc3QuTEVOR1RIX0xPTkcpLnNob3coKSk7CiAgICAgICAgICAgIH19CiAgICAgICAgfX0KCiAgICAgICAgQEphdmFzY3JpcHRJbnRlcmZhY2UKICAgICAgICBwdWJsaWMgdm9pZCBzYXZlV2l0aFBpY2tlcihTdHJpbmcgYmFzZTY0RGF0YSwgU3RyaW5nIGZpbGVOYW1lLCBTdHJpbmcgbWltZVR5cGUpIHt7CiAgICAgICAgICAgIHRyeSB7ewogICAgICAgICAgICAgICAgcGVuZGluZ1NhdmVCeXRlcyA9IEJhc2U2NC5kZWNvZGUoYmFzZTY0RGF0YSwgQmFzZTY0LkRFRkFVTFQpOwogICAgICAgICAgICAgICAgSW50ZW50IGludGVudCA9IG5ldyBJbnRlbnQoSW50ZW50LkFDVElPTl9DUkVBVEVfRE9DVU1FTlQpOwogICAgICAgICAgICAgICAgaW50ZW50LmFkZENhdGVnb3J5KEludGVudC5DQVRFR09SWV9PUEVOQUJMRSk7CiAgICAgICAgICAgICAgICBpbnRlbnQuc2V0VHlwZShtaW1lVHlwZSAhPSBudWxsICYmICFtaW1lVHlwZS5pc0VtcHR5KCkgPyBtaW1lVHlwZSA6ICIqLyoiKTsKICAgICAgICAgICAgICAgIGludGVudC5wdXRFeHRyYShJbnRlbnQuRVhUUkFfVElUTEUsIGZpbGVOYW1lKTsKICAgICAgICAgICAgICAgIHN0YXJ0QWN0aXZpdHlGb3JSZXN1bHQoaW50ZW50LCBSRVFfQ1JFQVRFX0RPQyk7CiAgICAgICAgICAgIH19IGNhdGNoIChFeGNlcHRpb24gZSkge3sKICAgICAgICAgICAgICAgIHNhdmVCYXNlNjQoYmFzZTY0RGF0YSwgZmlsZU5hbWUsIG1pbWVUeXBlKTsKICAgICAgICAgICAgfX0KICAgICAgICB9fQoKICAgICAgICBASmF2YXNjcmlwdEludGVyZmFjZQogICAgICAgIHB1YmxpYyB2b2lkIHNoYXJlRmlsZShTdHJpbmcgYmFzZTY0RGF0YSwgU3RyaW5nIGZpbGVOYW1lLCBTdHJpbmcgbWltZVR5cGUpIHt7CiAgICAgICAgICAgIHRyeSB7ewogICAgICAgICAgICAgICAgYnl0ZVtdIGJ5dGVzID0gQmFzZTY0LmRlY29kZShiYXNlNjREYXRhLCBCYXNlNjQuREVGQVVMVCk7CiAgICAgICAgICAgICAgICBGaWxlIGNhY2hlRGlyID0gbmV3IEZpbGUoZ2V0Q2FjaGVEaXIoKSwgInNoYXJlIik7CiAgICAgICAgICAgICAgICBpZiAoIWNhY2hlRGlyLmV4aXN0cygpKSBjYWNoZURpci5ta2RpcnMoKTsKICAgICAgICAgICAgICAgIEZpbGUgb3V0ID0gbmV3IEZpbGUoY2FjaGVEaXIsIGZpbGVOYW1lKTsKICAgICAgICAgICAgICAgIEZpbGVPdXRwdXRTdHJlYW0gZm9zID0gbmV3IEZpbGVPdXRwdXRTdHJlYW0ob3V0KTsKICAgICAgICAgICAgICAgIGZvcy53cml0ZShieXRlcyk7CiAgICAgICAgICAgICAgICBmb3MuY2xvc2UoKTsKICAgICAgICAgICAgICAgIFVyaSB1cmkgPSBGaWxlUHJvdmlkZXIuZ2V0VXJpRm9yRmlsZShNYWluQWN0aXZpdHkudGhpcywgZ2V0UGFja2FnZU5hbWUoKSArICIuZmlsZXByb3ZpZGVyIiwgb3V0KTsKICAgICAgICAgICAgICAgIEludGVudCBpbnRlbnQgPSBuZXcgSW50ZW50KEludGVudC5BQ1RJT05fU0VORCk7CiAgICAgICAgICAgICAgICBpbnRlbnQuc2V0VHlwZShtaW1lVHlwZSAhPSBudWxsICYmICFtaW1lVHlwZS5pc0VtcHR5KCkgPyBtaW1lVHlwZSA6ICIqLyoiKTsKICAgICAgICAgICAgICAgIGludGVudC5wdXRFeHRyYShJbnRlbnQuRVhUUkFfU1RSRUFNLCB1cmkpOwogICAgICAgICAgICAgICAgaW50ZW50LmFkZEZsYWdzKEludGVudC5GTEFHX0dSQU5UX1JFQURfVVJJX1BFUk1JU1NJT04pOwogICAgICAgICAgICAgICAgc3RhcnRBY3Rpdml0eShJbnRlbnQuY3JlYXRlQ2hvb3NlcihpbnRlbnQsICJEb3N5YXlpIFBheWxhcyAvIEtheWRldCIpKTsKICAgICAgICAgICAgfX0gY2F0Y2ggKEV4Y2VwdGlvbiBlKSB7ewogICAgICAgICAgICAgICAgcnVuT25VaVRocmVhZCgoKSAtPiBUb2FzdC5tYWtlVGV4dChNYWluQWN0aXZpdHkudGhpcywgIlBheWxhc2ltIGhhdGFzaTogIiArIGUuZ2V0TWVzc2FnZSgpLCBUb2FzdC5MRU5HVEhfTE9ORykuc2hvdygpKTsKICAgICAgICAgICAgfX0KICAgICAgICB9fQogICAgfX0KfX0KIiIiCiAgICAgICAgd2l0aCBvcGVuKGpmLCAidyIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgICAgIGYud3JpdGUobmV3X2phdmEpCiAgICAgICAgcHJpbnQoIk1haW5BY3Rpdml0eS5qYXZhIEV2cmVuc2VsIFppcmggKyBHZXJpIFR1c3UgaWxlIGd1bmNlbGxlbmRpLiIpCgpncmFkbGVfZmlsZXMgPSBnbG9iLmdsb2IoImFuZHJvaWQvYXBwL2J1aWxkLmdyYWRsZSoiKQpmb3IgZ2YgaW4gZ3JhZGxlX2ZpbGVzOgogICAgd2l0aCBvcGVuKGdmLCAiciIsIGVuY29kaW5nPSJ1dGYtOCIpIGFzIGY6CiAgICAgICAgZ3R4dCA9IGYucmVhZCgpCiAgICBndHh0ID0gcmUuc3ViKHIndmVyc2lvbkNvZGVccytcZCsnLCBmJ3ZlcnNpb25Db2RlIHt2ZXJfY29kZX0nLCBndHh0KQogICAgZ3R4dCA9IHJlLnN1YihyJ3ZlcnNpb25OYW1lXHMrIlteIl0rIicsIGYndmVyc2lvbk5hbWUgInt2ZXJfbmFtZX0iJywgZ3R4dCkKICAgIHdpdGggb3BlbihnZiwgInciLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgIGYud3JpdGUoZ3R4dCkK";
-  let currentHtml = "";
-  let iconBase64 = "";
+let rawHtmlContent = "";
+let iconBase64 = "";
+let lastZipBytes = null;
+let lastZipFileName = "HayatAyna_Paketi.zip";
+let pendingSave = null;
+let backPressTime = 0;
 
-  // 50 Bolmeli Komuta Merkezi Doldurma
-  (function initCmdCenter() {
-    const grid = document.getElementById("cmdGrid");
-    const presetCommands = [
-      { label: "1. Oyun / Uygulama Modu", fn: () => { setQuickMode("standard"); } },
-      { label: "2. Launcher (Ana Ekran) Modu", fn: () => { setQuickMode("launcher"); } },
-      { label: "3. Sistem Klavyesi (IME) Modu", fn: () => { setQuickMode("keyboard"); } },
-      { label: "4. Canlı Duvar Kağıdı Modu", fn: () => { setQuickMode("wallpaper"); } },
-      { label: "5. Tam Ekran Önizle", fn: () => { toggleCmdDrawer(); openCustomFs(); } },
-      { label: "6. Temiz .HTML İndir", fn: () => { toggleCmdDrawer(); downloadCleanHtml(); } },
-      { label: "7. APK Üretim Sekmesi", fn: () => { toggleCmdDrawer(); switchTab(2); } },
-      { label: "8. GitHub Ayarları", fn: () => { toggleCmdDrawer(); switchTab(3); } }
-    ];
-    for (let i = 0; i < 50; i++) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "cmd-slot" + (i < presetCommands.length ? " active-slot" : "");
-      if (i < presetCommands.length) {
-        btn.textContent = presetCommands[i].label;
-        btn.onclick = presetCommands[i].fn;
-      } else {
-        btn.textContent = (i + 1) + ". Boş Komut Slotu";
-        btn.onclick = () => alert("Slot " + (i + 1) + " gelecek yeni özellikler için hazır kanki!");
-      }
-      grid.appendChild(btn);
-    }
-  })();
+function log(msg){
+  const el = document.getElementById("buildLog");
+  el.textContent += "\n" + msg;
+  el.scrollTop = el.scrollHeight;
+}
 
-  function toggleCmdDrawer() {
-    document.getElementById("cmdDrawer").classList.toggle("open");
-  }
-
-  function setQuickMode(m) {
-    document.getElementById("appMode").value = m;
-    onModeChange();
-    toggleCmdDrawer();
-    switchTab(2);
-  }
-
-  function onModeChange() {
-    const m = document.getElementById("appMode").value;
-    const chk = document.getElementById("chkSplash");
-    if (m === "keyboard") {
-      chk.checked = false;
-    } else {
-      chk.checked = true;
-    }
-  }
-
-  // Telefon Geri Tusu Kancasi
-  window.__haHandleBack = function() {
-    const dr = document.getElementById("cmdDrawer");
-    if (dr && dr.classList.contains("open")) {
-      dr.classList.remove("open");
-      return true;
-    }
-    const fs = document.getElementById("haCustomFsOverlay");
-    if (fs && fs.style.display === "block") {
-      closeCustomFs();
-      return true;
-    }
-    return false;
-  };
-
-  function switchTab(n) {
-    for (let i = 1; i <= 3; i++) {
-      document.getElementById("tabBtn" + i).classList.toggle("active", i === n);
-      document.getElementById("panel" + i).classList.toggle("active", i === n);
-    }
-  }
-
-  window.addEventListener("DOMContentLoaded", function() {
-    try {
-      document.getElementById("ghUser").value = localStorage.getItem("ha_gh_user") || "";
-      document.getElementById("ghRepo").value = localStorage.getItem("ha_gh_repo") || "";
-      document.getElementById("ghToken").value = localStorage.getItem("ha_gh_token") || "";
-    } catch (e) {}
+function swTab(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById("t"+i).classList.toggle("active", i===n);
+    document.getElementById("p"+i).classList.toggle("active", i===n);
   });
+}
 
-  function saveGhSettings() {
-    try {
-      const u = document.getElementById("ghUser").value.trim().replace(/\s+/g, "");
-      const r = document.getElementById("ghRepo").value.trim().replace(/\s+/g, "-");
-      const t = document.getElementById("ghToken").value.trim();
-      document.getElementById("ghUser").value = u;
-      document.getElementById("ghRepo").value = r;
-      localStorage.setItem("ha_gh_user", u);
-      localStorage.setItem("ha_gh_repo", r);
-      localStorage.setItem("ha_gh_token", t);
-      alert("✅ GitHub ayarları temizlenip kaydedildi kanki!");
-    } catch (e) {
-      alert("Kayıt hatası: " + e.message);
-    }
-  }
-
-  document.getElementById("sourceFile").addEventListener("change", async function(e) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    document.getElementById("selectedFileName").textContent = file.name + " (" + (file.size / 1024).toFixed(1) + " KB)";
-    const baseName = file.name.replace(/\.(txt|html|htm)$/i, "") + ".html";
-    document.getElementById("outHtmlName").value = baseName;
-
-    try {
-      currentHtml = await file.text();
-    } catch (err) {
-      currentHtml = await new Promise((res) => {
-        const r = new FileReader();
-        r.onload = () => res(r.result || "");
-        r.readAsText(file, "UTF-8");
-      });
-    }
-
-    document.getElementById("codeEditor").value = currentHtml;
-    document.getElementById("btnPreview").disabled = false;
-    document.getElementById("btnEdit").disabled = false;
-    document.getElementById("btnFullScreen").disabled = false;
-    document.getElementById("btnDownloadHtml").disabled = false;
+function openCmd(){ document.getElementById("cmdModal").classList.add("open"); }
+function closeCmd(){ document.getElementById("cmdModal").classList.remove("open"); }
+function swCmdTab(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById("ct"+i).classList.toggle("active", i===n);
+    document.getElementById("cp"+i).classList.toggle("active", i===n);
   });
+}
 
-  document.getElementById("iconFile").addEventListener("change", function(e) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    document.getElementById("iconFileLabel").textContent = "✅ Logo Seçildi: " + file.name;
-    const r = new FileReader();
-    r.onload = function() {
-      const res = r.result || "";
-      iconBase64 = res.includes(",") ? res.split(",")[1] : "";
-    };
-    r.readAsDataURL(file);
-  });
+function setBgTheme(bg, card, text){
+  document.documentElement.style.setProperty("--bg", bg);
+  document.documentElement.style.setProperty("--card", card);
+  document.documentElement.style.setProperty("--text", text);
+  localStorage.setItem("ha_theme_bg", JSON.stringify({bg,card,text}));
+}
+function setBtnColor(col){
+  const target = document.getElementById("btnTarget").value;
+  document.documentElement.style.setProperty(target, col);
+  const saved = JSON.parse(localStorage.getItem("ha_theme_btns") || "{}");
+  saved[target] = col;
+  localStorage.setItem("ha_theme_btns", JSON.stringify(saved));
+}
+function resetTheme(){
+  localStorage.removeItem("ha_theme_bg");
+  localStorage.removeItem("ha_theme_btns");
+  setBgTheme("#f1f5f9","#ffffff","#0f172a");
+  document.documentElement.style.setProperty("--primary", "#1d4ed8");
+  document.documentElement.style.setProperty("--save", "#16a34a");
+  document.documentElement.style.setProperty("--menu", "#1d4ed8");
+}
+(function loadTheme(){
+  try{
+    const b = JSON.parse(localStorage.getItem("ha_theme_bg"));
+    if(b) setBgTheme(b.bg, b.card, b.text);
+    const btns = JSON.parse(localStorage.getItem("ha_theme_btns"));
+    if(btns) Object.keys(btns).forEach(k=>document.documentElement.style.setProperty(k, btns[k]));
+  }catch(e){}
+})();
 
-  function syncEditorCode() {
-    currentHtml = document.getElementById("codeEditor").value;
-  }
+function onSrcPick(inp){
+  const f = inp.files[0];
+  if(!f) return;
+  document.getElementById("srcName").textContent = "✅ " + f.name + " (" + (f.size/1024).toFixed(1) + " KB)";
+  const base = f.name.replace(/\.(txt|html|htm)$/i, "");
+  document.getElementById("outHtmlName").value = base + ".html";
+  const r = new FileReader();
+  r.onload = e => { rawHtmlContent = e.target.result; };
+  r.readAsText(f, "UTF-8");
+}
 
-  function toggleInlinePreview() {
-    const wrap = document.getElementById("inlinePreviewWrap");
-    const fr = document.getElementById("inlinePreviewFrame");
-    if (wrap.style.display === "block") {
-      wrap.style.display = "none";
-      fr.srcdoc = "";
-    } else {
-      fr.srcdoc = currentHtml;
-      wrap.style.display = "block";
-    }
-  }
+function togglePreview(){
+  if(!rawHtmlContent){ alert("Önce 1. kutudan bir .txt veya .html dosyası seç kankim!"); return; }
+  const box = document.getElementById("prevBox");
+  const frm = document.getElementById("prevFrame");
+  if(box.style.display === "block"){ box.style.display = "none"; frm.srcdoc = ""; return; }
+  box.style.display = "block";
+  frm.srcdoc = rawHtmlContent;
+}
 
-  function toggleInlineEditor() {
-    const wrap = document.getElementById("inlineEditorWrap");
-    wrap.style.display = wrap.style.display === "block" ? "none" : "block";
-  }
+function openFullScreen(){
+  if(!rawHtmlContent){ alert("Önce bir .txt veya .html dosyası seç kankim!"); return; }
+  const ov = document.getElementById("haCustomFsOverlay");
+  const frm = document.getElementById("haFsFrame");
+  frm.srcdoc = rawHtmlContent;
+  ov.style.display = "block";
+  try{ history.pushState({haFs:true}, ""); }catch(e){}
+}
 
-  function openCustomFs() {
-    if (!currentHtml || !currentHtml.trim()) {
-      alert("Önce bir .txt veya .html dosyası seç kanki!");
-      return;
-    }
-    const ov = document.getElementById("haCustomFsOverlay");
-    const fr = document.getElementById("haCustomFsFrame");
-    fr.srcdoc = currentHtml;
-    ov.style.display = "block";
-    try { history.pushState({ haFsOpen: true }, ""); } catch (e) {}
-  }
-
-  function closeCustomFs() {
-    const ov = document.getElementById("haCustomFsOverlay");
-    const fr = document.getElementById("haCustomFsFrame");
+window.handleAndroidBack = function(){
+  const ov = document.getElementById("haCustomFsOverlay");
+  if(ov.style.display === "block"){
     ov.style.display = "none";
-    fr.srcdoc = "";
+    document.getElementById("haFsFrame").srcdoc = "";
+    return "CLOSED_FS";
   }
+  const now = Date.now();
+  if(now - backPressTime < 2000){
+    if(window.AndroidSaver && window.AndroidSaver.exitApp) window.AndroidSaver.exitApp();
+    return "EXIT";
+  }
+  backPressTime = now;
+  alert("Çıkmak için tekrar geri tuşuna bas kanki!");
+  return "WARN";
+};
+window.addEventListener("popstate", ()=>{
+  const ov = document.getElementById("haCustomFsOverlay");
+  if(ov.style.display === "block"){
+    ov.style.display = "none";
+    document.getElementById("haFsFrame").srcdoc = "";
+  }
+});
 
-  window.addEventListener("popstate", function() {
-    const ov = document.getElementById("haCustomFsOverlay");
-    if (ov && ov.style.display === "block") {
-      closeCustomFs();
+// 512x512 HD İKON İŞLEYİCİ
+function onIconPick(inp){
+  const f = inp.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, 512, 512);
+      const dataUrl = c.toDataURL("image/png", 1.0);
+      document.getElementById("iconPrev").src = dataUrl;
+      iconBase64 = dataUrl.split(",")[1];
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(f);
+}
+
+function saveGh(){
+  const t = document.getElementById("ghToken").value.trim();
+  const u = document.getElementById("ghUser").value.trim() || "bysony-cloud";
+  const r = document.getElementById("ghRepo").value.trim() || "hayat-ayna-apk-fabrikasi";
+  localStorage.setItem("ha_gh_cfg", JSON.stringify({t,u,r}));
+  document.getElementById("ghStatusPill").style.display = "block";
+  document.getElementById("ghStatusPill").textContent = "✅ GitHub Hesabı Bağlandı (" + u + ")";
+  alert("GitHub ayarların kaydedildi kankim! 😀");
+}
+(function loadGh(){
+  try{
+    const c = JSON.parse(localStorage.getItem("ha_gh_cfg"));
+    if(c){
+      if(c.t) document.getElementById("ghToken").value = c.t;
+      if(c.u) document.getElementById("ghUser").value = c.u;
+      if(c.r) document.getElementById("ghRepo").value = c.r;
+      if(c.t){
+        document.getElementById("ghStatusPill").style.display = "block";
+        document.getElementById("ghStatusPill").textContent = "✅ GitHub Hesabı Bağlandı (" + (c.u||"bysony-cloud") + ")";
+      }
     }
-  });
+  }catch(e){}
+})();
 
-  function downloadCleanHtml() {
-    if (!currentHtml) return;
-    const name = document.getElementById("outHtmlName").value.trim() || "oyunum.html";
-    const b64 = btoa(unescape(encodeURIComponent(currentHtml)));
-    if (window.HayatAynaBridge && typeof window.HayatAynaBridge.saveBase64 === "function") {
-      window.HayatAynaBridge.saveBase64(b64, name, "text/html");
+// SORARAK KAYDETME & SAF KLASÖR SEÇİCİ
+function openAskSave(name, mime, bytesUint8){
+  pendingSave = {name, mime, bytes: bytesUint8};
+  document.getElementById("saveTargetDesc").textContent = "Dosya: " + name + " (" + (bytesUint8.length/1024/1024).toFixed(2) + " MB)";
+  document.getElementById("saveProg").textContent = "";
+  const savedName = localStorage.getItem("ha_saved_tree_name");
+  const btn = document.getElementById("btnSavedDir");
+  if(savedName && window.AndroidSaver && window.AndroidSaver.hasSavedTree && window.AndroidSaver.hasSavedTree()){
+    btn.style.display = "flex";
+    btn.textContent = "💾 Kayıtlı Klasöre Kaydet: [" + savedName + "]";
+  } else {
+    btn.style.display = "none";
+  }
+  document.getElementById("askSaveModal").classList.add("open");
+}
+function closeAskSave(){ document.getElementById("askSaveModal").classList.remove("open"); }
+
+function requestSaveHtml(){
+  if(!rawHtmlContent){ alert("Önce bir dosya seç kankim!"); return; }
+  const name = document.getElementById("outHtmlName").value.trim() || "HayatAyna_Uygulama.html";
+  const enc = new TextEncoder().encode(rawHtmlContent);
+  openAskSave(name, "text/html", enc);
+}
+
+function pickTreeDir(){
+  if(window.AndroidSaver && window.AndroidSaver.pickFolder){
+    window.AndroidSaver.pickFolder();
+  } else {
+    alert("Klasör seçici sadece APK içinde çalışır kanki; tarayıcıda standart indirme kullanılır.");
+  }
+}
+
+window.onFolderPicked = function(folderLabel){
+  localStorage.setItem("ha_saved_tree_name", folderLabel || "Seçili Klasör");
+  if(pendingSave){
+    writeBytesToTarget(pendingSave.name, pendingSave.mime, pendingSave.bytes, "saved_tree");
+  }
+};
+
+function commitSave(mode){
+  if(!pendingSave) return;
+  if(mode === "pick_tree"){
+    if(window.AndroidSaver && window.AndroidSaver.pickFolder){
+      window.AndroidSaver.pickFolder();
       return;
     }
-    const blob = new Blob([currentHtml], { type: "text/html;charset=utf-8" });
+  }
+  writeBytesToTarget(pendingSave.name, pendingSave.mime, pendingSave.bytes, mode);
+}
+
+async function writeBytesToTarget(fileName, mimeType, u8, targetMode){
+  const prog = document.getElementById("saveProg");
+  if(window.AndroidSaver && window.AndroidSaver.startFile){
+    prog.textContent = "⏳ Kaydediliyor: %0...";
+    const sid = "s_" + Date.now();
+    window.AndroidSaver.startFile(sid, fileName, mimeType, targetMode);
+    const chunkSize = 196608; // 192 KB
+    for(let i=0; i<u8.length; i+=chunkSize){
+      const slice = u8.subarray(i, Math.min(i+chunkSize, u8.length));
+      let bin = "";
+      for(let j=0; j<slice.length; j++) bin += String.fromCharCode(slice[j]);
+      window.AndroidSaver.appendChunk(sid, btoa(bin));
+      const pct = Math.min(100, Math.round(((i+slice.length)/u8.length)*100));
+      prog.textContent = "⏳ Kaydediliyor: %" + pct + "...";
+      await new Promise(r=>setTimeout(r, 8));
+    }
+    const res = window.AndroidSaver.finishFile(sid);
+    prog.textContent = "✅ Tamamlandı: " + res;
+    log("📲 Kayıt sonucu: " + res);
+    setTimeout(()=>closeAskSave(), 900);
+  } else {
+    const blob = new Blob([u8], {type: mimeType});
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = name;
+    a.download = fileName;
     a.click();
+    prog.textContent = "✅ Tarayıcıdan indirildi!";
+    setTimeout(()=>closeAskSave(), 800);
   }
+}
 
-  function logMsg(txt) {
-    const box = document.getElementById("buildLog");
-    box.textContent += "\n" + txt;
-    box.scrollTop = box.scrollHeight;
-  }
-
-  async function ghApi(user, repo, token, path, method, bodyObj) {
-    const url = `https://api.github.com/repos/${user}/${repo}/${path}`;
-    const opts = {
-      method: method || "GET",
-      headers: {
-        "Authorization": "Bearer " + token,
-        "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json"
+// YERLEŞİK ZIP AYIKLAYICI (STORE & DEFLATE)
+async function extractFromZip(zipU8, ext){
+  const dv = new DataView(zipU8.buffer, zipU8.byteOffset, zipU8.byteLength);
+  let pos = 0;
+  while(pos + 30 < zipU8.length){
+    const sig = dv.getUint32(pos, true);
+    if(sig !== 0x04034b50) break;
+    const method = dv.getUint16(pos+8, true);
+    let compSize = dv.getUint32(pos+18, true);
+    const nameLen = dv.getUint16(pos+26, true);
+    const extraLen = dv.getUint16(pos+28, true);
+    const nameBytes = zipU8.subarray(pos+30, pos+30+nameLen);
+    const entryName = new TextDecoder().decode(nameBytes);
+    const dataStart = pos + 30 + nameLen + extraLen;
+    if(compSize === 0){
+      // Data descriptor scan
+      let scan = dataStart;
+      while(scan + 4 < zipU8.length){
+        if(dv.getUint32(scan, true) === 0x04034b50 || dv.getUint32(scan, true) === 0x02014b50) break;
+        scan++;
       }
-    };
-    if (bodyObj) opts.body = JSON.stringify(bodyObj);
-    const resp = await fetch(url, opts);
-    if (!resp.ok) {
-      const errTxt = await resp.text();
-      throw new Error("GitHub API (" + resp.status + "): " + errTxt.slice(0, 140));
+      if(scan >= 16 && dv.getUint32(scan-16, true) === 0x08074b50) compSize = dv.getUint32(scan-8, true);
+      else compSize = scan - dataStart;
     }
-    return resp.status === 204 ? null : await resp.json();
-  }
-
-  async function putFile(user, repo, token, filePath, contentB64, msg) {
-    let sha = undefined;
-    try {
-      const existing = await ghApi(user, repo, token, "contents/" + filePath, "GET");
-      if (existing && existing.sha) sha = existing.sha;
-    } catch (e) {}
-    const payload = { message: msg, content: contentB64 };
-    if (sha) payload.sha = sha;
-    await ghApi(user, repo, token, "contents/" + filePath, "PUT", payload);
-  }
-
-  async function startCloudBuild() {
-    const user = document.getElementById("ghUser").value.trim().replace(/\s+/g, "");
-    const repo = document.getElementById("ghRepo").value.trim().replace(/\s+/g, "-");
-    const token = document.getElementById("ghToken").value.trim();
-    if (!user || !repo || !token) {
-      alert("Önce 3. GitHub Ayarı sekmesinden bilgilerini gir kanki!");
-      switchTab(3);
-      return;
-    }
-    if (!currentHtml || !currentHtml.trim()) {
-      alert("Önce 1. sekmeden bir .txt veya .html dosyası seç kanki!");
-      switchTab(1);
-      return;
-    }
-
-    const appMode = document.getElementById("appMode").value;
-    const appName = document.getElementById("appName").value.trim() || "Hayat Ayna App";
-    const appId = document.getElementById("appId").value.trim().replace(/[^a-zA-Z0-9_.]/g, "") || "com.hayatayna.app";
-    const verName = document.getElementById("verName").value.trim() || "1.0.0";
-    const verCode = document.getElementById("verCode").value.trim() || "1";
-    const orient = document.getElementById("screenOrientation").value;
-    const splashFlag = document.getElementById("chkSplash").checked ? "true" : "false";
-
-    const btn = document.getElementById("btnBuildCloud");
-    btn.disabled = true;
-    document.getElementById("buildLog").textContent = "🚀 Bulut derleme başlatılıyor (Mod: " + appMode + ")...";
-
-    try {
-      logMsg("1/4 HTML kodu yükleniyor...");
-      const htmlB64 = btoa(unescape(encodeURIComponent(currentHtml)));
-      await putFile(user, repo, token, "www/index.html", htmlB64, "Update index.html");
-
-      if (iconBase64) {
-        logMsg("2/4 Özel logo yükleniyor...");
-        await putFile(user, repo, token, "assets/icon.png", iconBase64, "Update icon.png");
+    const rawSlice = zipU8.subarray(dataStart, dataStart + compSize);
+    if(entryName.toLowerCase().endsWith(ext)){
+      if(method === 0) return {name: entryName.split("/").pop(), data: rawSlice};
+      if(method === 8 && typeof DecompressionStream !== "undefined"){
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        writer.write(rawSlice);
+        writer.close();
+        const buf = await new Response(ds.readable).arrayBuffer();
+        return {name: entryName.split("/").pop(), data: new Uint8Array(buf)};
       }
+    }
+    pos = dataStart + compSize;
+  }
+  return null;
+}
 
-      const capJson = JSON.stringify({
-        appId: appId,
-        appName: appName,
-        webDir: "www",
-        bundledWebRuntime: false
-      }, null, 2);
-      await putFile(user, repo, token, "capacitor.config.json", btoa(unescape(encodeURIComponent(capJson))), "Update capacitor config");
+function openExportModal(){ document.getElementById("exportModal").classList.add("open"); }
+function closeExportModal(){ document.getElementById("exportModal").classList.remove("open"); }
 
-      const workflowYaml = `name: Build Android APK & AAB
-on:
-  workflow_dispatch:
+async function extractAndAskSave(ext){
+  if(!lastZipBytes){ alert("Henüz hazır paket yok kanki!"); return; }
+  document.getElementById("expInfo").textContent = "⏳ " + ext.toUpperCase() + " ayıklanıyor, lütfen bekle...";
+  const found = await extractFromZip(lastZipBytes, ext);
+  if(!found){ alert("Paket içinde " + ext + " bulunamadı kanki!"); return; }
+  closeExportModal();
+  openAskSave(found.name, "application/octet-stream", found.data);
+}
+function askSaveZip(){
+  if(!lastZipBytes) return;
+  closeExportModal();
+  openAskSave(lastZipFileName, "application/zip", lastZipBytes);
+}
+
+// SUNUCU PATCH & BUILD MOTORU
+function buildPatchScript(appName, pkgId, ver, ori, htmlText){
+  const isIme = htmlText.includes("HA_MODE:IME");
+  const isLauncher = htmlText.includes("HA_MODE:LAUNCHER");
+  const isFiles = htmlText.includes("HA_MODE:FILES");
+  const isOverlay = htmlText.includes("HA_MODE:OVERLAY");
+  const isWall = htmlText.includes("HA_MODE:WALLPAPER");
+
+  const py = `
+import os, shutil, re
+
+app_name = ${JSON.stringify(appName)}
+pkg_id = ${JSON.stringify(pkgId)}
+ver = ${JSON.stringify(ver)}
+ori = ${JSON.stringify(ori)}
+is_ime = ${isIme ? "True" : "False"}
+is_launcher = ${isLauncher ? "True" : "False"}
+is_files = ${isFiles ? "True" : "False"}
+is_overlay = ${isOverlay ? "True" : "False"}
+is_wall = ${isWall ? "True" : "False"}
+
+# 1. HD İkonları tüm klasörlere bas
+if os.path.exists("assets/icon.png"):
+    res_dir = "android/app/src/main/res"
+    for root, dirs, files in os.walk(res_dir):
+        for fn in files:
+            if fn in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                shutil.copyfile("assets/icon.png", os.path.join(root, fn))
+    os.makedirs(os.path.join(res_dir, "drawable"), exist_ok=True)
+    shutil.copyfile("assets/icon.png", os.path.join(res_dir, "drawable/ic_launcher_foreground.png"))
+
+# 2. strings.xml güncelle
+sp = "android/app/src/main/res/values/strings.xml"
+if os.path.exists(sp):
+    with open(sp, "r", encoding="utf-8") as f: s = f.read()
+    s = re.sub(r'<string name="app_name">.*?</string>', f'<string name="app_name">{app_name}</string>', s)
+    s = re.sub(r'<string name="title_activity_main">.*?</string>', f'<string name="title_activity_main">{app_name}</string>', s)
+    with open(sp, "w", encoding="utf-8") as f: f.write(s)
+
+# 3. AndroidManifest.xml izinleri
+mp = "android/app/src/main/AndroidManifest.xml"
+if os.path.exists(mp):
+    with open(mp, "r", encoding="utf-8") as f: m = f.read()
+    perms = ['<uses-permission android:name="android.permission.INTERNET" />']
+    if is_files: perms.append('<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />')
+    if is_overlay: perms.append('<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />')
+    for p in perms:
+        if p not in m: m = m.replace("<application", p + "\n    <application", 1)
+    m = m.replace("<application", '<application android:requestLegacyExternalStorage="true" android:usesCleartextTraffic="true"', 1)
+    if ori != "unspecified":
+        m = m.replace("<activity", f'<activity android:screenOrientation="{ori}"', 1)
+    if is_launcher:
+        m = m.replace('<category android:name="android.intent.category.LAUNCHER" />',
+                      '<category android:name="android.intent.category.LAUNCHER" /><category android:name="android.intent.category.HOME" /><category android:name="android.intent.category.DEFAULT" />')
+    with open(mp, "w", encoding="utf-8") as f: f.write(m)
+
+# 4. MainActivity.java (FileChooser + SAF Folder + 192KB Chunk Saver + Back Handler)
+for root, dirs, files in os.walk("android/app/src/main/java"):
+    if "MainActivity.java" in files:
+        jp = os.path.join(root, "MainActivity.java")
+        with open(jp, "r", encoding="utf-8") as f: jc = f.read()
+        pkg_line = [l for l in jc.splitlines() if l.startswith("package ")][0]
+        new_java = pkg_line + """
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Environment;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.documentfile.provider.DocumentFile;
+import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+import java.util.HashMap;
+
+public class MainActivity extends BridgeActivity {
+    private ValueCallback<Uri[]> filePathCallback;
+    private ActivityResultLauncher<Intent> fileChooserLauncher;
+    private ActivityResultLauncher<Intent> folderPickerLauncher;
+    private final HashMap<String, ByteArrayOutputStream> buffers = new HashMap<>();
+    private final HashMap<String, String[]> meta = new HashMap<>();
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        fileChooserLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (filePathCallback == null) return;
+                Uri[] results = null;
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    Uri u = result.getData().getData();
+                    if (u != null) results = new Uri[]{u};
+                }
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+            }
+        );
+
+        folderPickerLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                    Uri treeUri = result.getData().getData();
+                    if (treeUri != null) {
+                        getContentResolver().takePersistableUriPermission(treeUri,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                        getSharedPreferences("ha_prefs", MODE_PRIVATE).edit().putString("tree_uri", treeUri.toString()).apply();
+                        DocumentFile df = DocumentFile.fromTreeUri(this, treeUri);
+                        String label = (df != null && df.getName() != null) ? df.getName() : "Klasör";
+                        getBridge().getWebView().post(() ->
+                            getBridge().getWebView().evaluateJavascript("window.onFolderPicked(" + org.json.JSONObject.quote(label) + ")", null));
+                    }
+                }
+            }
+        );
+
+        WebView wv = getBridge().getWebView();
+        wv.getSettings().setAllowFileAccess(true);
+        wv.getSettings().setDomStorageEnabled(true);
+        wv.addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public boolean hasSavedTree() {
+                return getSharedPreferences("ha_prefs", MODE_PRIVATE).getString("tree_uri", null) != null;
+            }
+            @JavascriptInterface
+            public void pickFolder() {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                intent.addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                folderPickerLauncher.launch(intent);
+            }
+            @JavascriptInterface
+            public void startFile(String id, String name, String mime, String mode) {
+                buffers.put(id, new ByteArrayOutputStream());
+                meta.put(id, new String[]{name, mime, mode});
+            }
+            @JavascriptInterface
+            public void appendChunk(String id, String b64) {
+                try {
+                    ByteArrayOutputStream bos = buffers.get(id);
+                    if (bos != null) bos.write(Base64.decode(b64, Base64.DEFAULT));
+                } catch (Exception ignored) {}
+            }
+            @JavascriptInterface
+            public String finishFile(String id) {
+                try {
+                    ByteArrayOutputStream bos = buffers.remove(id);
+                    String[] m = meta.remove(id);
+                    if (bos == null || m == null) return "Hata";
+                    byte[] data = bos.toByteArray();
+                    String name = m[0], mime = m[1], mode = m[2];
+                    if ("saved_tree".equals(mode)) {
+                        String uStr = getSharedPreferences("ha_prefs", MODE_PRIVATE).getString("tree_uri", null);
+                        if (uStr != null) {
+                            DocumentFile dir = DocumentFile.fromTreeUri(MainActivity.this, Uri.parse(uStr));
+                            if (dir != null) {
+                                DocumentFile existing = dir.findFile(name);
+                                if (existing != null) existing.delete();
+                                DocumentFile outDoc = dir.createFile(mime, name);
+                                if (outDoc != null) {
+                                    OutputStream os = getContentResolver().openOutputStream(outDoc.getUri());
+                                    os.write(data);
+                                    os.close();
+                                    return dir.getName() + "/" + name;
+                                }
+                            }
+                        }
+                    }
+                    File dl = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                    dl.mkdirs();
+                    File outFile = new File(dl, name);
+                    FileOutputStream fos = new FileOutputStream(outFile);
+                    fos.write(data);
+                    fos.close();
+                    return "Download/" + name;
+                } catch (Exception e) {
+                    return "Hata: " + e.getMessage();
+                }
+            }
+            @JavascriptInterface
+            public void exitApp() { finish(); }
+        }, "AndroidSaver");
+
+        wv.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
+            @Override
+            public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams fileChooserParams) {
+                MainActivity.this.filePathCallback = filePathCallback;
+                Intent intent = fileChooserParams.createIntent();
+                try {
+                    fileChooserLauncher.launch(intent);
+                } catch (Exception e) {
+                    MainActivity.this.filePathCallback = null;
+                    return false;
+                }
+                return true;
+            }
+        });
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                wv.evaluateJavascript("window.handleAndroidBack ? window.handleAndroidBack() : 'EXIT'", null);
+            }
+        });
+    }
+}
+"""
+        with open(jp, "w", encoding="utf-8") as f: f.write(new_java)
+`;
+  return py;
+}
+
+async function ghPutFile(token, user, repo, path, b64Content, msg){
+  const url = `https://api.github.com/repos/${user}/${repo}/contents/${path}`;
+  let sha = null;
+  const getR = await fetch(url, {headers:{Authorization:`Bearer ${token}`, Accept:"application/vnd.github+json"}});
+  if(getR.ok){ const j = await getR.json(); sha = j.sha; }
+  const body = {message: msg, content: b64Content};
+  if(sha) body.sha = sha;
+  const putR = await fetch(url, {
+    method:"PUT",
+    headers:{Authorization:`Bearer ${token}`, Accept:"application/vnd.github+json", "Content-Type":"application/json"},
+    body: JSON.stringify(body)
+  });
+  if(!putR.ok) throw new Error(path + " yükleme hatası: " + putR.status);
+}
+
+async function startCloudBuild(){
+  if(!rawHtmlContent){ alert("Önce 1. sekmeden kaynak dosyanı seç kankim!"); swTab(1); return; }
+  const token = document.getElementById("ghToken").value.trim();
+  const user = (document.getElementById("ghUser").value.trim() || "bysony-cloud").replace(/\s+/g,"");
+  const repo = (document.getElementById("ghRepo").value.trim() || "hayat-ayna-apk-fabrikasi").replace(/\s+/g,"");
+  if(!token){ alert("3. sekmeden GitHub Token bilgisini gir kankim!"); swTab(3); return; }
+
+  const appName = document.getElementById("appName").value.trim() || "Hayat Ayna Uygulama";
+  const pkgId = document.getElementById("pkgId").value.trim() || "com.hayatayna.studioapp";
+  const ver = document.getElementById("appVer").value.trim() || "1.0.0";
+  const ori = document.getElementById("appOri").value;
+  const safeBase = appName.replace(/[^a-zA-Z0-9_-]/g, "_") + "_v" + ver.replace(/\./g, "-");
+
+  const btn = document.getElementById("buildBtn");
+  btn.disabled = true;
+  document.getElementById("buildLog").textContent = "🚀 1/4 Kodlar ve 512x512 HD ikon hazırlanıyor...";
+
+  try{
+    const htmlB64 = btoa(unescape(encodeURIComponent(rawHtmlContent)));
+    await ghPutFile(token, user, repo, "www/index.html", htmlB64, "Update index.html");
+    log("✅ 1/4 index.html yüklendi.");
+
+    if(iconBase64){
+      await ghPutFile(token, user, repo, "assets/icon.png", iconBase64, "Update 512x512 HD icon.png");
+      log("✅ 2/4 512x512 HD ikon yüklendi.");
+    }
+
+    const patchCode = buildPatchScript(appName, pkgId, ver, ori, rawHtmlContent);
+    const patchB64 = btoa(unescape(encodeURIComponent(patchCode)));
+
+    const yml = `name: Build Android APK & AAB
+on: [push]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -732,92 +832,80 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
       - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
-      - name: Setup Capacitor & Universal Android
-        env:
-          HA_APP_MODE: "${appMode}"
-          HA_ORIENTATION: "${orient}"
-          HA_VER_CODE: "${verCode}"
-          HA_VER_NAME: "${verName}"
-          HA_SPLASH: "${splashFlag}"
+          distribution: temurin
+          java-version: 17
+      - name: Init Capacitor
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "${appName}" "${appId}" --web-dir=www
-          rm -rf android
+          npx cap init "${appName}" "${pkgId}" --web-dir www
           npx cap add android
-          python3 -c "import base64; open('patch_android.py','wb').write(base64.b64decode('${SHIELD_PATCH_B64}'))"
-          python3 patch_android.py
-      - name: Build Debug APK
+          echo '${patchB64}' | base64 -d > patch.py
+          python3 patch.py
+          npx cap sync android
+      - name: Build APK & AAB
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+          ./gradlew assembleDebug bundleRelease
+          mkdir -p ../out_pkg
+          cp app/build/outputs/apk/debug/app-debug.apk ../out_pkg/${safeBase}.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../out_pkg/${safeBase}.aab
+      - uses: actions/upload-artifact@v4
         with:
-          name: HayatAyna-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: ${safeBase}_Paketi
+          path: out_pkg/*
 `;
-      logMsg("3/4 Evrensel GitHub Actions motoru tetikleniyor...");
-      await putFile(user, repo, token, ".github/workflows/build.yml", btoa(unescape(encodeURIComponent(workflowYaml))), "Update build workflow v7.0");
-      await ghApi(user, repo, token, "actions/workflows/build.yml/dispatches", "POST", { ref: "main" });
+    await ghPutFile(token, user, repo, ".github/workflows/build.yml", btoa(unescape(encodeURIComponent(yml))), "Build v8.4 " + safeBase);
+    log("🚀 3/4 Bulut derleme tetiklendi! Sunucu takip ediliyor...");
 
-      logMsg("4/4 Sunucuda derleniyor (~90 sn). Tamamlanınca otomatik indirilecek!");
-      pollWorkflow(user, repo, token);
-    } catch (err) {
-      logMsg("❌ Hata: " + err.message);
-      btn.disabled = false;
-    }
-  }
-
-  async function pollWorkflow(user, repo, token) {
-    let tries = 0;
-    const timer = setInterval(async () => {
-      tries++;
-      try {
-        const runs = await ghApi(user, repo, token, "actions/runs?per_page=1", "GET");
-        const run = runs && runs.workflow_runs && runs.workflow_runs[0];
-        if (run) {
-          logMsg("⏳ Durum (" + (tries * 10) + "sn): " + run.status + (run.conclusion ? " -> " + run.conclusion : ""));
-          if (run.status === "completed") {
-            clearInterval(timer);
-            document.getElementById("btnBuildCloud").disabled = false;
-            if (run.conclusion === "success") {
-              logMsg("✅ DERLEME TAMAMLANDI! Artifact indiriliyor...");
-              const arts = await ghApi(user, repo, token, "actions/runs/" + run.id + "/artifacts", "GET");
-              if (arts && arts.artifacts && arts.artifacts[0]) {
-                const dlUrl = arts.artifacts[0].archive_download_url;
-                const resp = await fetch(dlUrl, { headers: { "Authorization": "Bearer " + token } });
-                const blob = await resp.blob();
-                const fr = new FileReader();
-                fr.onload = function() {
-                  const b64 = fr.result.split(",")[1];
-                  if (window.HayatAynaBridge && window.HayatAynaBridge.saveBase64) {
-                    window.HayatAynaBridge.saveBase64(b64, "HayatAyna_APK_Paketi.zip", "application/zip");
-                  } else {
-                    const a = document.createElement("a");
-                    a.href = fr.result;
-                    a.download = "HayatAyna_APK_Paketi.zip";
-                    a.click();
-                  }
-                };
-                fr.readAsDataURL(blob);
-              }
-            }
-          }
+    await new Promise(r=>setTimeout(r, 6000));
+    let runId = null;
+    for(let tries=0; tries<90; tries++){
+      const rr = await fetch(`https://api.github.com/repos/${user}/${repo}/actions/runs?per_page=1`, {
+        headers:{Authorization:`Bearer ${token}`, Accept:"application/vnd.github+json"}
+      });
+      const rj = await rr.json();
+      const run = rj.workflow_runs && rj.workflow_runs[0];
+      if(run){
+        runId = run.id;
+        log(`⏳ [${tries*10}sn] Durum: ${run.status} ${run.conclusion||""}`);
+        if(run.status === "completed"){
+          if(run.conclusion !== "success") throw new Error("Sunucu derleme hatası: " + run.conclusion);
+          break;
         }
-      } catch (e) {}
-      if (tries > 24) {
-        clearInterval(timer);
-        document.getElementById("btnBuildCloud").disabled = false;
       }
-    }, 10000);
+      await new Promise(r=>setTimeout(r, 10000));
+    }
+
+    log("📥 4/4 Derleme BAŞARILI! Sunucudan paket çekiliyor, lütfen bekle kanki...");
+    const ar = await fetch(`https://api.github.com/repos/${user}/${repo}/actions/runs/${runId}/artifacts`, {
+      headers:{Authorization:`Bearer ${token}`, Accept:"application/vnd.github+json"}
+    });
+    const aj = await ar.json();
+    const art = aj.artifacts && aj.artifacts[0];
+    if(!art) throw new Error("Artifact bulunamadı!");
+
+    const zipRes = await fetch(art.archive_download_url, {
+      headers:{Authorization:`Bearer ${token}`, Accept:"application/vnd.github+json"}
+    });
+    const zipBuf = await zipRes.arrayBuffer();
+    lastZipBytes = new Uint8Array(zipBuf);
+    lastZipFileName = safeBase + "_Paketi.zip";
+
+    log("🎉 Paket hazır (" + (lastZipBytes.length/1024/1024).toFixed(2) + " MB)!");
+    document.getElementById("lastPkgBtn").style.display = "flex";
+    document.getElementById("expInfo").textContent = lastZipFileName + " (" + (lastZipBytes.length/1024/1024).toFixed(2) + " MB) hazır!";
+    openExportModal();
+  }catch(err){
+    log("❌ Hata: " + err.message);
+  }finally{
+    btn.disabled = false;
   }
+}
 </script>
 </body>
 </html>
