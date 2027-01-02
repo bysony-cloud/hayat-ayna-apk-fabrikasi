@@ -3,44 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>KOD GENİŞLETİCİ V2.0</title>
+<title>KOD GENİŞLETİCİ V2.1</title>
 <style>
-:root{--bg:#0b1120;--card:#111827;--bar:#0f172a;--txt:#e2e8f0;--btn-main:#2563eb;--btn-save:#10b981;--btn-menu:#2563eb}
+:root{--bg:#0b1120;--card:#111827;--bar:#0f172a;--txt:#e2e8f0;--sub:#94a3b8;--inp:#0f172a;--bdr:#334155;--btn-main:#2563eb;--btn-save:#10b981;--btn-menu:#2563eb}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:30px}
-.topbar{display:flex;align-items:center;justify-content:space-between;background:var(--bar);padding:12px 14px;border-bottom:1px solid #1e293b;position:sticky;top:0;z-index:100}
+body{background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:30px;transition:background .2s,color .2s}
+.topbar{display:flex;align-items:center;justify-content:space-between;background:var(--bar);padding:12px 14px;border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:100}
 .topbar-left{display:flex;align-items:center;gap:12px}
 .menu-btn{background:var(--btn-menu);color:#fff;border:none;border-radius:10px;width:40px;height:40px;font-size:20px;font-weight:bold;cursor:pointer}
-.brand-title{font-size:14px;font-weight:800;color:#93c5fd}
+.brand-title{font-size:14px;font-weight:800;color:var(--txt)}
 .wrap{padding:14px;max-width:640px;margin:0 auto}
-.card{background:var(--card);border:1px solid #1f2937;border-radius:14px;padding:14px;margin-bottom:14px}
-.card-title{font-size:15px;font-weight:800;color:#fbbf24;margin-bottom:6px}
-.card-sub{font-size:12px;color:#94a3b8;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:14px;margin-bottom:14px}
+.card-title{font-size:15px;font-weight:800;color:#fbbf24;margin-bottom:6px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.card-sub{font-size:12px;color:var(--sub);margin-bottom:10px}
 .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.chip{background:#1e293b;border:1px solid #334155;color:#93c5fd;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
-textarea,input,select{width:100%;background:#0f172a;border:1px solid #334155;color:#f8fafc;padding:11px;border-radius:10px;font-size:13px;outline:none;font-family:monospace}
+.chip{background:var(--inp);border:1px solid var(--bdr);color:var(--txt);padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
+textarea,input,select{width:100%;background:var(--inp);border:1px solid var(--bdr);color:var(--txt);padding:11px;border-radius:10px;font-size:13px;outline:none;font-family:monospace}
 textarea{min-height:140px;resize:vertical;line-height:1.45}
 .btn-row{display:flex;gap:8px;margin-top:10px}
-.btn{flex:1;padding:12px 10px;border:none;border-radius:11px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff}
+.btn{flex:1;padding:12px 10px;border:none;border-radius:11px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .btn-blue{background:var(--btn-main)}
 .btn-green{background:var(--btn-save)}
 .btn-dark{background:#1e293b;border:1px solid #334155}
 .btn-amber{background:#d97706}
+.btn-purple{background:#7c3aed}
 .stat-bar{background:#050811;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-top:10px;font-size:12px;color:#34d399;font-family:monospace}
 .preview-box{display:none;margin-top:12px;border:1px solid #334155;border-radius:12px;overflow:hidden;background:#fff}
-.preview-head{background:#1e293b;padding:8px 12px;display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+.preview-head{background:#1e293b;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;font-size:12px;font-weight:700}
 iframe{width:100%;height:360px;border:none;background:#fff}
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(2,6,23,.88);z-index:9000;align-items:center;justify-content:center;padding:14px}
-.modal-box{background:#0f172a;border:1px solid #334155;border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:88vh;overflow-y:auto}
+.modal-box{background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:88vh;overflow-y:auto}
 .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .close-x{background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer}
+.prog-bar{background:#1e293b;border:1px solid #3b82f6;color:#93c5fd;padding:9px 10px;border-radius:10px;font-size:12px;font-weight:700;margin:8px 0;text-align:center;display:none}
 .cmd-tabs{display:flex;gap:5px;margin-bottom:10px}
 .cmd-tab{flex:1;padding:8px 4px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer}
 .cmd-tab.active{background:var(--btn-main);color:#fff}
 .cmd-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.cmd-slot{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 4px;text-align:center;font-size:10px;cursor:pointer;font-weight:700}
+.cmd-slot{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 4px;text-align:center;font-size:10px;cursor:pointer;font-weight:700;color:#e2e8f0}
 .swatch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
-.swatch{padding:10px 4px;border-radius:9px;border:2px solid rgba(255,255,255,.25);font-size:11px;font-weight:800;cursor:pointer;text-align:center}
+.swatch{padding:11px 4px;border-radius:9px;border:2px solid rgba(255,255,255,.35);font-size:11px;font-weight:800;cursor:pointer;text-align:center}
 </style>
 </head>
 <body>
@@ -48,7 +50,7 @@ iframe{width:100%;height:360px;border:none;background:#fff}
 <div class="topbar">
   <div class="topbar-left">
     <button class="menu-btn" id="openCmdBtn">☰</button>
-    <div class="brand-title">⚡ KOD GENİŞLETİCİ V2.0 (EVRENSEL)</div>
+    <div class="brand-title">⚡ KOD GENİŞLETİCİ V2.1 (EVRENSEL)</div>
   </div>
   <span style="font-size:11px;color:#34d399;font-weight:700">DSL Motoru</span>
 </div>
@@ -97,6 +99,32 @@ EKSTRA_KOD: // Özel kural buraya</textarea>
   </div>
 </div>
 
+<div class="modal-bg" id="outputModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div style="font-size:15px;font-weight:800;color:#fbbf24">📦 ÇIKTI PAKETİ HAZIR!</div>
+      <button class="close-x" id="closeOutBtn">X Kapat</button>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:8px" id="outPkgSummary">Paket hazır! Hangisini indirmek istersin kanki?</div>
+    <button class="btn btn-green" style="width:100%;margin-top:6px" id="pickHtmlOut">🌐 1. Sadece .HTML Seç &amp; Kaydet</button>
+    <button class="btn btn-amber" style="width:100%;margin-top:8px" id="pickTxtOut">📄 2. Sadece .TXT Seç &amp; Kaydet</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="folderAskModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div style="font-size:15px;font-weight:800;color:#fbbf24">📂 NEREYE KAYDEDELİM KANKİ?</div>
+      <button class="close-x" id="closeFolderBtn">X İptal</button>
+    </div>
+    <div style="font-size:12px;color:#93c5fd;margin-bottom:10px;word-break:break-all" id="pendingFileLabel">Dosya: -</div>
+    <div class="prog-bar" id="folderProgBar">⏳ Hazırlanıyor...</div>
+    <button class="btn btn-green" id="btnSaveSavedFolder" style="width:100%;display:none">💾 Kayıtlı Klasöre Kaydet: -</button>
+    <button class="btn btn-purple" id="btnSavePickNew" style="width:100%;margin-top:8px">📂 Klasör Seç ve Kaydet (Hafızaya Al)</button>
+    <button class="btn btn-dark" id="btnSaveDownload" style="width:100%;margin-top:8px">⬇️ Standart Download Klasörüne Kaydet</button>
+  </div>
+</div>
+
 <div class="modal-bg" id="cmdModal">
   <div class="modal-box">
     <div class="modal-head">
@@ -111,12 +139,14 @@ EKSTRA_KOD: // Özel kural buraya</textarea>
     <div id="cmdSec1"><div class="cmd-grid" id="cmdGrid"></div></div>
     <div id="cmdSec2" style="display:none"><div class="swatch-grid" id="bgSwatches"></div></div>
     <div id="cmdSec3" style="display:none"><div class="swatch-grid" id="btnSwatches"></div></div>
+    <button class="btn btn-dark" id="resetThemeBtn" style="width:100%;margin-top:12px">🔄 Varsayılan Renklere Dön</button>
   </div>
 </div>
 
 <script>
 let generatedFullCode = "";
 let uploadedV94Text = "";
+let pendingPayload = null;
 
 const TEMPLATES = {
   browser: "PROJE: Kanki_Browser_V1.5\nTUR: TARAYICI\nBASLIK: Kankim ve Ben 😄\nMODUL: OPERA_SEKMELER, YENILE_BUTONU, KANKIM_AI, KOMUTA_50, GOOGLE_ARAMA, SES_EFEKT, KAYIT_SISTEMI\nTEMA: KREM\nEKSTRA_KOD: // Özel kural buraya",
@@ -145,13 +175,10 @@ function parseRecipe(txt){
 
 function patchV94ToV95(raw){
   if(!raw) return "";
-  let out = raw.replace(/APK FABRİKASI V9\.4/g, "APK FABRİKASI V9.5").replace(/Kanki_Browser_V1\.5\.html/g, "Kanki_Browser_V1.5.html");
-  // 1. Fix fetch polling cache & retry in V9.4
+  let out = raw.replace(/APK FABRİKASI V9\.4/g, "APK FABRİKASI V9.5");
   const oldPoll = "const rr = await fetch(`https://api.github.com/repos/${user}/${repo}/actions/runs?per_page=1`, {headers});";
   const newPoll = "let rr = null; try { rr = await fetch(`https://api.github.com/repos/${user}/${repo}/actions/runs?per_page=1&_t=${Date.now()}`, {headers, cache:'no-store'}); } catch(netErr) { logMsg('📡 Bağlantı yenileniyor, bekleniyor...'); await new Promise(r=>setTimeout(r,3000)); continue; }";
   if(out.includes(oldPoll)) out = out.replace(oldPoll, newPoll);
-
-  // 2. Fix MainActivity.java final parameter in PATCH_B64
   const b64Match = out.match(/const PATCH_B64 = "([^"]+)";/);
   if(b64Match){
     try{
@@ -188,7 +215,7 @@ function getSharedModulesJs(mods){
 function buildUniversalCode(cfg){
   const tur = cfg.TUR.toUpperCase();
   if(tur === "V94_YAMA"){
-    if(!uploadedV94Text) return "<!-- ÖNCE V9.4 DOSYASINI SEÇ KANKİ -->";
+    if(!uploadedV94Text) return "";
     return patchV94ToV95(uploadedV94Text);
   }
   const mods = cfg.MODUL.toUpperCase();
@@ -259,7 +286,7 @@ function buildUniversalCode(cfg){
     p.push("const rb=document.getElementById('refBtn'); if(rb) rb.onclick=()=>{ playBeep(600); if(window.KankiBrowserBridge&&window.KankiBrowserBridge.reloadTab) window.KankiBrowserBridge.reloadTab('t'+cur); else location.reload(); };");
     p.push("const ab=document.getElementById('kankiAiBtn'); if(ab) ab.onclick=()=>{ playBeep(700); const target='https://gemini.google.com'; if(window.KankiBrowserBridge&&window.KankiBrowserBridge.openUrl) window.KankiBrowserBridge.openUrl('ai',target); else window.open(target,'_blank'); };");
   } else if(tur === "OYUN_3D"){
-    p.push("const cv=document.getElementById('gameCv'),ctx=cv.getContext('2d'); let px=160,py=220,vx=0,vy=0,score=0;");
+    p.push("const cv=document.getElementById('gameCv'),ctx=cv.getContext('2d'); let px=160,py=220,vx=0,vy=0;");
     p.push("function resize(){ cv.width=cv.clientWidth; cv.height=cv.clientHeight; px=cv.width/2; py=cv.height/2; } window.onresize=resize; resize();");
     p.push("const jb=document.getElementById('joyBase'),jk=document.getElementById('joyKnob');");
     p.push("jb.ontouchmove=e=>{ const r=jb.getBoundingClientRect(),t=e.touches[0]; let dx=t.clientX-(r.left+48),dy=t.clientY-(r.top+48); const d=Math.min(32,Math.hypot(dx,dy)),a=Math.atan2(dy,dx); jk.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`; vx=Math.cos(a)*(d/8); vy=Math.sin(a)*(d/8); };");
@@ -273,21 +300,85 @@ function buildUniversalCode(cfg){
   return p.join("\n");
 }
 
-function saveFile(content, filename, mime){
-  if(window.AndroidSaver && window.AndroidSaver.startFile){
-    const bytes = new TextEncoder().encode(content);
-    let bin = "";
-    for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
-    window.AndroidSaver.startFile(filename, mime, "download");
-    window.AndroidSaver.appendChunk(btoa(bin));
-    window.AndroidSaver.finishFile();
-    return;
-  }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([content], {type:mime}));
-  a.download = filename;
-  a.click();
+function getSavedFolderName(){
+  return (window.AndroidSaver && window.AndroidSaver.getSavedFolderName) ? (window.AndroidSaver.getSavedFolderName() || "") : (localStorage.getItem("ha_saved_folder_name") || "");
 }
+function openFolderAskModal(bytes, fileName, mime){
+  pendingPayload = { bytes, fileName, mime };
+  document.getElementById("pendingFileLabel").textContent = "Dosya: " + fileName + " (" + Math.ceil(bytes.length/1024) + " KB)";
+  document.getElementById("folderProgBar").style.display = "none";
+  const sn = getSavedFolderName();
+  const bs = document.getElementById("btnSaveSavedFolder");
+  if(sn){ bs.style.display = "flex"; bs.textContent = "💾 Kayıtlı Klasöre Kaydet: " + sn; } else bs.style.display = "none";
+  document.getElementById("folderAskModal").style.display = "flex";
+}
+window.onFolderPicked = fn => {
+  localStorage.setItem("ha_saved_folder_name", fn);
+  const bs = document.getElementById("btnSaveSavedFolder");
+  if(bs){ bs.style.display = "flex"; bs.textContent = "💾 Kayıtlı Klasöre Kaydet: " + fn; }
+};
+window.onSaveComplete = res => {
+  const bar = document.getElementById("folderProgBar");
+  if(res === "CANCELLED"){ bar.style.display = "none"; return; }
+  if(res && res.startsWith("OK:")){
+    const loc = res.slice(3);
+    bar.textContent = "✅ Kaydedildi: " + loc;
+    setTimeout(()=>{ document.getElementById("folderAskModal").style.display = "none"; alert("✅ Dosya kaydedildi kanki!\nKonum: " + loc); }, 180);
+  } else { bar.textContent = "❌ Hata: " + res; }
+};
+function executeSave(mode){
+  if(!pendingPayload) return;
+  const { bytes, fileName, mime } = pendingPayload;
+  const bar = document.getElementById("folderProgBar");
+  bar.style.display = "block"; bar.textContent = "⏳ Hazırlanıyor: %0";
+  if(window.AndroidSaver && window.AndroidSaver.startFile){
+    setTimeout(()=>{
+      try{
+        window.AndroidSaver.startFile(fileName, mime, mode);
+        const cs = 65536; let off = 0;
+        function next(){
+          if(off < bytes.length){
+            const end = Math.min(off + cs, bytes.length);
+            const sl = bytes.subarray(off, end);
+            let bin = ""; for(let i=0; i<sl.length; i++) bin += String.fromCharCode(sl[i]);
+            window.AndroidSaver.appendChunk(btoa(bin));
+            off = end;
+            bar.textContent = "⏳ Aktarılıyor: %" + Math.min(99, Math.round(off/bytes.length*100));
+            setTimeout(next, 10);
+          } else {
+            bar.textContent = mode === "pick_new" ? "📂 Klasör seçmeni bekliyorum..." : "⏳ Yazılıyor...";
+            window.AndroidSaver.finishFile();
+          }
+        }
+        next();
+      }catch(e){ bar.textContent = "❌ " + e.message; }
+    }, 30);
+  } else {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([bytes], {type:mime}));
+    a.download = fileName; a.click();
+    setTimeout(()=>{ document.getElementById("folderAskModal").style.display = "none"; }, 400);
+  }
+}
+
+document.getElementById("btnSaveSavedFolder").onclick = () => executeSave("saved_folder");
+document.getElementById("btnSavePickNew").onclick = () => executeSave("pick_new");
+document.getElementById("btnSaveDownload").onclick = () => executeSave("download");
+document.getElementById("closeFolderBtn").onclick = () => { document.getElementById("folderAskModal").style.display = "none"; };
+document.getElementById("closeOutBtn").onclick = () => { document.getElementById("outputModal").style.display = "none"; };
+
+function triggerSaveKind(kind){
+  if(!generatedFullCode) document.getElementById("expandBtn").click();
+  if(!generatedFullCode) return;
+  const base = (document.getElementById("outFileName").value.trim() || "Uygulama").replace(/\.(html|txt)$/i, "");
+  const bytes = new TextEncoder().encode(generatedFullCode);
+  if(kind === "html") openFolderAskModal(bytes, base + ".html", "text/html");
+  else openFolderAskModal(bytes, base + ".txt", "text/plain");
+}
+document.getElementById("saveHtmlBtn").onclick = () => triggerSaveKind("html");
+document.getElementById("saveTxtBtn").onclick = () => triggerSaveKind("txt");
+document.getElementById("pickHtmlOut").onclick = () => { document.getElementById("outputModal").style.display = "none"; triggerSaveKind("html"); };
+document.getElementById("pickTxtOut").onclick = () => { document.getElementById("outputModal").style.display = "none"; triggerSaveKind("txt"); };
 
 function setTemplate(key){
   document.getElementById("recipeInput").value = TEMPLATES[key];
@@ -318,6 +409,8 @@ document.getElementById("expandBtn").onclick = () => {
   document.getElementById("outFileName").value = cfg.PROJE;
   const lines = generatedFullCode.split("\n").length;
   document.getElementById("statusBox").textContent = "✅ Üretildi kanki! " + lines + " satır (" + generatedFullCode.length + " karakter) hazır!";
+  document.getElementById("outPkgSummary").textContent = "✅ " + cfg.PROJE + " (" + lines + " satır) hazır! Hangisini indirmek istersin kanki?";
+  document.getElementById("outputModal").style.display = "flex";
 };
 
 document.getElementById("previewBtn").onclick = () => {
@@ -330,15 +423,28 @@ document.getElementById("closePrevBtn").onclick = () => {
   document.getElementById("previewBox").style.display = "none";
   document.getElementById("previewFrame").srcdoc = "";
 };
-document.getElementById("saveHtmlBtn").onclick = () => {
-  if(!generatedFullCode) document.getElementById("expandBtn").click();
-  if(!generatedFullCode) return;
-  saveFile(generatedFullCode, (document.getElementById("outFileName").value.trim() || "Uygulama") + ".html", "text/html");
-};
-document.getElementById("saveTxtBtn").onclick = () => {
-  if(!generatedFullCode) document.getElementById("expandBtn").click();
-  if(!generatedFullCode) return;
-  saveFile(generatedFullCode, (document.getElementById("outFileName").value.trim() || "Uygulama") + ".txt", "text/plain");
+
+const BG_THEMES = [
+  {n:"Düz Beyaz",bg:"#ffffff",card:"#f1f5f9",bar:"#e2e8f0",txt:"#0f172a",sub:"#475569",inp:"#ffffff",bdr:"#cbd5e1"},
+  {n:"Canlı Yeşil",bg:"#16a34a",card:"#15803d",bar:"#14532d",txt:"#ffffff",sub:"#dcfce7",inp:"#166534",bdr:"#86efac"},
+  {n:"Parlak Kırmızı",bg:"#dc2626",card:"#b91c1c",bar:"#7f1d1d",txt:"#ffffff",sub:"#fee2e2",inp:"#991b1b",bdr:"#fca5a5"},
+  {n:"Canlı Mavi",bg:"#2563eb",card:"#1d4ed8",bar:"#1e3a8a",txt:"#ffffff",sub:"#dbeafe",inp:"#1e40af",bdr:"#93c5fd"},
+  {n:"Parlak Sarı",bg:"#eab308",card:"#facc15",bar:"#ca8a04",txt:"#0f172a",sub:"#1e293b",inp:"#fef08a",bdr:"#854d0e"},
+  {n:"Canlı Turuncu",bg:"#ea580c",card:"#c2410c",bar:"#7c2d12",txt:"#ffffff",sub:"#ffedd5",inp:"#9a3412",bdr:"#fdba74"},
+  {n:"Canlı Mor",bg:"#7c3aed",card:"#6d28d9",bar:"#4c1d95",txt:"#ffffff",sub:"#ede9fe",inp:"#5b21b6",bdr:"#c4b5fd"},
+  {n:"Tam Siyah",bg:"#000000",card:"#121212",bar:"#18181b",txt:"#ffffff",sub:"#a1a1aa",inp:"#1f1f23",bdr:"#3f3f46"}
+];
+function applyFullTheme(t){
+  const r = document.documentElement.style;
+  ["bg","card","bar","txt","sub","inp","bdr"].forEach(k=>{ if(t[k]) r.setProperty("--"+k, t[k]); });
+  localStorage.setItem("ha_kg_theme", JSON.stringify(t));
+}
+try{ const st = JSON.parse(localStorage.getItem("ha_kg_theme")||"null"); if(st) applyFullTheme(st); }catch(e){}
+
+document.getElementById("resetThemeBtn").onclick = () => {
+  localStorage.removeItem("ha_kg_theme");
+  applyFullTheme({bg:"#0b1120",card:"#111827",bar:"#0f172a",txt:"#e2e8f0",sub:"#94a3b8",inp:"#0f172a",bdr:"#334155"});
+  document.documentElement.style.setProperty("--btn-main", "#2563eb");
 };
 
 document.getElementById("openCmdBtn").onclick = () => {
@@ -351,24 +457,28 @@ document.getElementById("openCmdBtn").onclick = () => {
       d.onclick = () => { document.getElementById("cmdModal").style.display = "none"; };
       g.appendChild(d);
     }
-    const bgs = ["#0b1120","#022c22","#2a0a10","#1e1035","#000000","#082f49","#271a03","#1e293b"];
     const bgBox = document.getElementById("bgSwatches");
-    bgs.forEach((c, idx) => {
+    BG_THEMES.forEach((t, idx) => {
       const s = document.createElement("div");
       s.className = "swatch";
-      s.style.background = c;
-      s.textContent = "#" + (21+idx);
-      s.onclick = () => { document.documentElement.style.setProperty("--bg", c); };
+      s.style.background = t.bg;
+      s.style.color = t.txt;
+      s.innerHTML = "#" + (21+idx) + "<br>" + t.n;
+      s.onclick = () => applyFullTheme(t);
       bgBox.appendChild(s);
     });
-    const btns = ["#2563eb","#10b981","#dc2626","#eab308","#f97316","#7c3aed","#db2777","#0ea5e9"];
+    const btns = [
+      {n:"Mavi",c:"#2563eb",tc:"#fff"},{n:"Yeşil",c:"#10b981",tc:"#fff"},{n:"Kırmızı",c:"#dc2626",tc:"#fff"},{n:"Sarı",c:"#eab308",tc:"#0f172a"},
+      {n:"Turuncu",c:"#f97316",tc:"#fff"},{n:"Mor",c:"#7c3aed",tc:"#fff"},{n:"Pembe",c:"#db2777",tc:"#fff"},{n:"Beyaz",c:"#ffffff",tc:"#0f172a"}
+    ];
     const btnBox = document.getElementById("btnSwatches");
-    btns.forEach((c, idx) => {
+    btns.forEach((b, idx) => {
       const s = document.createElement("div");
       s.className = "swatch";
-      s.style.background = c;
-      s.textContent = "#" + (36+idx);
-      s.onclick = () => { document.documentElement.style.setProperty("--btn-main", c); };
+      s.style.background = b.c;
+      s.style.color = b.tc;
+      s.innerHTML = "#" + (36+idx) + "<br>" + b.n;
+      s.onclick = () => { document.documentElement.style.setProperty("--btn-main", b.c); document.documentElement.style.setProperty("--btn-menu", b.c); };
       btnBox.appendChild(s);
     });
   }
