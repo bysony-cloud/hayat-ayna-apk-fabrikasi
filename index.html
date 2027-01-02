@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>KOD GENİŞLETİCİ V1.0</title>
+<title>KOD GENİŞLETİCİ V2.0</title>
 <style>
 :root{--bg:#0b1120;--card:#111827;--bar:#0f172a;--txt:#e2e8f0;--btn-main:#2563eb;--btn-save:#10b981;--btn-menu:#2563eb}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -16,8 +16,10 @@ body{background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:30px}
 .card{background:var(--card);border:1px solid #1f2937;border-radius:14px;padding:14px;margin-bottom:14px}
 .card-title{font-size:15px;font-weight:800;color:#fbbf24;margin-bottom:6px}
 .card-sub{font-size:12px;color:#94a3b8;margin-bottom:10px}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{background:#1e293b;border:1px solid #334155;color:#93c5fd;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
 textarea,input,select{width:100%;background:#0f172a;border:1px solid #334155;color:#f8fafc;padding:11px;border-radius:10px;font-size:13px;outline:none;font-family:monospace}
-textarea{min-height:130px;resize:vertical;line-height:1.45}
+textarea{min-height:140px;resize:vertical;line-height:1.45}
 .btn-row{display:flex;gap:8px;margin-top:10px}
 .btn{flex:1;padding:12px 10px;border:none;border-radius:11px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff}
 .btn-blue{background:var(--btn-main)}
@@ -46,25 +48,38 @@ iframe{width:100%;height:360px;border:none;background:#fff}
 <div class="topbar">
   <div class="topbar-left">
     <button class="menu-btn" id="openCmdBtn">☰</button>
-    <div class="brand-title">⚡ KOD GENİŞLETİCİ V1.0</div>
+    <div class="brand-title">⚡ KOD GENİŞLETİCİ V2.0 (EVRENSEL)</div>
   </div>
-  <span style="font-size:12px;color:#34d399;font-weight:700">5 Satır → Tam Kod</span>
+  <span style="font-size:11px;color:#34d399;font-weight:700">DSL Motoru</span>
 </div>
 
 <div class="wrap">
   <div class="card">
-    <div class="card-title">1️⃣ Mini Reçeteyi Buraya Yapıştır (5-15 Satır)</div>
-    <div class="card-sub">Kankinin verdiği kısa tarifi yapıştır; sistem hazır bloklarla tam koda dönüştürsün.</div>
+    <div class="card-title">1️⃣ Hazır Proje Şablonu Seç veya Mini Reçete Yapıştır</div>
+    <div class="card-sub">Tüm oyun, araç, tarayıcı ve yama projelerin için 5-15 satırlık tarifi tam koda büyütür.</div>
+    <div class="chip-row">
+      <button class="chip" id="tplBrowser">🌐 Tarayıcı V1.5</button>
+      <button class="chip" id="tplGame3D">🎮 3D Oyun Sahnesi</button>
+      <button class="chip" id="tplTool">🛠️ Genel Araç</button>
+      <button class="chip" id="tplPatchV94">🔧 V9.4 -> V9.5 Yama</button>
+    </div>
     <textarea id="recipeInput">PROJE: Kanki_Browser_V1.5
+TUR: TARAYICI
 BASLIK: Kankim ve Ben 😄
-MODUL: OPERA_SEKMELER, YENILE_BUTONU, KANKIM_AI, KOMUTA_50, GOOGLE_ARAMA
+MODUL: OPERA_SEKMELER, YENILE_BUTONU, KANKIM_AI, KOMUTA_50, GOOGLE_ARAMA, SES_EFEKT, KAYIT_SISTEMI
 TEMA: KREM
 EKSTRA_KOD: // Özel kural buraya</textarea>
     <div class="btn-row">
-      <button class="btn btn-dark" id="sampleBtn">📋 Örnek Tarif</button>
       <button class="btn btn-blue" id="expandBtn">🚀 Kodu Genişlet (Tam Kod Üret)</button>
     </div>
-    <div class="stat-bar" id="statusBox">Hazır kanki! Tarifi yapıştırıp "Kodu Genişlet" butonuna bas.</div>
+    <div class="stat-bar" id="statusBox">Hazır kanki! Şablon seç veya mini reçeteni yapıştırıp "Kodu Genişlet" butonuna bas.</div>
+  </div>
+
+  <div class="card" id="patchCard" style="display:none;border-color:#f59e0b">
+    <div class="card-title" style="color:#fbbf24">🔧 Mevcut V9.4 Dosyasını Seç ve V9.5'e Yükselt</div>
+    <div class="card-sub">Elindeki APK_Fabrikasi_V9.4 dosyasını seç; motor otomatik olarak Failed to fetch ve Java derleme hatalarını onarıp V9.5 çıkarır!</div>
+    <input type="file" id="v94FileInp" accept=".html,.htm,.txt" style="margin-bottom:8px">
+    <div class="stat-bar" id="patchStatus">Henüz V9.4 dosyası seçilmedi.</div>
   </div>
 
   <div class="card">
@@ -101,9 +116,17 @@ EKSTRA_KOD: // Özel kural buraya</textarea>
 
 <script>
 let generatedFullCode = "";
+let uploadedV94Text = "";
+
+const TEMPLATES = {
+  browser: "PROJE: Kanki_Browser_V1.5\nTUR: TARAYICI\nBASLIK: Kankim ve Ben 😄\nMODUL: OPERA_SEKMELER, YENILE_BUTONU, KANKIM_AI, KOMUTA_50, GOOGLE_ARAMA, SES_EFEKT, KAYIT_SISTEMI\nTEMA: KREM\nEKSTRA_KOD: // Özel kural buraya",
+  game3d: "PROJE: HayatAyna_3DOyun_V1.0\nTUR: OYUN_3D\nBASLIK: Hayat Ayna 3D Arena\nMODUL: SAHNE_3D, JOYSTICK, KOMUTA_50, SES_EFEKT, KAYIT_SISTEMI, SKOR_TABLOSU\nTEMA: KOYU\nEKSTRA_KOD: // Oyun mantığı buraya",
+  tool: "PROJE: HayatAyna_Arac_V1.0\nTUR: ARAC\nBASLIK: Özel Mobil Araç\nMODUL: KOMUTA_50, DOSYA_KAYDET, SES_EFEKT, KAYIT_SISTEMI\nTEMA: KOYU\nEKSTRA_KOD: // Araç fonksiyonları buraya",
+  patch94: "PROJE: APK_Fabrikasi_V9.5\nTUR: V94_YAMA\nBASLIK: APK FABRİKASI V9.5\nMODUL: CACHE_BUSTER_FETCH, FINAL_JAVA_FIX\nTEMA: KOYU"
+};
 
 function parseRecipe(txt){
-  const cfg = { PROJE:"Kanki_Uygulama_V1.0", BASLIK:"Kankim ve Ben 😄", MODUL:"OPERA_SEKMELER,YENILE_BUTONU,KANKIM_AI,KOMUTA_50,GOOGLE_ARAMA", TEMA:"KREM", EKSTRA_KOD:"" };
+  const cfg = { PROJE:"HayatAyna_Proje_V1.0", TUR:"ARAC", BASLIK:"Hayat Ayna Uygulama", MODUL:"KOMUTA_50,SES_EFEKT,KAYIT_SISTEMI", TEMA:"KOYU", EKSTRA_KOD:"" };
   const lines = txt.split(/\r?\n/);
   let inExtra = false;
   for(const line of lines){
@@ -120,73 +143,134 @@ function parseRecipe(txt){
   return cfg;
 }
 
-function buildExpandedHtml(cfg){
-  const mods = cfg.MODUL.toUpperCase();
-  const hasTabs = mods.includes("OPERA_SEKMELER");
-  const hasRef = mods.includes("YENILE_BUTONU");
-  const hasAi = mods.includes("KANKIM_AI");
-  const hasCmd = mods.includes("KOMUTA_50");
-  const isDark = cfg.TEMA.toUpperCase().includes("KOYU");
-  const bg = isDark ? "#0f172a" : "#fdfbf7";
-  const fg = isDark ? "#f8fafc" : "#1e293b";
+function patchV94ToV95(raw){
+  if(!raw) return "";
+  let out = raw.replace(/APK FABRİKASI V9\.4/g, "APK FABRİKASI V9.5").replace(/Kanki_Browser_V1\.5\.html/g, "Kanki_Browser_V1.5.html");
+  // 1. Fix fetch polling cache & retry in V9.4
+  const oldPoll = "const rr = await fetch(`https://api.github.com/repos/${user}/${repo}/actions/runs?per_page=1`, {headers});";
+  const newPoll = "let rr = null; try { rr = await fetch(`https://api.github.com/repos/${user}/${repo}/actions/runs?per_page=1&_t=${Date.now()}`, {headers, cache:'no-store'}); } catch(netErr) { logMsg('📡 Bağlantı yenileniyor, bekleniyor...'); await new Promise(r=>setTimeout(r,3000)); continue; }";
+  if(out.includes(oldPoll)) out = out.replace(oldPoll, newPoll);
 
-  const parts = [];
-  parts.push("<!DOCTYPE html><html lang='tr'><head><meta charset='UTF-8'>");
-  parts.push("<meta name='viewport' content='width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no'>");
-  parts.push("<title>" + cfg.PROJE + "</title><style>");
-  parts.push("*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}");
-  parts.push("body{background:" + bg + ";color:" + fg + ";height:100vh;display:flex;flex-direction:column;overflow:hidden}");
-  parts.push(".top{background:#f1f3f4;border-bottom:1px solid #dadce0;padding:6px 8px;flex-shrink:0}");
-  parts.push(".tabs{display:flex;align-items:center;gap:6px;margin-bottom:6px;overflow-x:auto}");
-  parts.push(".tab{background:#fff;color:#202124;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.1);cursor:pointer;white-space:nowrap}");
-  parts.push(".tab.act{border:1.5px solid #2563eb}");
-  parts.push(".add{background:#e8eaed;border:none;border-radius:8px;width:28px;height:28px;font-weight:bold;cursor:pointer}");
-  parts.push(".bar{display:flex;align-items:center;gap:6px}");
-  parts.push(".inp{flex:1;background:#fff;border:1px solid #dadce0;border-radius:20px;padding:7px 12px;font-size:13px;outline:none}");
-  parts.push(".ibtn{background:#fff;border:1px solid #dadce0;border-radius:50%;width:32px;height:32px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center}");
-  parts.push(".main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;overflow-y:auto}");
-  parts.push(".ai-btn{background:#111827;color:#fff;border:none;padding:12px 24px;border-radius:24px;font-size:15px;font-weight:800;margin-bottom:22px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}");
-  parts.push(".flower{font-size:64px;margin-bottom:10px}");
-  parts.push(".modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;align-items:center;justify-content:center;padding:16px}");
-  parts.push(".mbox{background:#fff;color:#111;border-radius:16px;padding:16px;width:100%;max-width:400px;max-height:80vh;overflow-y:auto}");
-  parts.push(".grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}");
-  parts.push(".slot{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:8px 2px;font-size:10px;font-weight:700;text-align:center;cursor:pointer}");
-  parts.push("</style></head><body>");
-
-  parts.push("<div class='top'>");
-  if(hasTabs){
-    parts.push("<div class='tabs' id='tabBar'><div class='tab act'>Başlangıç <span>×</span></div><button class='add' id='addTabBtn'>+</button></div>");
+  // 2. Fix MainActivity.java final parameter in PATCH_B64
+  const b64Match = out.match(/const PATCH_B64 = "([^"]+)";/);
+  if(b64Match){
+    try{
+      let py = atob(b64Match[1]);
+      py = py.replace("WebView getOrCreateTab(String tabId)", "WebView getOrCreateTab(final String tabId)");
+      py = py.replace("void openUrl(String tabId, String url)", "void openUrl(final String tabId, final String url)");
+      py = py.replace("void switchTab(String tabId)", "void switchTab(final String tabId)");
+      py = py.replace("void closeTab(String tabId)", "void closeTab(final String tabId)");
+      py = py.replace("void reloadTab(String tabId)", "void reloadTab(final String tabId)");
+      py = py.replace("void goBackTab(String tabId)", "void goBackTab(final String tabId)");
+      out = out.replace(b64Match[1], btoa(py));
+    }catch(e){}
   }
-  parts.push("<div class='bar'>");
-  parts.push("<input class='inp' id='urlInp' placeholder='G Ara veya web adresi yaz...'>");
-  if(hasRef) parts.push("<button class='ibtn' id='refBtn'>↻</button>");
-  parts.push("<button class='ibtn' id='cntBtn'>1</button>");
-  if(hasCmd) parts.push("<button class='ibtn' id='menuBtn'>⋮</button>");
-  parts.push("</div></div>");
+  return out;
+}
 
-  parts.push("<div class='main' id='homeView'>");
-  if(hasAi) parts.push("<button class='ai-btn' id='kankiAiBtn'>Kankim 😄</button>");
-  parts.push("<div class='flower'>🌸</div>");
-  parts.push("<h2 style='font-size:20px;font-weight:800'>" + cfg.BASLIK + "</h2>");
-  parts.push("</div>");
+function getSharedModulesJs(mods){
+  const js = [];
+  if(mods.includes("SES_EFEKT")){
+    js.push("const haAudio = new (window.AudioContext || window.webkitAudioContext)();");
+    js.push("function playBeep(f=520,d=0.07){ try{ if(haAudio.state==='suspended')haAudio.resume(); const o=haAudio.createOscillator(),g=haAudio.createGain(); o.frequency.value=f; g.gain.setValueAtTime(0.08,haAudio.currentTime); g.gain.exponentialRampToValueAtTime(0.001,haAudio.currentTime+d); o.connect(g); g.connect(haAudio.destination); o.start(); o.stop(haAudio.currentTime+d); }catch(e){} }");
+  } else {
+    js.push("function playBeep(){}");
+  }
+  if(mods.includes("KAYIT_SISTEMI")){
+    js.push("const haStore = { save:(k,v)=>localStorage.setItem('ha_'+k,JSON.stringify(v)), load:(k,def)=>{ try{ const v=localStorage.getItem('ha_'+k); return v?JSON.parse(v):def; }catch(e){return def;} } };");
+  }
+  if(mods.includes("KOMUTA_50")){
+    js.push("function initCmd50(){ const g=document.getElementById('slotGrid'); if(!g||g.innerHTML)return; for(let i=1;i<=50;i++){ const s=document.createElement('div'); s.className='slot'; s.textContent='Slot #'+i; s.onclick=()=>{ playBeep(660); document.getElementById('cmdBox').style.display='none'; }; g.appendChild(s); } }");
+  }
+  return js.join("\n");
+}
+
+function buildUniversalCode(cfg){
+  const tur = cfg.TUR.toUpperCase();
+  if(tur === "V94_YAMA"){
+    if(!uploadedV94Text) return "<!-- ÖNCE V9.4 DOSYASINI SEÇ KANKİ -->";
+    return patchV94ToV95(uploadedV94Text);
+  }
+  const mods = cfg.MODUL.toUpperCase();
+  const isDark = cfg.TEMA.toUpperCase().includes("KOYU");
+  const bg = isDark ? "#0b1120" : "#fdfbf7";
+  const fg = isDark ? "#f8fafc" : "#1e293b";
+  const hasCmd = mods.includes("KOMUTA_50");
+
+  const p = [];
+  p.push("<!DOCTYPE html><html lang='tr'><head><meta charset='UTF-8'>");
+  p.push("<meta name='viewport' content='width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no'>");
+  p.push("<title>" + cfg.PROJE + "</title><style>");
+  p.push("*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}");
+  p.push("body{background:" + bg + ";color:" + fg + ";height:100vh;display:flex;flex-direction:column;overflow:hidden}");
+  p.push(".top{background:" + (isDark?"#0f172a":"#f1f3f4") + ";border-bottom:1px solid " + (isDark?"#1e293b":"#dadce0") + ";padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}");
+  p.push(".ibtn{background:" + (isDark?"#2563eb":"#fff") + ";color:" + (isDark?"#fff":"#111") + ";border:1px solid " + (isDark?"#3b82f6":"#dadce0") + ";border-radius:10px;padding:7px 11px;font-size:13px;font-weight:800;cursor:pointer}");
+  p.push(".main{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}");
+  p.push(".modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;align-items:center;justify-content:center;padding:16px}");
+  p.push(".mbox{background:#0f172a;color:#fff;border:1px solid #334155;border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:82vh;overflow-y:auto}");
+  p.push(".grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}");
+  p.push(".slot{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 2px;font-size:10px;font-weight:700;text-align:center;cursor:pointer}");
+  if(tur === "TARAYICI"){
+    p.push(".tabs{display:flex;align-items:center;gap:6px;padding:6px 8px 0;background:#f1f3f4;overflow-x:auto}");
+    p.push(".tab{background:#fff;color:#202124;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}");
+    p.push(".tab.act{border:1.5px solid #2563eb}");
+    p.push(".inp{flex:1;background:#fff;border:1px solid #dadce0;border-radius:20px;padding:7px 12px;font-size:13px;outline:none}");
+    p.push(".ai-btn{background:#111827;color:#fff;border:none;padding:12px 24px;border-radius:24px;font-size:15px;font-weight:800;margin-bottom:20px;cursor:pointer}");
+  }
+  if(tur === "OYUN_3D"){
+    p.push("canvas{width:100%;height:100%;display:block}");
+    p.push(".hud{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:10px;font-weight:800;font-size:13px}");
+    p.push(".joy{position:absolute;bottom:24px;left:24px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.35);touch-action:none}");
+    p.push(".knob{position:absolute;top:28px;left:28px;width:36px;height:36px;border-radius:50%;background:#3b82f6}");
+  }
+  p.push("</style></head><body>");
+
+  if(tur === "TARAYICI"){
+    p.push("<div class='tabs' id='tabBar'></div>");
+    p.push("<div class='top' style='background:#f1f3f4'>");
+    p.push("<input class='inp' id='urlInp' placeholder='G Ara veya web adresi yaz...'>");
+    p.push("<button class='ibtn' id='refBtn'>↻</button>");
+    p.push("<button class='ibtn' id='cntBtn'>1</button>");
+    if(hasCmd) p.push("<button class='ibtn' id='menuBtn'>⋮</button>");
+    p.push("</div>");
+    p.push("<div class='main'><button class='ai-btn' id='kankiAiBtn'>Kankim 😄</button><div style='font-size:64px;margin-bottom:10px'>🌸</div><h2>" + cfg.BASLIK + "</h2></div>");
+  } else if(tur === "OYUN_3D"){
+    p.push("<div class='top'><b>🎮 " + cfg.BASLIK + "</b>" + (hasCmd?"<button class='ibtn' id='menuBtn'>☰ Menü</button>":"") + "</div>");
+    p.push("<div class='main'><div class='hud' id='hudBox'>Skor: 0 | Seviye: 1</div><canvas id='gameCv'></canvas><div class='joy' id='joyBase'><div class='knob' id='joyKnob'></div></div></div>");
+  } else {
+    p.push("<div class='top'><b>🛠️ " + cfg.BASLIK + "</b>" + (hasCmd?"<button class='ibtn' id='menuBtn'>☰ Menü</button>":"") + "</div>");
+    p.push("<div class='main' style='padding:20px;text-align:center'><h2 style='margin-bottom:12px'>" + cfg.BASLIK + "</h2><button class='ibtn' id='actBtn'>⚡ Çalıştır</button><div id='outBox' style='margin-top:14px;font-size:13px;opacity:.85'>Hazır</div></div>");
+  }
 
   if(hasCmd){
-    parts.push("<div class='modal' id='cmdBox'><div class='mbox'><div style='display:flex;justify-content:space-between;align-items:center'><b>🎛️ Komuta Merkezi (50 Slot)</b><button id='clsCmd' style='padding:4px 8px'>X</button></div><div class='grid' id='slotGrid'></div></div></div>");
+    p.push("<div class='modal' id='cmdBox'><div class='mbox'><div style='display:flex;justify-content:space-between;align-items:center'><b>🎛️ Komuta Merkezi (50 Slot)</b><button id='clsCmd' style='padding:4px 8px;background:#dc2626;color:#fff;border:none;border-radius:6px'>X</button></div><div class='grid' id='slotGrid'></div></div></div>");
   }
 
-  parts.push("<script>");
-  parts.push("let tabs=['Başlangıç'], cur=0;");
-  parts.push("function drawTabs(){ const b=document.getElementById('tabBar'); if(!b)return; b.innerHTML=''; tabs.forEach((t,i)=>{ const d=document.createElement('div'); d.className='tab'+(i===cur?' act':''); d.textContent=t+' ×'; d.onclick=()=>{cur=i;drawTabs();}; b.appendChild(d); }); const a=document.createElement('button'); a.className='add'; a.textContent='+'; a.onclick=()=>{tabs.push('Sekme '+(tabs.length+1));cur=tabs.length-1;drawTabs();document.getElementById('cntBtn').textContent=tabs.length;}; b.appendChild(a); }");
-  parts.push("drawTabs();");
-  parts.push("const u=document.getElementById('urlInp'); if(u) u.onkeydown=e=>{ if(e.key==='Enter' && u.value.trim()){ const q=u.value.trim(); const target=q.startsWith('http')?q:'https://www.google.com/search?q='+encodeURIComponent(q); if(window.KankiBrowserBridge && window.KankiBrowserBridge.openUrl){ window.KankiBrowserBridge.openUrl('t'+cur, target); } else { window.open(target,'_blank'); } } };");
-  parts.push("const rb=document.getElementById('refBtn'); if(rb) rb.onclick=()=>{ if(window.KankiBrowserBridge && window.KankiBrowserBridge.reloadTab){ window.KankiBrowserBridge.reloadTab('t'+cur); } else { location.reload(); } };");
-  parts.push("const ab=document.getElementById('kankiAiBtn'); if(ab) ab.onclick=()=>{ const target='https://gemini.google.com'; if(window.KankiBrowserBridge && window.KankiBrowserBridge.openUrl){ window.KankiBrowserBridge.openUrl('ai', target); } else { window.open(target,'_blank'); } };");
-  parts.push("const mb=document.getElementById('menuBtn'); if(mb) mb.onclick=()=>{ const cb=document.getElementById('cmdBox'); const sg=document.getElementById('slotGrid'); if(sg && !sg.innerHTML){ for(let i=1;i<=50;i++){ const s=document.createElement('div'); s.className='slot'; s.textContent='Slot #'+i; s.onclick=()=>{cb.style.display='none';}; sg.appendChild(s); } } cb.style.display='flex'; };");
-  parts.push("const cc=document.getElementById('clsCmd'); if(cc) cc.onclick=()=>{ document.getElementById('cmdBox').style.display='none'; };");
-  if(cfg.EKSTRA_KOD.trim()) parts.push(cfg.EKSTRA_KOD);
-  parts.push("<\/script></body></html>");
-
-  return parts.join("\n");
+  p.push("<script>");
+  p.push(getSharedModulesJs(mods));
+  if(hasCmd){
+    p.push("const mb=document.getElementById('menuBtn'); if(mb) mb.onclick=()=>{ playBeep(580); initCmd50(); document.getElementById('cmdBox').style.display='flex'; };");
+    p.push("const cc=document.getElementById('clsCmd'); if(cc) cc.onclick=()=>{ document.getElementById('cmdBox').style.display='none'; };");
+  }
+  if(tur === "TARAYICI"){
+    p.push("let tabs=['Başlangıç'], cur=0;");
+    p.push("function drawTabs(){ const b=document.getElementById('tabBar'); if(!b)return; b.innerHTML=''; tabs.forEach((t,i)=>{ const d=document.createElement('div'); d.className='tab'+(i===cur?' act':''); d.textContent=t+' ×'; d.onclick=()=>{cur=i;drawTabs();}; b.appendChild(d); }); const a=document.createElement('button'); a.className='tab'; a.textContent='+'; a.onclick=()=>{tabs.push('Sekme '+(tabs.length+1));cur=tabs.length-1;drawTabs();document.getElementById('cntBtn').textContent=tabs.length;}; b.appendChild(a); } drawTabs();");
+    p.push("const u=document.getElementById('urlInp'); if(u) u.onkeydown=e=>{ if(e.key==='Enter'&&u.value.trim()){ const q=u.value.trim(); const target=q.startsWith('http')?q:'https://www.google.com/search?q='+encodeURIComponent(q); if(window.KankiBrowserBridge&&window.KankiBrowserBridge.openUrl) window.KankiBrowserBridge.openUrl('t'+cur,target); else window.open(target,'_blank'); } };");
+    p.push("const rb=document.getElementById('refBtn'); if(rb) rb.onclick=()=>{ playBeep(600); if(window.KankiBrowserBridge&&window.KankiBrowserBridge.reloadTab) window.KankiBrowserBridge.reloadTab('t'+cur); else location.reload(); };");
+    p.push("const ab=document.getElementById('kankiAiBtn'); if(ab) ab.onclick=()=>{ playBeep(700); const target='https://gemini.google.com'; if(window.KankiBrowserBridge&&window.KankiBrowserBridge.openUrl) window.KankiBrowserBridge.openUrl('ai',target); else window.open(target,'_blank'); };");
+  } else if(tur === "OYUN_3D"){
+    p.push("const cv=document.getElementById('gameCv'),ctx=cv.getContext('2d'); let px=160,py=220,vx=0,vy=0,score=0;");
+    p.push("function resize(){ cv.width=cv.clientWidth; cv.height=cv.clientHeight; px=cv.width/2; py=cv.height/2; } window.onresize=resize; resize();");
+    p.push("const jb=document.getElementById('joyBase'),jk=document.getElementById('joyKnob');");
+    p.push("jb.ontouchmove=e=>{ const r=jb.getBoundingClientRect(),t=e.touches[0]; let dx=t.clientX-(r.left+48),dy=t.clientY-(r.top+48); const d=Math.min(32,Math.hypot(dx,dy)),a=Math.atan2(dy,dx); jk.style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`; vx=Math.cos(a)*(d/8); vy=Math.sin(a)*(d/8); };");
+    p.push("jb.ontouchend=()=>{ jk.style.transform='translate(0,0)'; vx=0; vy=0; };");
+    p.push("function loop(){ ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,cv.width,cv.height); ctx.strokeStyle='#1e293b'; for(let i=0;i<cv.width;i+=40){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,cv.height);ctx.stroke();} px=Math.max(20,Math.min(cv.width-20,px+vx)); py=Math.max(20,Math.min(cv.height-20,py+vy)); ctx.fillStyle='#38bdf8'; ctx.beginPath(); ctx.arc(px,py,18,0,Math.PI*2); ctx.fill(); requestAnimationFrame(loop); } loop();");
+  } else {
+    p.push("const ab=document.getElementById('actBtn'); if(ab) ab.onclick=()=>{ playBeep(620); document.getElementById('outBox').textContent='✅ İşlem tamamlandı!'; };");
+  }
+  if(cfg.EKSTRA_KOD.trim()) p.push(cfg.EKSTRA_KOD);
+  p.push("<\/script></body></html>");
+  return p.join("\n");
 }
 
 function saveFile(content, filename, mime){
@@ -205,39 +289,56 @@ function saveFile(content, filename, mime){
   a.click();
 }
 
-document.getElementById("expandBtn").onclick = () => {
-  const cfg = parseRecipe(document.getElementById("recipeInput").value);
-  generatedFullCode = buildExpandedHtml(cfg);
-  document.getElementById("outFileName").value = cfg.PROJE;
-  const lines = generatedFullCode.split("\n").length;
-  document.getElementById("statusBox").textContent = "✅ Tamamlandı kanki! " + lines + " satır (" + generatedFullCode.length + " karakter) hazır!";
+function setTemplate(key){
+  document.getElementById("recipeInput").value = TEMPLATES[key];
+  document.getElementById("patchCard").style.display = key === "patch94" ? "block" : "none";
+}
+document.getElementById("tplBrowser").onclick = () => setTemplate("browser");
+document.getElementById("tplGame3D").onclick = () => setTemplate("game3d");
+document.getElementById("tplTool").onclick = () => setTemplate("tool");
+document.getElementById("tplPatchV94").onclick = () => setTemplate("patch94");
+
+document.getElementById("v94FileInp").onchange = e => {
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    uploadedV94Text = ev.target.result || "";
+    document.getElementById("patchStatus").textContent = "✅ Yüklendi: " + f.name + " (" + uploadedV94Text.length + " krk) — Şimdi 'Kodu Genişlet' butonuna bas!";
+  };
+  r.readAsText(f, "UTF-8");
 };
 
-document.getElementById("sampleBtn").onclick = () => {
-  document.getElementById("recipeInput").value = "PROJE: Kanki_Browser_V1.5\nBASLIK: Kankim ve Ben 😄\nMODUL: OPERA_SEKMELER, YENILE_BUTONU, KANKIM_AI, KOMUTA_50, GOOGLE_ARAMA\nTEMA: KREM\nEKSTRA_KOD: // Özel kural buraya";
+document.getElementById("expandBtn").onclick = () => {
+  const cfg = parseRecipe(document.getElementById("recipeInput").value);
+  if(cfg.TUR.toUpperCase() === "V94_YAMA" && !uploadedV94Text){
+    alert("Önce turuncu kutudan elindeki V9.4 dosyasını seç kanki!");
+    return;
+  }
+  generatedFullCode = buildUniversalCode(cfg);
+  document.getElementById("outFileName").value = cfg.PROJE;
+  const lines = generatedFullCode.split("\n").length;
+  document.getElementById("statusBox").textContent = "✅ Üretildi kanki! " + lines + " satır (" + generatedFullCode.length + " karakter) hazır!";
 };
 
 document.getElementById("previewBtn").onclick = () => {
   if(!generatedFullCode) document.getElementById("expandBtn").click();
+  if(!generatedFullCode) return;
   document.getElementById("previewBox").style.display = "block";
   document.getElementById("previewFrame").srcdoc = generatedFullCode;
 };
-
 document.getElementById("closePrevBtn").onclick = () => {
   document.getElementById("previewBox").style.display = "none";
   document.getElementById("previewFrame").srcdoc = "";
 };
-
 document.getElementById("saveHtmlBtn").onclick = () => {
   if(!generatedFullCode) document.getElementById("expandBtn").click();
-  let fn = (document.getElementById("outFileName").value.trim() || "Uygulama") + ".html";
-  saveFile(generatedFullCode, fn, "text/html");
+  if(!generatedFullCode) return;
+  saveFile(generatedFullCode, (document.getElementById("outFileName").value.trim() || "Uygulama") + ".html", "text/html");
 };
-
 document.getElementById("saveTxtBtn").onclick = () => {
   if(!generatedFullCode) document.getElementById("expandBtn").click();
-  let fn = (document.getElementById("outFileName").value.trim() || "Uygulama") + ".txt";
-  saveFile(generatedFullCode, fn, "text/plain");
+  if(!generatedFullCode) return;
+  saveFile(generatedFullCode, (document.getElementById("outFileName").value.trim() || "Uygulama") + ".txt", "text/plain");
 };
 
 document.getElementById("openCmdBtn").onclick = () => {
@@ -273,11 +374,7 @@ document.getElementById("openCmdBtn").onclick = () => {
   }
   document.getElementById("cmdModal").style.display = "flex";
 };
-
-document.getElementById("closeCmdBtn").onclick = () => {
-  document.getElementById("cmdModal").style.display = "none";
-};
-
+document.getElementById("closeCmdBtn").onclick = () => { document.getElementById("cmdModal").style.display = "none"; };
 [1,2,3].forEach(n => {
   document.getElementById("cTab"+n).onclick = () => {
     [1,2,3].forEach(i => {
