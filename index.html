@@ -2,26 +2,290 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
-<title>Hayat Ayna Denek 1</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>KOD GENİŞLETİCİ V1.0</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:sans-serif;background:#090d16;color:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;text-align:center}
-.card{background:#111827;border:2px solid #2563eb;border-radius:18px;padding:24px;width:100%;max-width:360px}
-h1{font-size:22px;color:#38bdf8;margin-bottom:8px}
-p{font-size:14px;color:#cbd5e1;margin-bottom:18px}
-.cnt{font-size:48px;font-weight:900;color:#10b981;margin:12px 0}
-button{width:100%;padding:16px;border:none;border-radius:12px;background:#2563eb;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
-button:active{transform:scale(0.97)}
+:root{--bg:#0b1120;--card:#111827;--bar:#0f172a;--txt:#e2e8f0;--btn-main:#2563eb;--btn-save:#10b981;--btn-menu:#2563eb}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);min-height:100vh;padding-bottom:30px}
+.topbar{display:flex;align-items:center;justify-content:space-between;background:var(--bar);padding:12px 14px;border-bottom:1px solid #1e293b;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.menu-btn{background:var(--btn-menu);color:#fff;border:none;border-radius:10px;width:40px;height:40px;font-size:20px;font-weight:bold;cursor:pointer}
+.brand-title{font-size:14px;font-weight:800;color:#93c5fd}
+.wrap{padding:14px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid #1f2937;border-radius:14px;padding:14px;margin-bottom:14px}
+.card-title{font-size:15px;font-weight:800;color:#fbbf24;margin-bottom:6px}
+.card-sub{font-size:12px;color:#94a3b8;margin-bottom:10px}
+textarea,input,select{width:100%;background:#0f172a;border:1px solid #334155;color:#f8fafc;padding:11px;border-radius:10px;font-size:13px;outline:none;font-family:monospace}
+textarea{min-height:130px;resize:vertical;line-height:1.45}
+.btn-row{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;padding:12px 10px;border:none;border-radius:11px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff}
+.btn-blue{background:var(--btn-main)}
+.btn-green{background:var(--btn-save)}
+.btn-dark{background:#1e293b;border:1px solid #334155}
+.btn-amber{background:#d97706}
+.stat-bar{background:#050811;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-top:10px;font-size:12px;color:#34d399;font-family:monospace}
+.preview-box{display:none;margin-top:12px;border:1px solid #334155;border-radius:12px;overflow:hidden;background:#fff}
+.preview-head{background:#1e293b;padding:8px 12px;display:flex;justify-content:space-between;font-size:12px;font-weight:700}
+iframe{width:100%;height:360px;border:none;background:#fff}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(2,6,23,.88);z-index:9000;align-items:center;justify-content:center;padding:14px}
+.modal-box{background:#0f172a;border:1px solid #334155;border-radius:16px;padding:16px;width:100%;max-width:440px;max-height:88vh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.close-x{background:#dc2626;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer}
+.cmd-tabs{display:flex;gap:5px;margin-bottom:10px}
+.cmd-tab{flex:1;padding:8px 4px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:11px;font-weight:700;cursor:pointer}
+.cmd-tab.active{background:var(--btn-main);color:#fff}
+.cmd-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cmd-slot{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 4px;text-align:center;font-size:10px;cursor:pointer;font-weight:700}
+.swatch-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.swatch{padding:10px 4px;border-radius:9px;border:2px solid rgba(255,255,255,.25);font-size:11px;font-weight:800;cursor:pointer;text-align:center}
 </style>
 </head>
 <body>
-<div class="card">
-  <h1>🧪 DENEK 1 TEST UYGULAMASI</h1>
-  <p>Hayat Ayna APK Fabrikası Test Paketi (v1.0)</p>
-  <div class="cnt" id="c">0</div>
-  <button onclick="document.getElementById('c').textContent=++n">👆 TIKLA & TEST ET</button>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="menu-btn" id="openCmdBtn">☰</button>
+    <div class="brand-title">⚡ KOD GENİŞLETİCİ V1.0</div>
+  </div>
+  <span style="font-size:12px;color:#34d399;font-weight:700">5 Satır → Tam Kod</span>
 </div>
-<script>let n=0;</script>
+
+<div class="wrap">
+  <div class="card">
+    <div class="card-title">1️⃣ Mini Reçeteyi Buraya Yapıştır (5-15 Satır)</div>
+    <div class="card-sub">Kankinin verdiği kısa tarifi yapıştır; sistem hazır bloklarla tam koda dönüştürsün.</div>
+    <textarea id="recipeInput">PROJE: Kanki_Browser_V1.5
+BASLIK: Kankim ve Ben 😄
+MODUL: OPERA_SEKMELER, YENILE_BUTONU, KANKIM_AI, KOMUTA_50, GOOGLE_ARAMA
+TEMA: KREM
+EKSTRA_KOD: // Özel kural buraya</textarea>
+    <div class="btn-row">
+      <button class="btn btn-dark" id="sampleBtn">📋 Örnek Tarif</button>
+      <button class="btn btn-blue" id="expandBtn">🚀 Kodu Genişlet (Tam Kod Üret)</button>
+    </div>
+    <div class="stat-bar" id="statusBox">Hazır kanki! Tarifi yapıştırıp "Kodu Genişlet" butonuna bas.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">2️⃣ Üretilen Tam Kod &amp; Çıktı</div>
+    <input type="text" id="outFileName" value="Kanki_Browser_V1.5" style="margin-bottom:8px">
+    <div class="btn-row">
+      <button class="btn btn-dark" id="previewBtn">👁️ Canlı Önizle</button>
+      <button class="btn btn-green" id="saveHtmlBtn">⬇️ .HTML İndir</button>
+      <button class="btn btn-amber" id="saveTxtBtn">📄 .TXT İndir</button>
+    </div>
+    <div class="preview-box" id="previewBox">
+      <div class="preview-head"><span>📱 Canlı Önizleme</span><span id="closePrevBtn" style="color:#f87171;cursor:pointer">✖ Kapat</span></div>
+      <iframe id="previewFrame"></iframe>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="cmdModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div style="font-size:15px;font-weight:800;color:#fbbf24">🎛️ KOMUTA MERKEZİ (50 SLOT)</div>
+      <button class="close-x" id="closeCmdBtn">X Kapat</button>
+    </div>
+    <div class="cmd-tabs">
+      <button class="cmd-tab active" id="cTab1">⚡ Araçlar (1-20)</button>
+      <button class="cmd-tab" id="cTab2">🎨 Arka Plan (21-35)</button>
+      <button class="cmd-tab" id="cTab3">🖌️ Butonlar (36-50)</button>
+    </div>
+    <div id="cmdSec1"><div class="cmd-grid" id="cmdGrid"></div></div>
+    <div id="cmdSec2" style="display:none"><div class="swatch-grid" id="bgSwatches"></div></div>
+    <div id="cmdSec3" style="display:none"><div class="swatch-grid" id="btnSwatches"></div></div>
+  </div>
+</div>
+
+<script>
+let generatedFullCode = "";
+
+function parseRecipe(txt){
+  const cfg = { PROJE:"Kanki_Uygulama_V1.0", BASLIK:"Kankim ve Ben 😄", MODUL:"OPERA_SEKMELER,YENILE_BUTONU,KANKIM_AI,KOMUTA_50,GOOGLE_ARAMA", TEMA:"KREM", EKSTRA_KOD:"" };
+  const lines = txt.split(/\r?\n/);
+  let inExtra = false;
+  for(const line of lines){
+    const t = line.trim();
+    if(inExtra){ cfg.EKSTRA_KOD += line + "\n"; continue; }
+    if(t.startsWith("EKSTRA_KOD:")){ inExtra = true; cfg.EKSTRA_KOD += t.slice(11).trim() + "\n"; continue; }
+    const idx = t.indexOf(":");
+    if(idx > 0){
+      const k = t.slice(0, idx).trim().toUpperCase();
+      const v = t.slice(idx + 1).trim();
+      if(k in cfg) cfg[k] = v;
+    }
+  }
+  return cfg;
+}
+
+function buildExpandedHtml(cfg){
+  const mods = cfg.MODUL.toUpperCase();
+  const hasTabs = mods.includes("OPERA_SEKMELER");
+  const hasRef = mods.includes("YENILE_BUTONU");
+  const hasAi = mods.includes("KANKIM_AI");
+  const hasCmd = mods.includes("KOMUTA_50");
+  const isDark = cfg.TEMA.toUpperCase().includes("KOYU");
+  const bg = isDark ? "#0f172a" : "#fdfbf7";
+  const fg = isDark ? "#f8fafc" : "#1e293b";
+
+  const parts = [];
+  parts.push("<!DOCTYPE html><html lang='tr'><head><meta charset='UTF-8'>");
+  parts.push("<meta name='viewport' content='width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no'>");
+  parts.push("<title>" + cfg.PROJE + "</title><style>");
+  parts.push("*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}");
+  parts.push("body{background:" + bg + ";color:" + fg + ";height:100vh;display:flex;flex-direction:column;overflow:hidden}");
+  parts.push(".top{background:#f1f3f4;border-bottom:1px solid #dadce0;padding:6px 8px;flex-shrink:0}");
+  parts.push(".tabs{display:flex;align-items:center;gap:6px;margin-bottom:6px;overflow-x:auto}");
+  parts.push(".tab{background:#fff;color:#202124;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.1);cursor:pointer;white-space:nowrap}");
+  parts.push(".tab.act{border:1.5px solid #2563eb}");
+  parts.push(".add{background:#e8eaed;border:none;border-radius:8px;width:28px;height:28px;font-weight:bold;cursor:pointer}");
+  parts.push(".bar{display:flex;align-items:center;gap:6px}");
+  parts.push(".inp{flex:1;background:#fff;border:1px solid #dadce0;border-radius:20px;padding:7px 12px;font-size:13px;outline:none}");
+  parts.push(".ibtn{background:#fff;border:1px solid #dadce0;border-radius:50%;width:32px;height:32px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center}");
+  parts.push(".main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;overflow-y:auto}");
+  parts.push(".ai-btn{background:#111827;color:#fff;border:none;padding:12px 24px;border-radius:24px;font-size:15px;font-weight:800;margin-bottom:22px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}");
+  parts.push(".flower{font-size:64px;margin-bottom:10px}");
+  parts.push(".modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;align-items:center;justify-content:center;padding:16px}");
+  parts.push(".mbox{background:#fff;color:#111;border-radius:16px;padding:16px;width:100%;max-width:400px;max-height:80vh;overflow-y:auto}");
+  parts.push(".grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}");
+  parts.push(".slot{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:8px 2px;font-size:10px;font-weight:700;text-align:center;cursor:pointer}");
+  parts.push("</style></head><body>");
+
+  parts.push("<div class='top'>");
+  if(hasTabs){
+    parts.push("<div class='tabs' id='tabBar'><div class='tab act'>Başlangıç <span>×</span></div><button class='add' id='addTabBtn'>+</button></div>");
+  }
+  parts.push("<div class='bar'>");
+  parts.push("<input class='inp' id='urlInp' placeholder='G Ara veya web adresi yaz...'>");
+  if(hasRef) parts.push("<button class='ibtn' id='refBtn'>↻</button>");
+  parts.push("<button class='ibtn' id='cntBtn'>1</button>");
+  if(hasCmd) parts.push("<button class='ibtn' id='menuBtn'>⋮</button>");
+  parts.push("</div></div>");
+
+  parts.push("<div class='main' id='homeView'>");
+  if(hasAi) parts.push("<button class='ai-btn' id='kankiAiBtn'>Kankim 😄</button>");
+  parts.push("<div class='flower'>🌸</div>");
+  parts.push("<h2 style='font-size:20px;font-weight:800'>" + cfg.BASLIK + "</h2>");
+  parts.push("</div>");
+
+  if(hasCmd){
+    parts.push("<div class='modal' id='cmdBox'><div class='mbox'><div style='display:flex;justify-content:space-between;align-items:center'><b>🎛️ Komuta Merkezi (50 Slot)</b><button id='clsCmd' style='padding:4px 8px'>X</button></div><div class='grid' id='slotGrid'></div></div></div>");
+  }
+
+  parts.push("<script>");
+  parts.push("let tabs=['Başlangıç'], cur=0;");
+  parts.push("function drawTabs(){ const b=document.getElementById('tabBar'); if(!b)return; b.innerHTML=''; tabs.forEach((t,i)=>{ const d=document.createElement('div'); d.className='tab'+(i===cur?' act':''); d.textContent=t+' ×'; d.onclick=()=>{cur=i;drawTabs();}; b.appendChild(d); }); const a=document.createElement('button'); a.className='add'; a.textContent='+'; a.onclick=()=>{tabs.push('Sekme '+(tabs.length+1));cur=tabs.length-1;drawTabs();document.getElementById('cntBtn').textContent=tabs.length;}; b.appendChild(a); }");
+  parts.push("drawTabs();");
+  parts.push("const u=document.getElementById('urlInp'); if(u) u.onkeydown=e=>{ if(e.key==='Enter' && u.value.trim()){ const q=u.value.trim(); const target=q.startsWith('http')?q:'https://www.google.com/search?q='+encodeURIComponent(q); if(window.KankiBrowserBridge && window.KankiBrowserBridge.openUrl){ window.KankiBrowserBridge.openUrl('t'+cur, target); } else { window.open(target,'_blank'); } } };");
+  parts.push("const rb=document.getElementById('refBtn'); if(rb) rb.onclick=()=>{ if(window.KankiBrowserBridge && window.KankiBrowserBridge.reloadTab){ window.KankiBrowserBridge.reloadTab('t'+cur); } else { location.reload(); } };");
+  parts.push("const ab=document.getElementById('kankiAiBtn'); if(ab) ab.onclick=()=>{ const target='https://gemini.google.com'; if(window.KankiBrowserBridge && window.KankiBrowserBridge.openUrl){ window.KankiBrowserBridge.openUrl('ai', target); } else { window.open(target,'_blank'); } };");
+  parts.push("const mb=document.getElementById('menuBtn'); if(mb) mb.onclick=()=>{ const cb=document.getElementById('cmdBox'); const sg=document.getElementById('slotGrid'); if(sg && !sg.innerHTML){ for(let i=1;i<=50;i++){ const s=document.createElement('div'); s.className='slot'; s.textContent='Slot #'+i; s.onclick=()=>{cb.style.display='none';}; sg.appendChild(s); } } cb.style.display='flex'; };");
+  parts.push("const cc=document.getElementById('clsCmd'); if(cc) cc.onclick=()=>{ document.getElementById('cmdBox').style.display='none'; };");
+  if(cfg.EKSTRA_KOD.trim()) parts.push(cfg.EKSTRA_KOD);
+  parts.push("<\/script></body></html>");
+
+  return parts.join("\n");
+}
+
+function saveFile(content, filename, mime){
+  if(window.AndroidSaver && window.AndroidSaver.startFile){
+    const bytes = new TextEncoder().encode(content);
+    let bin = "";
+    for(let i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+    window.AndroidSaver.startFile(filename, mime, "download");
+    window.AndroidSaver.appendChunk(btoa(bin));
+    window.AndroidSaver.finishFile();
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([content], {type:mime}));
+  a.download = filename;
+  a.click();
+}
+
+document.getElementById("expandBtn").onclick = () => {
+  const cfg = parseRecipe(document.getElementById("recipeInput").value);
+  generatedFullCode = buildExpandedHtml(cfg);
+  document.getElementById("outFileName").value = cfg.PROJE;
+  const lines = generatedFullCode.split("\n").length;
+  document.getElementById("statusBox").textContent = "✅ Tamamlandı kanki! " + lines + " satır (" + generatedFullCode.length + " karakter) hazır!";
+};
+
+document.getElementById("sampleBtn").onclick = () => {
+  document.getElementById("recipeInput").value = "PROJE: Kanki_Browser_V1.5\nBASLIK: Kankim ve Ben 😄\nMODUL: OPERA_SEKMELER, YENILE_BUTONU, KANKIM_AI, KOMUTA_50, GOOGLE_ARAMA\nTEMA: KREM\nEKSTRA_KOD: // Özel kural buraya";
+};
+
+document.getElementById("previewBtn").onclick = () => {
+  if(!generatedFullCode) document.getElementById("expandBtn").click();
+  document.getElementById("previewBox").style.display = "block";
+  document.getElementById("previewFrame").srcdoc = generatedFullCode;
+};
+
+document.getElementById("closePrevBtn").onclick = () => {
+  document.getElementById("previewBox").style.display = "none";
+  document.getElementById("previewFrame").srcdoc = "";
+};
+
+document.getElementById("saveHtmlBtn").onclick = () => {
+  if(!generatedFullCode) document.getElementById("expandBtn").click();
+  let fn = (document.getElementById("outFileName").value.trim() || "Uygulama") + ".html";
+  saveFile(generatedFullCode, fn, "text/html");
+};
+
+document.getElementById("saveTxtBtn").onclick = () => {
+  if(!generatedFullCode) document.getElementById("expandBtn").click();
+  let fn = (document.getElementById("outFileName").value.trim() || "Uygulama") + ".txt";
+  saveFile(generatedFullCode, fn, "text/plain");
+};
+
+document.getElementById("openCmdBtn").onclick = () => {
+  const g = document.getElementById("cmdGrid");
+  if(!g.innerHTML){
+    for(let i=1;i<=20;i++){
+      const d = document.createElement("div");
+      d.className = "cmd-slot";
+      d.textContent = "Slot #" + i;
+      d.onclick = () => { document.getElementById("cmdModal").style.display = "none"; };
+      g.appendChild(d);
+    }
+    const bgs = ["#0b1120","#022c22","#2a0a10","#1e1035","#000000","#082f49","#271a03","#1e293b"];
+    const bgBox = document.getElementById("bgSwatches");
+    bgs.forEach((c, idx) => {
+      const s = document.createElement("div");
+      s.className = "swatch";
+      s.style.background = c;
+      s.textContent = "#" + (21+idx);
+      s.onclick = () => { document.documentElement.style.setProperty("--bg", c); };
+      bgBox.appendChild(s);
+    });
+    const btns = ["#2563eb","#10b981","#dc2626","#eab308","#f97316","#7c3aed","#db2777","#0ea5e9"];
+    const btnBox = document.getElementById("btnSwatches");
+    btns.forEach((c, idx) => {
+      const s = document.createElement("div");
+      s.className = "swatch";
+      s.style.background = c;
+      s.textContent = "#" + (36+idx);
+      s.onclick = () => { document.documentElement.style.setProperty("--btn-main", c); };
+      btnBox.appendChild(s);
+    });
+  }
+  document.getElementById("cmdModal").style.display = "flex";
+};
+
+document.getElementById("closeCmdBtn").onclick = () => {
+  document.getElementById("cmdModal").style.display = "none";
+};
+
+[1,2,3].forEach(n => {
+  document.getElementById("cTab"+n).onclick = () => {
+    [1,2,3].forEach(i => {
+      document.getElementById("cmdSec"+i).style.display = i===n ? "block" : "none";
+      document.getElementById("cTab"+i).classList.toggle("active", i===n);
+    });
+  };
+});
+</script>
 </body>
 </html>
